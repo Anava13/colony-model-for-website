@@ -13,7 +13,7 @@
    Each step has:
      label        the short name on the step bar
      headline     the step's conclusion, stated as a sentence
-     text         paragraphs shown under the headline
+     text         paragraphs shown under the headline (*word* sets italics)
      assumptions  (optional) a list shown under the text
      kind         how the controller runs the step (see lesson-controller.js)
      explore      the explorer preset that "Skip to the full model" opens
@@ -39,7 +39,8 @@ const STEPS = [
     assumptions: [
       'In each round, every dividing cell tries once to divide. A success gives two dividing cells. A failure stops that cell for good, though it stays in the colony.',
       'The chance of success is the division chance (φ). Most plates in this lesson set it to 0.75.',
-      'Colonies grow for 40 rounds, then each colony\'s cell count is converted to a radius.',
+      'Growth happens in rounds. Real cells divide at their own moments, out of step with each other. Averaged over many cells, their divisions can be counted in rounds, so a round stands in for one division time.',
+      'Colonies grow for 40 rounds, then each colony\'s cell count is converted to a radius. The number of rounds stands in for incubation time: 40 rounds roughly matches the 3 days a *S. cerevisiae* plate usually incubates.',
       'A colony is counted only if its radius reaches 50 µm. I chose that threshold from colony measurements on my own plates, as an estimate of the smallest colony a photo can show.'
     ],
     kind: 'tree',

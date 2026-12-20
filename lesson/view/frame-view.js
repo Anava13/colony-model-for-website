@@ -22,12 +22,23 @@ function renderStepBar(root, steps, current, visited, onGo) {
   root.appendChild(list);
 }
 
+function richText(tag, s, attrs) {
+  // A paragraph or list item whose *starred* words are set in italics,
+  // for species names. Text is added as text, never as HTML.
+  const node = el(tag, attrs);
+  String(s).split(/\*([^*]+)\*/).forEach((part, i) => {
+    if (!part) return;
+    node.appendChild(i % 2 ? el('em', { text: part }) : document.createTextNode(part));
+  });
+  return node;
+}
+
 function renderHeading(root, step) {
   const h = el('h2', { class: 'step-title', text: step.headline, tabindex: '-1' });
   root.appendChild(h);
   const box = el('div', { class: 'step-text prose' });
-  step.text.forEach(t => box.appendChild(el('p', { text: t })));
-  if (step.assumptions) box.appendChild(el('ul', { class: 'assumptions' }, step.assumptions.map(a => el('li', { text: a }))));
+  step.text.forEach(t => box.appendChild(richText('p', t)));
+  if (step.assumptions) box.appendChild(el('ul', { class: 'assumptions' }, step.assumptions.map(a => richText('li', a))));
   root.appendChild(box);
   return h;
 }
