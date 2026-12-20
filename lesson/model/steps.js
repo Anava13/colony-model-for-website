@@ -35,7 +35,12 @@
    named group of controls above it.
 
    assumptionsLead introduces the assumptions list, which sits in a column
-   to the right of the text. */
+   to the right of the text.
+
+   example (optional) adds a static simulated plate photo under the text:
+   { run, seed, measure, plated, title, caption }. plated sets how many
+   founders the example dish holds (more than the usual 150, so the
+   magnified square has several colonies to mark). */
 
 import { fmtInt, fmtRatio } from './numbers.js';
 
@@ -56,6 +61,13 @@ const STEPS = [
       'Real colonies grow under many more influences than the model includes. The model gives a way to reason about a measured histogram from first principles of colony growth. When a plate resembles a model histogram, the model\'s settings suggest what may be happening in that culture, at a ballpark level. Molecular biology experiments are what test the suggestion.'
     ],
     assumptionsLead: 'The model grows each colony from one founder cell by these assumed rules:',
+    // An example plate beside the text, so "colony size" has a picture: a
+    // simulated photo with a few colonies' radii marked.
+    example: {
+      run: ['flat', 0.75, 0.1, 50], seed: 7, measure: 3, plated: 400,
+      title: 'Colony size means colony radius',
+      caption: 'A simulated plate drawn by the model. QuantaColony finds each colony on a photo like this and measures its radius. The magnified square marks a few of them. The histogram of those radii is what the rest of this lesson works with.'
+    },
     assumptions: [
       'In each round, every dividing cell tries once to divide. A success gives two dividing cells. A failure stops that cell for good, though it stays in the colony.',
       'The chance of success is the division chance (φ). The φ trajectory lists it for every round.',

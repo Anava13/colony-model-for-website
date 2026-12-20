@@ -118,6 +118,23 @@ uses it to bring the results into view after a run.
 
 Without the script, the frame keeps its fixed height and scrolls inside.
 
+## Themes: one lesson, two websites
+
+The embed address picks the look. Nothing else changes: same steps, same
+model, same numbers.
+
+| Address | Look |
+|---|---|
+| `https://anava13.github.io/colony-model-for-website/` | portfolio site (Libre Franklin, Source Serif 4, navy ink) |
+| `https://anava13.github.io/colony-model-for-website/?theme=quantacolony` | QuantaColony site (Russo One, Raleway, lime on cream); the portfolio's related-page links are hidden |
+
+`shell/view/theme-boot.js` reads the `theme` setting in `<head>`, before the
+page draws, and marks the page with it. Every rule in
+`styles/theme-quantacolony.css` is scoped to that mark, so the portfolio
+look is untouched. To embed on the QuantaColony site, use the Showit snippet
+above with the `?theme=quantacolony` address in the iframe's `src`. The
+height and scroll messages work the same on both sites.
+
 ## The model in one paragraph
 
 Each colony starts from one founder cell. Every round, each dividing cell

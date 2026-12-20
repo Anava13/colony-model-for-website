@@ -30,7 +30,8 @@ import { makeRng } from '../../engine/model/random.js';
 
 const DISH_MM = 90, RIM_MM = 3, MAX_PLATED = 150, MAX_COVER = 0.25;
 
-function samplePlate(radiiUm, modelFounders, seed) {
+function samplePlate(radiiUm, modelFounders, seed, maxPlated) {
+  // maxPlated (optional) raises or lowers the 150-founder ceiling.
   const rng = makeRng(seed);
 
   // How many founders to plate: 150, or fewer if the colonies they would
@@ -38,7 +39,7 @@ function samplePlate(radiiUm, modelFounders, seed) {
   const agar = Math.PI * Math.pow(DISH_MM / 2 - RIM_MM, 2);
   const meanArea = radiiUm.reduce((a, r) => a + Math.PI * Math.pow(r / 1000, 2), 0) / Math.max(1, radiiUm.length);
   const perFounder = meanArea * radiiUm.length / modelFounders;          // colony area each founder makes, on average
-  const plated = Math.max(1, Math.min(MAX_PLATED, modelFounders, Math.floor(MAX_COVER * agar / Math.max(perFounder, 1e-9))));
+  const plated = Math.max(1, Math.min(maxPlated || MAX_PLATED, modelFounders, Math.floor(MAX_COVER * agar / Math.max(perFounder, 1e-9))));
 
   // Sample the colonies those founders would have made.
   const order = radiiUm.map((r, i) => [rng.uniform(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);

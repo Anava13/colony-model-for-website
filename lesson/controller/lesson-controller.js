@@ -63,6 +63,7 @@ function renderStep(moved) {
   root.innerHTML = '';
   renderStepBar(root, STEPS, i, progress.visited, goTo);
   const heading = renderHeading(root, step);
+  if (step.example) drawExample(root.querySelector('.step-text'), step.example);
   stage = renderStage(root);
   drawControls();
   renderNav(root, {
@@ -72,6 +73,18 @@ function renderStep(moved) {
   });
   drawStage();
   if (moved) { handlers.scrollToTop(root); heading.focus({ preventScroll: true }); }
+}
+
+function drawExample(container, ex) {
+  // A fixed example plate under the step's text. It never changes with the
+  // step's controls; it only gives "colony size" a picture.
+  const run = getRun(ex.run);
+  const plate = samplePlate(run.radii, run.nSimulated || 1000, ex.seed, ex.plated);
+  const box = el('figure', { class: 'figure-box example-photo' });
+  box.appendChild(el('p', { class: 'plate-label', text: ex.title }));
+  drawDish(box, plate, { size: 250, zoomMm: 8, measure: ex.measure, label: ex.title });
+  box.appendChild(el('figcaption', { class: 'plate-settings', text: ex.caption }));
+  container.appendChild(box);
 }
 
 function drawControls() {

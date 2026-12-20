@@ -101,3 +101,8 @@
 .lf .overflow-label { font-size: 11px; font-weight: 600; fill: var(--ink); }
 .lf .offaxis-label { font-size: 11px; font-weight: 600; fill: #a3341f; }
 
+
+/* Step 1: the example plate under the text */
+.example-photo { margin: 18px 0 0; font-family: var(--sans); }
+.example-photo .dish-row { gap: 10px; }
+.example-photo figcaption { margin: 8px 0 0; }

@@ -86,10 +86,67 @@ function scaleBar(ctx, mm, mmPerPx, label, H) {
   ctx.fillText(label, 10 * dpr, H - 19 * dpr);
 }
 
+function drawCalipers(canvas, plate, centre, mmPerPx, count) {
+  // Marks up to `count` colonies in the magnified view with a caliper-style
+  // radius line: from the colony's centre to its edge, a tick at each end,
+  // and the radius in µm. Picks colonies that sit wholly inside the view,
+  // spread across the sizes shown. The radius is the colony's model radius,
+  // the size QuantaColony would report for it.
+  const ctx = canvas.getContext('2d'), n = canvas.width, dpr = window.devicePixelRatio || 1;
+  const toPx = (x, c) => (x - c) / mmPerPx + n / 2;
+  const half = n / 2 * mmPerPx;
+  const inside = plate.colonies.filter(c =>
+    Math.abs(c.x - centre.x) + c.r * 1.2 < half && Math.abs(c.y - centre.y) + c.r * 1.2 < half &&
+    c.y - centre.y - c.r > -half + 16 * dpr * mmPerPx)   // room above for the label
+    .sort((a, b) => a.r - b.r);
+  const picks = [];
+  if (inside.length) {
+    for (let k = 0; k < Math.min(count, inside.length); k++) {
+      const idx = count === 1 ? inside.length - 1 : Math.round(k * (inside.length - 1) / Math.max(1, Math.min(count, inside.length) - 1));
+      if (!picks.includes(inside[idx])) picks.push(inside[idx]);
+    }
+  }
+  picks.forEach(c => {
+    const x0 = toPx(c.x, centre.x), y0 = toPx(c.y, centre.y), x1 = x0 + c.r / mmPerPx, tick = 6 * dpr;
+    const line = (color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y0);
+      ctx.moveTo(x0, y0 - tick); ctx.lineTo(x0, y0 + tick);
+      ctx.moveTo(x1, y0 - tick); ctx.lineTo(x1, y0 + tick);
+      ctx.stroke();
+    };
+    line('rgba(0,0,0,0.55)', 4 * dpr);                 // dark outline, readable on agar and colony
+    line('#ffffff', 1.8 * dpr);
+    const label = Math.round(c.r * 1000).toLocaleString('en-US') + ' µm';
+    ctx.font = `600 ${12 * dpr}px Raleway, "Libre Franklin", sans-serif`;
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 3 * dpr;
+    ctx.strokeText(label, (x0 + x1) / 2, y0 - tick - 4 * dpr);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, (x0 + x1) / 2, y0 - tick - 4 * dpr);
+    ctx.textAlign = 'start';
+  });
+}
+
+function busiestSquare(plate, side, reach) {
+  // The centre of the square, of width `side` mm, that wholly holds the
+  // most colonies, tried on every colony as a centre. Used when colonies
+  // are to be measured, so the magnified view has several to mark.
+  let best = null, bestCount = 0;
+  plate.colonies.forEach(c => {
+    if (Math.hypot(c.x, c.y) > reach) return;
+    const count = plate.colonies.filter(d => Math.abs(d.x - c.x) + d.r * 1.2 < side / 2 && Math.abs(d.y - c.y) + d.r * 1.2 < side / 2).length;
+    if (count > bestCount) { bestCount = count; best = { x: c.x, y: c.y }; }
+  });
+  return best;
+}
+
 function drawDish(container, plate, o) {
   // o: { size (CSS px of each picture), zoomMm (width of the magnified
-  // square), label }. The magnified square sits on the colony nearest the
-  // dish centre whose size is typical for the plate.
+  // square), label, measure (optional: how many colonies to mark with a
+  // radius line in the magnified view) }. The magnified square sits on the
+  // colony nearest the dish centre whose size is typical for the plate.
   const dpr = window.devicePixelRatio || 1, n = Math.round(o.size * dpr);
   const row = document.createElement('div');
   row.className = 'dish-row';
@@ -106,7 +163,8 @@ function drawDish(container, plate, o) {
     .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0] || plate.colonies[0] || { x: 0, y: 0 };
   const half = o.zoomMm / 2, reach = plate.dishMm / 2 - plate.rimMm - half;
   const k = Math.min(1, reach / Math.max(1e-6, Math.hypot(focus.x, focus.y)));
-  const zc = { x: focus.x * k, y: focus.y * k };
+  let zc = { x: focus.x * k, y: focus.y * k };
+  if (o.measure) zc = busiestSquare(plate, o.zoomMm, reach) || zc;
 
   const wholeScale = (plate.dishMm + 4) / n, zoomScale = o.zoomMm / n;
   paint(whole, plate, { cx: 0, cy: 0, mmPerPx: wholeScale });
@@ -117,6 +175,7 @@ function drawDish(container, plate, o) {
   wctx.strokeRect((zc.x - half) / wholeScale + n / 2, (zc.y - half) / wholeScale + n / 2, o.zoomMm / wholeScale, o.zoomMm / wholeScale);
   scaleBar(wctx, 10, wholeScale, '10 mm', n);
   scaleBar(zoom.getContext('2d'), 1, zoomScale, '1 mm', n);
+  if (o.measure) drawCalipers(zoom, plate, zc, zoomScale, o.measure);
 
   const cap = (text, canvas) => {
     const f = document.createElement('figure');

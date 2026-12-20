@@ -1,0 +1,71 @@
+/* QuantaColony theme: the design language of quantacolony.showit.site,
+   applied when the embed address ends in ?theme=quantacolony (see
+   shell/view/theme-boot.js). Every rule is scoped to that theme, so this
+   file changes nothing on the portfolio site.
+
+   Tokens read from the site's content pages (How it works):
+     cream page #f8f5ec, white panels, near-black ink #171717
+     headings Russo One; text Raleway; the Download button Anonymous Pro
+     lime #9be133 and cyan #0dfde9 on dark bands; muted blue #3b6ea8 for
+     questions and links on cream */
+
+:root[data-theme="quantacolony"] {
+  --ink: #171717;
+  --mut: #5d5a52;
+  --line: #ddd6c6;
+  --soft: #efeadc;
+  --seen: #e6f6c9;
+  --link: #3b6ea8;
+  --done: #9be133;
+  --hover: #171717;
+  --focus: #3b6ea8;
+  --lime: #9be133;
+  --sans: Raleway, Helvetica, Arial, sans-serif;
+  --serif: Raleway, Helvetica, Arial, sans-serif;
+  --display: "Russo One", Raleway, sans-serif;
+  --mono: "Anonymous Pro", monospace;
+}
+
+/* Page and panels: cream page, white panels */
+[data-theme="quantacolony"] body { background: #f8f5ec; }
+[data-theme="quantacolony"] .figure-box,
+[data-theme="quantacolony"] .plot-box,
+[data-theme="quantacolony"] #explorer .panel { background: #fff; border-color: var(--line); border-radius: 8px; }
+
+/* Type: Russo One headings, Raleway text */
+[data-theme="quantacolony"] h1,
+[data-theme="quantacolony"] h2,
+[data-theme="quantacolony"] h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0; }
+[data-theme="quantacolony"] h2 { font-size: 24px; line-height: 1.25; }
+[data-theme="quantacolony"] h3 { font-size: 18px; }
+[data-theme="quantacolony"] .prose { font: 400 15.5px/1.75 var(--sans); }
+[data-theme="quantacolony"] #explorer .lede,
+[data-theme="quantacolony"] .explorer-about p,
+[data-theme="quantacolony"] .explorer-about li { font: 400 15.5px/1.75 var(--sans); }
+
+/* Header: the dark title band of the site's pages, lime Russo One title.
+   The portfolio's related-page links are hidden; the QuantaColony page
+   around the embed has its own menu. */
+[data-theme="quantacolony"] .tool-header { background: var(--ink); border-bottom: 0; }
+[data-theme="quantacolony"] .tool-header h1 { color: var(--lime); text-transform: uppercase; font-size: 22px; letter-spacing: .02em; }
+[data-theme="quantacolony"] .tool-header nav { display: none; }
+[data-theme="quantacolony"] .tool-footer { border-top-color: var(--line); }
+
+
+/* Buttons: pills. The main action is lime like the site's Download
+   button, in Anonymous Pro capitals; a pressed choice is ink. */
+[data-theme="quantacolony"] button { border-radius: 999px; border-color: #cfc8b6; background: #fff; }
+[data-theme="quantacolony"] button.primary {
+  background: var(--lime); border-color: var(--lime); color: var(--ink);
+  font: 400 16px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .15em; padding: 10px 20px;
+}
+[data-theme="quantacolony"] button.primary:hover:not(:disabled) { border-color: var(--ink); }
+[data-theme="quantacolony"] button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+[data-theme="quantacolony"] button.link { border-radius: 0; background: none; }
+[data-theme="quantacolony"] input[type="range"] { accent-color: var(--ink); }
+
+/* Step bar: lime for visited steps, ink for the current one. These come
+   after the pill rule above so the bar keeps its flat top-border look. */
+[data-theme="quantacolony"] .steps button { border: 0; border-top: 4px solid var(--line); border-radius: 0; background: none; }
+[data-theme="quantacolony"] .steps button.visited { border-top-color: var(--done); }
+[data-theme="quantacolony"] .steps button[aria-current="step"] { border-top-color: var(--ink); color: var(--ink); }
