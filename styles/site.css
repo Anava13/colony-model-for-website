@@ -59,7 +59,8 @@ button.link { border-color: transparent; background: none; text-decoration: unde
 button.link:hover { color: var(--ink); border-color: transparent; }
 
 /* Simulated dish photos (lesson step 9 and the full model's results) */
-.dish-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
-.dish-row figure { margin: 0; }
+.dish-row { display: flex; gap: 14px; margin-top: 8px; }
+.dish-row figure { margin: 0; flex: 0 1 auto; min-width: 0; }   /* both pictures shrink together, side by side */
+@media (max-width: 560px) { .dish-row { flex-wrap: wrap; } }
 .dish-row canvas { display: block; border-radius: 4px; max-width: 100%; height: auto !important; }
 .dish-row figcaption { font-size: 13px; color: var(--mut); margin-top: 4px; }
