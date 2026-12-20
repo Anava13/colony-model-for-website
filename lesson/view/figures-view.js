@@ -238,7 +238,8 @@ function logEdges(radiusSets, nBins) {
 }
 
 function drawHistogram(container, o) {
-  // o: { bins, edges, hidden, colored, color, peaks, reference, label, overlay, yMax }
+  // o: { bins, edges, hidden, colored, color, peaks, reference, label, overlay, yMax, above, below }
+  // above, below: colonies outside the radius axis, reported as text markers.
   // overlay: bins of a second plate, drawn as an outline over the bars.
   // bins[i] = { count, parts[] } from the API's binComposition.
   const W = 470, H = 192, m = { l: 38, r: 8, t: 22, b: 36 };
@@ -281,6 +282,9 @@ function drawHistogram(container, o) {
     });
   });
   markOverflow(s, o.bins, o.edges, yMax, sx, m.t);
+  // Colonies off the radius axis: an arrow and a count at that end.
+  if (o.above) text(s, m.l + iw - 2, m.t + 12, `${o.above.toLocaleString('en-US')} ${o.above === 1 ? 'colony' : 'colonies'} larger than ${Math.round(Math.exp(hi)).toLocaleString('en-US')} µm →`, { class: 'offaxis-label', 'text-anchor': 'end' });
+  if (o.below) text(s, m.l + 4, m.t + 12, `← ${o.below.toLocaleString('en-US')} smaller than ${Math.round(Math.exp(lo)).toLocaleString('en-US')} µm`, { class: 'offaxis-label' });
   if (o.overlay) {
     let d = '';
     o.overlay.forEach((b, i) => { const y = sy(b.count).toFixed(1); d += (i ? 'L' : 'M') + sx(o.edges[i]).toFixed(1) + ' ' + y + 'L' + sx(o.edges[i + 1]).toFixed(1) + ' ' + y; });

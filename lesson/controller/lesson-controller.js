@@ -18,6 +18,8 @@ import { getRun } from '../model/lesson-runs.js';
 import { growColony, radiusOf, ROUNDS, TREE_ROUNDS, THRESHOLD_UM, PACKING } from '../model/colony-growth.js';
 import { fmtInt } from '../model/numbers.js';
 import { binComposition } from '../../explorer/api.js';
+import { samplePlate, FOUNDERS_PLATED } from '../model/plate-photo.js';
+import { drawDish } from '../view/dish-view.js';
 import { renderStepBar, renderHeading, renderStage, renderPlate, renderLegend, renderControls,
          renderTry, renderReadout, renderNav } from '../view/frame-view.js';
 import { drawLineageMap, drawThicknessKey, drawColonyGrowth, drawRadiusCurve, drawFounderBar, fixedEdges } from '../view/figures-view.js';
@@ -38,7 +40,8 @@ const progress = {
   current: 0,
   visited: new Set([0]),
   values: STEPS.map(st => Object.fromEntries((st.controls || []).map(c => [c.id, c.initial]))),
-  colonies: new Map()   // step 1: phi -> the colonies grown at that phi
+  colonies: new Map(),  // step 1: phi -> the colonies grown at that phi
+  dishes: new Map()     // step 9: target letter -> its sampled dish
 };
 
 let root = null, handlers = null, stage = null, frame = 0;
@@ -94,11 +97,24 @@ function drawStage() {
 
 /* ---------------- Views ---------------- */
 
+function binsInRange(radii, shares, edges) {
+  // Bins for the colonies inside the step's radius axis, plus how many fall
+  // above or below it. binComposition would pile those into the end bins,
+  // which would draw them at a size they don't have.
+  const lo = Math.exp(edges[0]), hi = Math.exp(edges[edges.length - 1]);
+  const keep = radii.map(r => r >= lo && r <= hi);
+  return {
+    bins: binComposition(radii.filter((r, i) => keep[i]), shares.filter((x, i) => keep[i]), edges),
+    above: radii.filter(r => r > hi).length, below: radii.filter(r => r < lo).length
+  };
+}
+
 function histOptions(run, edges, o) {
   // Drawing options for one plate's histogram.
   const multi = run.shares.length && run.shares[0].length > 1;
+  const inRange = binsInRange(run.radii, run.shares, edges);
   return {
-    bins: binComposition(run.radii, run.shares, edges), edges: edges,
+    bins: inRange.bins, above: inRange.above, below: inRange.below, edges: edges,
     colored: o.colored === false ? false : multi, color: o.color || BASELINE,
     peaks: o.showPeaks === false ? [] : run.peaks, reference: o.reference || null, overlay: o.overlay || null, yMax: LESSON_Y_MAX
   };
@@ -201,7 +217,19 @@ const VIEWS = {
     const target = step.targets[v.target], t = getRun(target.run);
     const cand = step.candidate(v), c = getRun(cand.run);
     const edges = fixedEdges(step.range[0], step.range[1], 44);
-    const overlay = binComposition(c.radii, c.radii.map(() => [1]), edges);
+
+    // The target as a dish: what a photo of it might look like, before
+    // QuantaColony measures it. Each target keeps one layout (seeded by its
+    // letter), so switching back shows the same dish.
+    if (!progress.dishes.has(v.target)) progress.dishes.set(v.target, samplePlate(t.radii, v.target.charCodeAt(0)));
+    const dish = progress.dishes.get(v.target);
+    const dishBox = el('div', { class: 'figure-box' });
+    dishBox.appendChild(el('p', { class: 'plate-label', text: `Plate ${v.target} as a photo might show it` }));
+    dishBox.appendChild(el('p', { class: 'plate-settings', text: `The ${fmtInt(dish.colonies.length)} colonies that ${FOUNDERS_PLATED} plated founders would make, each drawn at its model radius. QuantaColony measures every colony on a photo like this; the gray bars below count the radii of all ${fmtInt(t.n)} colonies from the model's 1,000 founders.` }));
+    drawDish(dishBox, dish, { size: 320, zoomMm: 16, label: `Simulated photo of Plate ${v.target}` });
+    stage.figure.appendChild(dishBox);
+
+    const overlay = binsInRange(c.radii, c.radii.map(() => [1]), edges).bins;
     renderPlate(stage.figure, {
       label: `Plate ${v.target} (gray bars) with your candidate (outline)`, settings: `Candidate: ${cand.label}, 40 rounds, colonies counted at 50 µm or larger. The trajectory on the left is the candidate's.`,
       traj: c.traj, hist: histOptions(t, edges, { colored: false, color: TARGET, showPeaks: false, reference: step.reference, overlay: overlay })
