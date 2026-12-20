@@ -241,14 +241,16 @@ function drawHistogram(container, o) {
   // o: { bins, edges, hidden, colored, color, peaks, reference, label, overlay, yMax }
   // overlay: bins of a second plate, drawn as an outline over the bars.
   // bins[i] = { count, parts[] } from the API's binComposition.
-  const W = 470, H = 180, m = { l: 38, r: 8, t: 10, b: 36 };
+  const W = 470, H = 192, m = { l: 38, r: 8, t: 22, b: 36 };
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label || 'Colonies by radius' });
   container.appendChild(s);
   const iw = W - m.l - m.r, ih = H - m.t - m.b, lo = o.edges[0], hi = o.edges[o.edges.length - 1];
-  // o.yMax fixes the vertical axis, so it holds still while the reader
-  // changes the plate; otherwise the axis fits the tallest bar.
+  // o.yMax fixes the vertical axis, so bar heights compare across plates;
+  // otherwise the axis fits the tallest bar. A bar taller than a fixed axis
+  // is cut at the top, marked with a break, and labeled with its count (see
+  // markOverflow below). sy() clamps at the top so nothing draws past it.
   const yMax = o.yMax || Math.max(1, ...o.bins.map(b => b.count), ...(o.overlay || []).map(b => b.count)) * 1.12;
-  const sx = (x) => m.l + (x - lo) / (hi - lo) * iw, sy = (y) => m.t + ih - y / yMax * ih;
+  const sx = (x) => m.l + (x - lo) / (hi - lo) * iw, sy = (y) => m.t + ih - Math.min(y, yMax) / yMax * ih;
   svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
   let lastX = -Infinity;
   RADIUS_TICKS.forEach(t => {
@@ -278,6 +280,7 @@ function drawHistogram(container, o) {
       base += h;
     });
   });
+  markOverflow(s, o.bins, o.edges, yMax, sx, m.t);
   if (o.overlay) {
     let d = '';
     o.overlay.forEach((b, i) => { const y = sy(b.count).toFixed(1); d += (i ? 'L' : 'M') + sx(o.edges[i]).toFixed(1) + ' ' + y + 'L' + sx(o.edges[i + 1]).toFixed(1) + ' ' + y; });
@@ -290,6 +293,27 @@ function drawHistogram(container, o) {
   }
   (o.peaks || []).forEach(p => { if (p > 0) { const X = sx(Math.log(p)); svg('line', { x1: X, x2: X, y1: m.t, y2: m.t + ih, class: 'peak' }, s); } });
   return s;
+}
+
+function markOverflow(s, bins, edges, yMax, sx, top) {
+  // Bars over yMax: a white break across each bar near the top, and the
+  // true counts printed above. Neighboring tall bars share one label, read
+  // left to right ("816 / 412"), so labels never overlap.
+  const runs = [];
+  bins.forEach((b, i) => {
+    if (b.count <= yMax) return;
+    const last = runs[runs.length - 1];
+    if (last && last.end === i - 1) { last.end = i; last.counts.push(b.count); }
+    else runs.push({ start: i, end: i, counts: [b.count] });
+  });
+  runs.forEach(r => {
+    for (let i = r.start; i <= r.end; i++) {
+      const x0 = sx(edges[i]), x1 = sx(edges[i + 1]);
+      svg('path', { d: `M${x0 - 1} ${top + 9}L${x1 + 1} ${top + 5}V${top + 8}L${x0 - 1} ${top + 12}Z`, fill: '#fff' }, s);
+    }
+    const mid = (sx(edges[r.start]) + sx(edges[r.end + 1])) / 2;
+    text(s, mid, top - 6, r.counts.map(c => c.toLocaleString('en-US')).join(' / '), { class: 'overflow-label', 'text-anchor': 'middle' });
+  });
 }
 
 function niceStep(raw) {

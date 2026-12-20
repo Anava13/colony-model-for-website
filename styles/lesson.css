@@ -98,3 +98,4 @@
 .colony-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .thickness-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--mut); margin-top: 6px; }
 .thickness-key .lf { width: 330px; max-width: 100%; }
+.lf .overflow-label { font-size: 11px; font-weight: 600; fill: var(--ink); }

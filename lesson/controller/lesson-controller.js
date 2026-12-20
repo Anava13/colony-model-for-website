@@ -26,9 +26,11 @@ import { el } from '../../shared/view/dom.js';
 const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', TARGET = '#c9cfd9';
 const HUMP_KEY = { dash: true, label: 'Humps the model counts' };
 // Every histogram in the lesson shares this vertical axis, so bar heights
-// compare across steps. It is the tallest bar any setting on any step can
-// produce (950 colonies, step 3 at phi 0.95), rounded up.
-const LESSON_Y_MAX = 1000;
+// compare across plates and steps. 300 colonies holds every bar except the
+// spikes that form with no variation at high phi (steps 3 and 4, phi 0.85
+// and above) and step 8's branch to 0.95 in 80% of colonies. Those bars are
+// cut at the top and labeled with their counts.
+const LESSON_Y_MAX = 300;
 const MAX_COLONIES = 30;   // colonies kept for each phi on step 1
 const roughly = (x) => { const m = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / m) * m; };
 
