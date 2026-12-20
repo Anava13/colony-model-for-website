@@ -8,6 +8,7 @@
 
    Step kinds (set in steps.js):
      tree       a founder's family tree, regrown on request
+     radius     colony radius against cell number, with a question
      question   one or more plates hidden until the reader answers
      founders   founder classes, then a slider for the gap
      twoPart    two questions in turn, each with its own plate
@@ -20,7 +21,7 @@ import { fmtInt } from '../model/numbers.js';
 import { binComposition } from '../../explorer/api.js';
 import { renderStepBar, renderHeading, renderStage, renderPlate, renderLegend, renderQuestion,
          renderFeedback, renderSlider, renderNav } from '../view/frame-view.js';
-import { drawCellTree, logEdges } from '../view/figures-view.js';
+import { drawCellTree, drawRadiusCurve, drawFounderBar, logEdges } from '../view/figures-view.js';
 import { el } from '../../shared/view/dom.js';
 
 const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)';
@@ -98,6 +99,22 @@ const STEP_KINDS = {
     return true;
   },
 
+  radius(step, ans) {
+    // Radius from cell number: r = cube root of 3n / (2 pi iota), for a
+    // half-sphere colony packed at iota cells per cubic micrometre.
+    const answered = ans.choice !== undefined;
+    const radiusOf = (n) => Math.cbrt(3 * n / (2 * Math.PI * step.packing));
+    const stage = renderStage(root);
+    const box = el('div', { class: 'figure-box' });
+    box.appendChild(el('p', { class: 'plate-settings', text: `Model settings: half-sphere colonies, ι = ${step.packing} cells per µm³, detection threshold ${step.threshold} µm.` }));
+    drawRadiusCurve(box, { radiusOf: radiusOf, threshold: step.threshold, marks: step.marks });
+    stage.figure.appendChild(box);
+    const q = step.question;
+    renderQuestion(stage.side, q.ask, q.choices.map(c => c.text), answered ? ans.choice : null, (k) => pick(ans, 'choice', k));
+    if (answered) renderFeedback(stage.side, !!q.choices[ans.choice].correct, step.reveal());
+    return answered;
+  },
+
   question(step, ans) {
     const answered = ans.choice !== undefined;
     const keys = step.plates.map(p => p.run), runs = getRuns(keys);
@@ -109,6 +126,13 @@ const STEP_KINDS = {
       caption: answered ? plateCaption(runs[p.run]) : null
     }));
     if (answered) renderLegend(stage.figure, [HUMP_KEY]);
+    if (answered && step.founderBar) {
+      // What became of every founder: counted, or stopped below the threshold.
+      const f = runs[step.founderBar], box = el('div', { class: 'figure-box' });
+      box.appendChild(el('p', { class: 'plate-label', text: `What became of the ${fmtInt(f.nSimulated)} founders` }));
+      drawFounderBar(box, { total: f.nSimulated, counted: f.n, stopped: f.nStopped, small: f.nSmall });
+      stage.figure.appendChild(box);
+    }
     const q = step.question;
     renderQuestion(stage.side, q.ask, q.choices.map(c => c.text), answered ? ans.choice : null, (k) => pick(ans, 'choice', k));
     if (answered) renderFeedback(stage.side, !!q.choices[ans.choice].correct, step.reveal(runs));

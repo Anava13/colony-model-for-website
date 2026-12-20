@@ -15,6 +15,7 @@
      headline     the step's conclusion, stated as a sentence
      text         paragraphs shown under the headline (*word* sets italics)
      assumptions  (optional) a list shown under the text
+     derivation   (optional) numbered lines that derive a formula, shown under the text
      kind         how the controller runs the step (see lesson-controller.js)
      explore      the explorer preset that "Skip to the full model" opens
 
@@ -40,26 +41,54 @@ const STEPS = [
       'In each round, every dividing cell tries once to divide. A success gives two dividing cells. A failure stops that cell for good, though it stays in the colony.',
       'The chance of success is the division chance (φ). Most plates in this lesson set it to 0.75.',
       'Growth happens in rounds. Real cells divide at their own moments, out of step with each other. Averaged over many cells, their divisions can be counted in rounds, so a round stands in for one division time.',
-      'Colonies grow for 40 rounds, then each colony\'s cell count is converted to a radius. The number of rounds stands in for incubation time: 40 rounds roughly matches the 3 days a *S. cerevisiae* plate usually incubates.',
+      'Colonies grow for 40 rounds, then each colony\'s cell count is converted to a radius (step 2 shows how). The number of rounds stands in for incubation time: 40 rounds roughly matches the 3 days a *S. cerevisiae* plate usually incubates.',
       'A colony is counted only if its radius reaches 50 µm. I chose that threshold from colony measurements on my own plates, as an estimate of the smallest colony a photo can show.'
     ],
     kind: 'tree',
     explore: 'flat_control'
   },
   {
-    label: 'Survival',
-    headline: 'In the model, about one founder in three never reaches the detection threshold',
+    label: 'Cells to radius',
+    headline: 'In the model, a colony\'s radius grows with the cube root of its cell number',
     text: [
-      'This model plate starts with 1,000 founder cells, each following the rules from step 1.',
+      'QuantaColony measures radius, but the model counts cells. The model connects the two by treating each colony as a half-sphere sitting on the agar, packed with cells at a fixed density.'
+    ],
+    derivation: [
+      'A half-sphere of radius r holds a volume of ⅔πr³.',
+      'With ι cells in every cubic micrometre, a colony of radius r holds n = ⅔πιr³ cells.',
+      'Solving for the radius gives r = ∛(3n ⁄ 2πι).',
+      'The model assumes ι = 0.0113 cells per cubic micrometre. That value is not calibrated to any strain or medium.'
+    ],
+    kind: 'radius',
+    packing: 0.0113,
+    threshold: 50,
+    marks: [
+      { cells: 1, label: 'One cell, about 3.5 µm' },
+      { cells: 2958, label: 'About 3,000 cells: the threshold', below: true },
+      { cells: 23.7e6, label: 'About 24 million cells: 1,000 µm', anchor: 'end' }
+    ],
+    question: {
+      ask: 'A colony doubles its number of cells. By how much does the model say its radius grows?',
+      choices: [{ text: 'It doubles' }, { text: 'About 26%', correct: true }, { text: 'About 8%' }]
+    },
+    reveal: () => 'Doubling the cells multiplies the radius by the cube root of 2, about 1.26. The cube root compresses large differences: a colony with 1,000 times the cells has only 10 times the radius. So when QuantaColony measures a 2-fold difference in radius, the model reads it as about an 8-fold difference in cell number. The same relationship sets the resolvable size range. At the assumed packing, a colony reaches the 50 µm threshold once it holds about 3,000 cells.',
+    explore: 'flat_control'
+  },
+  {
+    label: 'Survival',
+    headline: 'In the model, about one founder in three never grows into the resolvable size range',
+    text: [
+      'A colony enters the resolvable size range once it reaches the 50 µm threshold, at about 3,000 cells. This model plate starts with 1,000 founder cells. A founder whose every lineage stops dividing before that size leaves nothing a photo could show.',
       'The small graph on the left of each plate shows the division chance the model assumes in every round. The histogram on the right counts the colonies the model would measure, by radius.'
     ],
     kind: 'question',
+    founderBar: 'control',
     plates: [{ run: 'control', label: 'Division chance 0.75', settings: settings('φ 0.75, no variation between colonies') }],
     question: {
-      ask: 'Under these rules, how many of the 1,000 founders does the model count as colonies?',
+      ask: 'Under these rules, how many of the 1,000 founders grow into the resolvable size range?',
       choices: [{ text: 'All 1,000' }, { text: 'About 700', correct: true }, { text: 'About 500' }]
     },
-    reveal: (r) => `The model counted ${fmtInt(r.control.n)} colonies. A lineage of one or two cells can lose every cell in one unlucky round. At a division chance of 0.75, that happens to about one lineage in three, so those founders never reach 50 µm. On a real plate, the number counted would also depend on where QuantaColony's true detection limit sits for that photo.`,
+    reveal: (r) => `${fmtInt(r.control.n)} founders grew into the resolvable size range. The other ${fmtInt(r.control.nStopped + r.control.nSmall)} had every lineage stop before reaching about 3,000 cells. A lineage is most at risk while it holds one or two cells, since one unlucky round can end it. Call q the chance that a lineage started by one cell eventually stops. It stops if its first division fails, with chance 1 − φ, or if that division succeeds and both daughter lineages stop, with chance φq². So q = (1 − φ) + φq², whose smaller solution is q = (1 − φ) ⁄ φ. At φ = 0.75, that is one in three. On a real plate, the count would also depend on where QuantaColony's true detection limit sits for that photo.`,
     explore: 'flat_control'
   },
   {
@@ -77,7 +106,7 @@ const STEPS = [
       ask: 'What does the model predict for the typical colony on the 0.70 plate, compared with the 0.75 plate?',
       choices: [{ text: 'About 95% of the radius' }, { text: 'About 70% of the radius' }, { text: 'Less than half the radius', correct: true }]
     },
-    reveal: (r) => `In the model, the typical colony on the 0.70 plate has ${fmtRatio(r.flat070.median / r.control.median)} times the radius: ${fmtInt(r.flat070.median)} µm against ${fmtInt(r.control.median)} µm. The gap compounds. Each round, a colony at 0.70 adds slightly fewer cells than one at 0.75. After 40 rounds it holds about one-sixteenth as many cells. Radius grows with the cube root of cell number, which turns one-sixteenth of the cells into about 0.4 of the radius. On measured plates, this means a large difference in typical colony size can come from a small difference in division chance.`,
+    reveal: (r) => `In the model, the typical colony on the 0.70 plate has ${fmtRatio(r.flat070.median / r.control.median)} times the radius: ${fmtInt(r.flat070.median)} µm against ${fmtInt(r.control.median)} µm. The gap compounds. Each round, a colony at 0.70 adds slightly fewer cells than one at 0.75. After 40 rounds it holds about one-sixteenth as many cells. Radius grows with the cube root of cell number (step 2), which turns one-sixteenth of the cells into about 0.4 of the radius. On measured plates, this means a large difference in typical colony size can come from a small difference in division chance.`,
     explore: 'flat_control'
   },
   {

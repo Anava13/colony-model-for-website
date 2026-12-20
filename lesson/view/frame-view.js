@@ -9,7 +9,7 @@ import { el } from '../../shared/view/dom.js';
 import { drawTrajectory, drawHistogram } from './figures-view.js';
 
 function renderStepBar(root, steps, current, visited, onGo) {
-  const list = el('ol', { class: 'steps', 'aria-label': 'Lesson steps' });
+  const list = el('ol', { class: 'steps', 'aria-label': 'Lesson steps', style: `--n:${steps.length}` });
   steps.forEach((st, i) => {
     const b = el('button', {
       type: 'button', class: visited.has(i) ? 'visited' : '',
@@ -39,6 +39,7 @@ function renderHeading(root, step) {
   const box = el('div', { class: 'step-text prose' });
   step.text.forEach(t => box.appendChild(richText('p', t)));
   if (step.assumptions) box.appendChild(el('ul', { class: 'assumptions' }, step.assumptions.map(a => richText('li', a))));
+  if (step.derivation) box.appendChild(el('ol', { class: 'derivation' }, step.derivation.map(a => richText('li', a))));
   root.appendChild(box);
   return h;
 }

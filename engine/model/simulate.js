@@ -33,6 +33,11 @@ function simulateColonySet(rng, cell) {
   const nP = pools.length, nE = events.length, v = u.v;
   const radii = [], poolCells = [];
   let nSim = u.n_colonies;
+  // Founders whose colony stayed below the detection limit, split by why:
+  // every lineage stopped dividing, or still dividing but too small. These
+  // counts are read after the loop and draw no random numbers, so they
+  // leave every result unchanged.
+  let nStopped = 0, nSmall = 0;
   for (let c = 0; c < nSim; c++) {
     const S = new Array(nP), A = new Array(nP).fill(0);
     for (let i = 0; i < nP; i++) S[i] = pools[i].initial_S;
@@ -68,8 +73,10 @@ function simulateColonySet(rng, cell) {
     for (let i = 0; i < nP; i++) { pc[i] = S[i] + A[i]; total += pc[i]; }
     const radius = cellsToRadius(total, u.packing_density);
     if (radius >= u.detection_limit) { radii.push(radius); poolCells.push(pc); }
+    else if (S.every(x => x <= 0)) nStopped++;
+    else nSmall++;
   }
-  return { radii: radii, pool_cells: poolCells, n_simulated: nSim };
+  return { radii: radii, pool_cells: poolCells, n_simulated: nSim, n_stopped: nStopped, n_small: nSmall };
 }
 
 export { drawEffectiveP, divideOnce, cellsToRadius, simulateColonySet };

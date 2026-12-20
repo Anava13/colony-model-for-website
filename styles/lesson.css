@@ -2,7 +2,7 @@
    Back / Next row, laid out like the site's Lac Operon and Statistics tools. */
 
 .lesson { padding-top: 0; padding-bottom: 8px; }
-.steps { list-style: none; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 26px 0 24px; padding: 0; }
+.steps { list-style: none; display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); gap: 6px; margin: 26px 0 24px; padding: 0; }
 .steps button { width: 100%; min-height: 0; text-align: left; border: 0; border-top: 4px solid var(--line); border-radius: 0; background: none;
                 padding: 8px 0 0; font-weight: 400; font-size: 13px; color: var(--mut); }
 .steps button.visited { border-top-color: var(--done); }
@@ -18,6 +18,9 @@
 .plate-settings { font-size: 13px; color: var(--mut); margin: 0 0 4px; }
 .assumptions { margin: 0 0 12px; padding-left: 22px; }
 .assumptions li { margin-bottom: 6px; }
+.derivation { margin: 0 0 12px; padding: 12px 16px 12px 38px; background: var(--soft); border-radius: 4px; }
+.derivation li { margin-bottom: 4px; }
+.derivation li:last-child { margin-bottom: 0; }
 .plate-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px; align-items: center; }
 .figure-caption { font-size: 14px; color: var(--mut); margin: 6px 0 0; }
 .side .ask { font-weight: 600; font-size: 17px; margin: 0 0 10px; }
@@ -55,11 +58,12 @@
 .lf .round-label { font-size: 11px; fill: var(--mut); }
 
 @media (max-width: 760px) {
-  .steps { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+  .steps { grid-template-columns: repeat(3, 1fr); row-gap: 10px; }
   .stage { grid-template-columns: minmax(0, 1fr); }
   .plate-row { grid-template-columns: minmax(0, 1fr); }
   h2 { font-size: 1.45rem; }
 }
 @media (max-width: 760px) {
   .plate-row > div:first-child { max-width: 220px; }
+  .derivation { padding-left: 32px; }
 }

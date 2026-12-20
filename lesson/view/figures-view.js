@@ -2,6 +2,9 @@
 
    drawCellTree     the family tree of one founder (step 1)
    drawTrajectory   a small graph of division chance against round
+   drawRadiusCurve  colony radius against cell number, with the detection
+                    threshold and the size range below it (step 2)
+   drawFounderBar   what became of every founder on a plate (step 3)
    drawHistogram    colonies counted by radius on a log axis, optionally
                     colored by pool or class, hidden until the reader answers
 
@@ -71,6 +74,64 @@ function drawTrajectory(container, traj) {
   return s;
 }
 
+/* ---------------- Radius against cell number ---------------- */
+
+function drawRadiusCurve(container, o) {
+  // o: { radiusOf(n), threshold (um), marks: [{ cells, label }], highlight (cells) }
+  // Both axes are logarithmic, so the cube-root relationship is a straight
+  // line rising one step in radius for every three steps in cell number.
+  const W = 640, H = 300, m = { l: 58, r: 34, t: 14, b: 44 };
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': 'Colony radius against the number of cells in the colony' });
+  container.appendChild(s);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const nLo = 0, nHi = 9, rLo = Math.log10(2), rHi = Math.log10(3000);
+  const sx = (n) => m.l + (Math.log10(n) - nLo) / (nHi - nLo) * iw;
+  const sy = (r) => m.t + ih - (Math.log10(r) - rLo) / (rHi - rLo) * ih;
+  // The range below the threshold: colonies a photo can't resolve.
+  const ty = sy(o.threshold);
+  svg('rect', { x: m.l, y: ty, width: iw, height: m.t + ih - ty, fill: '#f3f5f9' }, s);
+  text(s, m.l + iw - 6, m.t + ih - 8, 'Below the detection threshold: not counted', { class: 'tick', 'text-anchor': 'end' });
+  svg('line', { x1: m.l, x2: m.l + iw, y1: ty, y2: ty, class: 'ref' }, s);
+  text(s, m.l + iw - 4, ty - 5, `Detection threshold, ${o.threshold} µm (assumed)`, { class: 'ref-label', 'text-anchor': 'end' });
+  svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
+  [1, 1e3, 1e6, 1e9].forEach(n => text(s, sx(n), m.t + ih + 15, n === 1 ? '1' : n === 1e3 ? '1,000' : n === 1e6 ? '1 million' : '1 billion', { class: 'tick', 'text-anchor': 'middle' }));
+  [2, 10, 50, 100, 1000].forEach(r => text(s, m.l - 6, sy(r) + 3.5, r.toLocaleString('en-US'), { class: 'tick', 'text-anchor': 'end' }));
+  text(s, m.l + iw / 2, H - 6, 'Cells in the colony (log scale)', { class: 'axis-title', 'text-anchor': 'middle' });
+  text(s, 13, m.t + ih / 2, 'Colony radius (µm, log scale)', { class: 'axis-title', 'text-anchor': 'middle', transform: `rotate(-90 13 ${m.t + ih / 2})` });
+  let d = ''; for (let k = 0; k <= 90; k++) { const n = Math.pow(10, k / 10); d += (k ? 'L' : 'M') + sx(n).toFixed(1) + ' ' + sy(o.radiusOf(n)).toFixed(1); }
+  svg('path', { d: d, fill: 'none', stroke: INK, 'stroke-width': 2 }, s);
+  o.marks.forEach(mk => {
+    const x = sx(mk.cells), y = sy(o.radiusOf(mk.cells));
+    svg('circle', { cx: x, cy: y, r: 4.5, fill: BASELINE }, s);
+    text(s, mk.anchor === 'end' ? x - 8 : x + 12, y + (mk.below ? 16 : -10), mk.label, { class: 'tick', 'text-anchor': mk.anchor || 'start' });
+  });
+  return s;
+}
+
+/* ---------------- Founder outcomes ---------------- */
+
+function drawFounderBar(container, o) {
+  // o: { total, counted, stopped, small } — one bar split by what became
+  // of each founder: counted, every lineage stopped, or still too small.
+  const W = 640, H = 74, l = 4, r = 4, barY = 8, barH = 26;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': `${o.counted} of ${o.total} founders counted` });
+  container.appendChild(s);
+  const iw = W - l - r, x = (v) => l + v / o.total * iw;
+  const parts = [
+    { v: o.counted, fill: BASELINE, label: `${o.counted.toLocaleString('en-US')} counted` },
+    { v: o.stopped, fill: '#c9cfd9', label: `${o.stopped.toLocaleString('en-US')} stopped before reaching the threshold` },
+    { v: o.small, fill: '#e6e9ef', label: `${o.small.toLocaleString('en-US')} still dividing, too small` }
+  ];
+  let at = 0;
+  parts.forEach((p, i) => {
+    if (p.v <= 0) return;
+    svg('rect', { x: x(at), y: barY, width: Math.max(1, x(at + p.v) - x(at)), height: barH, fill: p.fill }, s);
+    text(s, i === 0 ? x(at) : x(at + p.v), barY + barH + 18, p.label, { class: 'tick', 'text-anchor': i === 0 ? 'start' : 'end' });
+    at += p.v;
+  });
+  return s;
+}
+
 /* ---------------- Histogram ---------------- */
 
 const RADIUS_TICKS = [20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000, 7000, 10000, 15000, 20000];
@@ -137,4 +198,4 @@ function niceStep(raw) {
   return [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw) || 10 * mag;
 }
 
-export { drawCellTree, drawTrajectory, drawHistogram, logEdges };
+export { drawCellTree, drawTrajectory, drawRadiusCurve, drawFounderBar, drawHistogram, logEdges };

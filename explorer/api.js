@@ -39,7 +39,7 @@ function summarize(cell, run) {
   const r = run.sim.radii;
   return {
     cell: cell, radii: r, poolCells: run.sim.pool_cells, shares: poolShares(run.sim.pool_cells),
-    n: r.length, nSimulated: run.sim.n_simulated, median: run.analysis.median, mean: run.analysis.mean,
+    n: r.length, nSimulated: run.sim.n_simulated, nStopped: run.sim.n_stopped, nSmall: run.sim.n_small, median: run.analysis.median, mean: run.analysis.mean,
     cv: run.analysis.cv, peaks: run.analysis.modes.peaks.map(p => p.x), nPeaks: run.analysis.modes.n_modes,
     split: cell.pools.length > 1 ? branchSplit(run.sim) : null, traj: trajectoryOf(cell)
   };
