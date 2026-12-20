@@ -1,4 +1,5 @@
-/* Lesson view: paints a sampled plate (plate-photo.js) as a backlit photo.
+/* Shared view: paints a sampled plate (shared/model/plate-photo.js) as a
+   backlit photo, for the lesson and the full model's results.
 
    drawDish(container, plate, o) adds two pictures side by side: the whole
    dish, and a magnified view of the boxed square on it, so small colonies
@@ -100,9 +101,9 @@ function drawDish(container, plate, o) {
   };
   const whole = make(o.label), zoom = make(`${o.label}, magnified`);
 
-  const sorted = [...plate.colonies].sort((a, b) => a.r - b.r), typical = sorted[Math.floor(sorted.length / 2)].r;
+  const sorted = [...plate.colonies].sort((a, b) => a.r - b.r), typical = sorted.length ? sorted[Math.floor(sorted.length / 2)].r : 1;
   const focus = plate.colonies.filter(c => c.r >= 0.6 * typical && c.r <= 1.6 * typical)
-    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0] || plate.colonies[0];
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0] || plate.colonies[0] || { x: 0, y: 0 };
   const half = o.zoomMm / 2, reach = plate.dishMm / 2 - plate.rimMm - half;
   const k = Math.min(1, reach / Math.max(1e-6, Math.hypot(focus.x, focus.y)));
   const zc = { x: focus.x * k, y: focus.y * k };

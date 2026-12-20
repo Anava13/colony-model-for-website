@@ -18,8 +18,8 @@ import { getRun } from '../model/lesson-runs.js';
 import { growColony, radiusOf, ROUNDS, TREE_ROUNDS, THRESHOLD_UM, PACKING } from '../model/colony-growth.js';
 import { fmtInt } from '../model/numbers.js';
 import { binComposition } from '../../explorer/api.js';
-import { samplePlate, FOUNDERS_PLATED } from '../model/plate-photo.js';
-import { drawDish } from '../view/dish-view.js';
+import { samplePlate } from '../../shared/model/plate-photo.js';
+import { drawDish } from '../../shared/view/dish-view.js';
 import { renderStepBar, renderHeading, renderStage, renderPlate, renderLegend, renderControls,
          renderTry, renderReadout, renderNav } from '../view/frame-view.js';
 import { drawLineageMap, drawThicknessKey, drawColonyGrowth, drawRadiusCurve, drawFounderBar, fixedEdges } from '../view/figures-view.js';
@@ -221,11 +221,11 @@ const VIEWS = {
     // The target as a dish: what a photo of it might look like, before
     // QuantaColony measures it. Each target keeps one layout (seeded by its
     // letter), so switching back shows the same dish.
-    if (!progress.dishes.has(v.target)) progress.dishes.set(v.target, samplePlate(t.radii, v.target.charCodeAt(0)));
+    if (!progress.dishes.has(v.target)) progress.dishes.set(v.target, samplePlate(t.radii, t.nSimulated || 1000, v.target.charCodeAt(0)));
     const dish = progress.dishes.get(v.target);
     const dishBox = el('div', { class: 'figure-box' });
     dishBox.appendChild(el('p', { class: 'plate-label', text: `Plate ${v.target} as a photo might show it` }));
-    dishBox.appendChild(el('p', { class: 'plate-settings', text: `The ${fmtInt(dish.colonies.length)} colonies that ${FOUNDERS_PLATED} plated founders would make, each drawn at its model radius. QuantaColony measures every colony on a photo like this; the gray bars below count the radii of all ${fmtInt(t.n)} colonies from the model's 1,000 founders.` }));
+    dishBox.appendChild(el('p', { class: 'plate-settings', text: `The ${fmtInt(dish.colonies.length)} colonies that ${dish.foundersPlated} plated founders would make, each drawn at its model radius. QuantaColony measures every colony on a photo like this; the gray bars below count the radii of all ${fmtInt(t.n)} colonies from the model's 1,000 founders.` }));
     drawDish(dishBox, dish, { size: 320, zoomMm: 16, label: `Simulated photo of Plate ${v.target}` });
     stage.figure.appendChild(dishBox);
 

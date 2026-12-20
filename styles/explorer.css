@@ -110,3 +110,7 @@ table.summary th { color: var(--ink-2); font-weight: 400; }
 .set { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
 .set-plots { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .plot-box { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+
+/* Each colony set's simulated photo */
+.set-photo { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.set-photo-title { font-weight: 600; margin: 0 0 4px; }

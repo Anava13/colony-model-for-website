@@ -8,6 +8,8 @@ import { drawTrajectory } from '../../trajectory/view/trajectory-view.js';
 import { rgb, fmtNum } from '../../../shared/model/format.js';
 import { $, el, svg } from '../../../shared/view/dom.js';
 import { makePlot, niceTicks, logRadiusTicks, pathD } from '../../../shared/view/plot.js';
+import { samplePlate } from '../../../shared/model/plate-photo.js';
+import { drawDish } from '../../../shared/view/dish-view.js';
 
 /* ================= Results ================= */
 
@@ -219,7 +221,24 @@ function renderSetDetail(run, o, n, edges) {
     }
   }
   card.appendChild(plots);
+  card.appendChild(renderPhoto(run, o, n, res));
   return card;
+}
+
+function renderPhoto(run, o, n, res) {
+  // The set's colonies as a photo of one dish might show them. The input is
+  // the list of counted radii; each set gets its own repeatable layout from
+  // the run's seed and the set's position in the grid.
+  const founders = res.analysis.n_simulated || res.radii.length;
+  const plate = samplePlate(res.radii, founders, (run.seed || 1) * 1009 + o * 53 + n * 7 + 1);
+  const box = el('div', { class: 'set-photo' });
+  box.appendChild(el('p', { class: 'set-photo-title', text: 'Simulated photo of one dish' }));
+  box.appendChild(el('p', { class: 'hint', text:
+    `The ${plate.colonies.length.toLocaleString('en-US')} colonies that ${plate.foundersPlated} plated founders would make, sampled from this set's ${res.radii.length.toLocaleString('en-US')} counted colonies and drawn at their model radii. ` +
+    (plate.foundersPlated < 150 ? 'Fewer than 150 founders are plated because these colonies are large; more would crowd the dish. ' : '') +
+    'The model grows each colony alone, so the picture shows sizes, not how neighbors would compete.' }));
+  drawDish(box, plate, { size: 300, zoomMm: 16, label: `Simulated photo of ${setLabel(run.grid, o, n) || 'the colony set'}` });
+  return box;
 }
 
 export { setLabel, renderResults, renderOverview, fitGlyph, mixtureNote, renderSummaryTable, renderSetDetail };
