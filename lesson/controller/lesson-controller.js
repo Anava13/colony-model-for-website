@@ -94,7 +94,7 @@ function histOptions(run, edges, o) {
   return {
     bins: binComposition(run.radii, run.shares, edges), edges: edges,
     colored: o.colored === false ? false : multi, color: o.color || BASELINE,
-    peaks: o.showPeaks === false ? [] : run.peaks, reference: o.reference || null, overlay: o.overlay || null
+    peaks: o.showPeaks === false ? [] : run.peaks, reference: o.reference || null, overlay: o.overlay || null, yMax: o.yMax || null
   };
 }
 
@@ -150,13 +150,13 @@ const VIEWS = {
     const edges = fixedEdges(step.range[0], step.range[1], 44);
     const overlay = binComposition(c.radii, c.radii.map(() => [1]), edges);
     renderPlate(stage.figure, {
-      label: `Plate ${v.target} with your candidate`, settings: `Candidate: ${cand.label}, ${'40 rounds, colonies counted at 50 µm or larger'}.`,
-      traj: c.traj, hist: histOptions(t, edges, { colored: false, color: TARGET, showPeaks: false, reference: step.reference, overlay: overlay })
+      label: `Plate ${v.target} (gray bars) with your candidate (outline)`, settings: `Candidate: ${cand.label}, 40 rounds, colonies counted at 50 µm or larger. The trajectory on the left is the candidate's.`,
+      traj: c.traj, hist: histOptions(t, edges, { colored: false, color: TARGET, showPeaks: false, reference: step.reference, overlay: overlay, yMax: step.yMax })
     });
     renderLegend(stage.figure, [{ color: TARGET, label: `Plate ${v.target}` }, { outline: true, label: 'Your candidate' }]);
     const reveal = el('details', { class: 'reveal' }, [
       el('summary', { text: `Show the history that made Plate ${v.target}` }),
-      el('p', { text: `Plate ${v.target} came from ${target.history}. Your candidate may still match it closely: that is the point of this step.` })]);
+      el('p', { text: `Plate ${v.target} came from ${target.history}. This target is a model plate, so its history is known. A real plate has no history to reveal, so a candidate that resembles it stays one possible reading.` })]);
     stage.figure.appendChild(reveal);
     renderReadout(stage.readout, step.readout(t, { label: cand.label, result: c }));
   }

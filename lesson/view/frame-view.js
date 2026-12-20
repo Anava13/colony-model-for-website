@@ -38,9 +38,15 @@ function renderHeading(root, step) {
   root.appendChild(h);
   const box = el('div', { class: 'step-text prose' });
   step.text.forEach(t => box.appendChild(richText('p', t)));
-  if (step.assumptions) box.appendChild(el('ul', { class: 'assumptions' }, step.assumptions.map(a => richText('li', a))));
   if (step.derivation) box.appendChild(el('ol', { class: 'derivation' }, step.derivation.map(a => richText('li', a))));
-  root.appendChild(box);
+  if (step.assumptions) {
+    // A step with a list of assumptions sets the list in a right-hand
+    // column beside the text, so the two balance on the page.
+    const side = el('div', { class: 'assumptions-box prose' }, [
+      richText('p', step.assumptionsLead, { class: 'assumptions-lead' }),
+      el('ul', { class: 'assumptions' }, step.assumptions.map(a => richText('li', a)))]);
+    root.appendChild(el('div', { class: 'step-head' }, [box, side]));
+  } else root.appendChild(box);
   return h;
 }
 
@@ -88,12 +94,15 @@ function renderLegend(container, items) {
 function renderControls(container, controls, values, onChange) {
   // One row per visible control: a slider over the control's listed values
   // with the current value beside its label, or a row of choice buttons.
+  // Controls with only a few settings use buttons, so every setting shows.
   container.innerHTML = '';
   controls.forEach(c => {
     if (c.when && !c.when(values)) return;
+    // A control may open a named group, such as "Your candidate".
+    if (c.section) container.appendChild(el('p', { class: 'control-section', text: c.section }));
     const id = 'ctl-' + c.id;
     if (c.options) {
-      const row = el('div', { class: 'choices', role: 'group', 'aria-label': c.label });
+      const row = el('div', { class: c.options.length > 3 ? 'choices compact' : 'choices', role: 'group', 'aria-label': c.label });
       c.options.forEach(opt => row.appendChild(el('button', {
         type: 'button', text: opt.label, 'aria-pressed': values[c.id] === opt.value ? 'true' : 'false',
         onclick: () => onChange(c.id, opt.value, true)

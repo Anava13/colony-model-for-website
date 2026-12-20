@@ -29,7 +29,13 @@
 
    A control is { id, label, values, initial, format } for a slider over
    listed values, or { id, label, options: [{ value, label }], initial }
-   for a choice. `when(v)` shows a control only when it returns true. */
+   for a row of buttons. A control with six or fewer settings uses buttons
+   (see `buttons` below), so the reader sees every setting at once.
+   `when(v)` shows a control only when it returns true. `section` starts a
+   named group of controls above it.
+
+   assumptionsLead introduces the assumptions list, which sits in a column
+   to the right of the text. */
 
 import { fmtInt, fmtRatio } from './numbers.js';
 
@@ -37,6 +43,7 @@ const BASE = '40 rounds, colonies counted at 50 µm or larger';
 const pct = (x) => Math.round(100 * x) + '%';
 const humps = (n) => n === 1 ? 'one hump' : n + ' humps';
 const range = (lo, hi, step) => { const out = []; for (let x = lo; x <= hi + 1e-9; x += step) out.push(+x.toFixed(2)); return out; };
+const buttons = (values, format) => values.map(x => ({ value: x, label: format(x) }));
 const cellsText = (x) => x >= 1e6 ? (x / 1e6).toLocaleString('en-US') + ' million' : fmtInt(x);
 
 const STEPS = [
@@ -45,9 +52,10 @@ const STEPS = [
     headline: 'The Colony Model turns a guess about cell division into the histogram QuantaColony would measure',
     text: [
       'QuantaColony turns a plate photo into a histogram of colony radii. A radius records only how large a colony ended up, not how its cells divided along the way.',
-      'The Colony Model runs in the other direction. It starts from a φ trajectory: the chance that a dividing cell succeeds, round by round, during growth. From that trajectory it grows virtual colonies and draws the histogram QuantaColony would measure. Comparing the model\'s histograms with measured ones is how the model connects QuantaColony\'s output to the biology underneath.',
-      'The model grows each colony from one founder cell by these assumed rules:'
+      'The Colony Model runs in the other direction. It starts from a φ trajectory: the chance that a dividing cell succeeds, round by round, during growth. From that trajectory it grows virtual colonies and draws the histogram QuantaColony would measure.',
+      'Real colonies grow under many more influences than the model includes. The model gives a way to reason about a measured histogram from first principles of colony growth. When a plate resembles a model histogram, the model\'s settings suggest what may be happening in that culture, at a ballpark level. Molecular biology experiments are what test the suggestion.'
     ],
+    assumptionsLead: 'The model grows each colony from one founder cell by these assumed rules:',
     assumptions: [
       'In each round, every dividing cell tries once to divide. A success gives two dividing cells. A failure stops that cell for good, though it stays in the colony.',
       'The chance of success is the division chance (φ). The φ trajectory lists it for every round.',
@@ -76,7 +84,7 @@ const STEPS = [
     threshold: 50,
     controls: [
       { id: 'cells', label: 'Cells in the colony', values: [1, 10, 100, 1000, 3000, 1e4, 1e5, 1e6, 1e7, 2.4e7, 1e8, 1e9], initial: 1e6, format: cellsText },
-      { id: 'packing', label: 'Packing density ι (cells per µm³, assumed)', values: [0.005, 0.0075, 0.0113, 0.015, 0.02], initial: 0.0113, format: (x) => String(x) }
+      { id: 'packing', label: 'Packing density ι (cells per µm³, assumed)', options: buttons([0.005, 0.0075, 0.0113, 0.015, 0.02], String), initial: 0.0113 }
     ],
     try: ['Raise the cell count by a factor of 1,000 and watch the radius rise only 10-fold.', 'Change the packing density and watch how many cells a colony needs to reach 50 µm.'],
     readout: (v) => {
@@ -100,7 +108,7 @@ const STEPS = [
     range: [20, 3000],
     controls: [
       { id: 'phi', label: 'Division chance (φ)', values: range(0.55, 0.95, 0.05), initial: 0.75, format: (x) => x.toFixed(2) },
-      { id: 'det', label: 'Detection threshold (µm, assumed)', values: [20, 50, 100, 200], initial: 50, format: (x) => x + ' µm' }
+      { id: 'det', label: 'Detection threshold (µm, assumed)', options: buttons([20, 50, 100, 200], (x) => x + ' µm'), initial: 50 }
     ],
     try: ['Raise φ and watch more founders reach the resolvable range.', 'Raise the detection threshold and watch the count drop as small colonies leave the histogram.'],
     plates: (v) => [{ run: ['flat', v.phi, 0, v.det], label: `Division chance ${v.phi.toFixed(2)}`, settings: `Model settings: φ ${v.phi.toFixed(2)}, no variation between colonies, 1,000 founders, 40 rounds, colonies counted at ${v.det} µm or larger.`, founderBar: true }],
@@ -169,7 +177,7 @@ const STEPS = [
     view: 'plates',
     range: [100, 5000],
     controls: [
-      { id: 'delta', label: 'Size of the change in φ', values: [0, 0.04, 0.08, 0.10, 0.14, 0.20], initial: 0.14, format: (x) => x.toFixed(2) },
+      { id: 'delta', label: 'Size of the change in φ', options: buttons([0, 0.04, 0.08, 0.10, 0.14, 0.20], (x) => x.toFixed(2)), initial: 0.14 },
       { id: 'dir', label: 'Direction', options: [{ value: 'down', label: 'Decline' }, { value: 'up', label: 'Incline' }], initial: 'down' }
     ],
     try: ['Make the change larger and compare the two histograms.', 'Switch to an incline and compare the number of colonies counted.'],
@@ -225,7 +233,7 @@ const STEPS = [
     controls: [
       { id: 'post', label: 'Branch lineage φ', values: [0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.95], initial: 0.85, format: (x) => x.toFixed(2) },
       { id: 'round', label: 'Branch round', values: [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 35], initial: 5, format: (x) => 'round ' + x },
-      { id: 'p', label: 'Colonies with the branch event', values: [0.05, 0.1, 0.2, 0.4, 0.6, 0.8], initial: 0.4, format: pct }
+      { id: 'p', label: 'Colonies with the branch event', options: buttons([0.05, 0.1, 0.2, 0.4, 0.6, 0.8], pct), initial: 0.4 }
     ],
     try: ['Set the branch lineage below 0.75 and watch the second hump disappear.', 'Move the branch round later and watch the upper hump fade.', 'Change the share of colonies and watch the humps trade heights.'],
     plates: (v) => [{ run: ['branch', 0.75, v.post, v.round, v.p], label: `Branch to φ ${v.post.toFixed(2)} at round ${v.round}`, settings: `Model settings: φ 0.75, branch to ${v.post.toFixed(2)} at round ${v.round} in ${pct(v.p)} of colonies, ${BASE}.` }],
@@ -241,17 +249,19 @@ const STEPS = [
     explore: 'branch_A'
   },
   {
-    label: 'Match a plate',
-    headline: 'Several model histories can reproduce the same measured plate',
+    label: 'Read a plate',
+    headline: 'Several model histories can produce nearly the same plate, so a resemblance only suggests what may be happening',
     text: [
-      'This is how the model is meant to be used: start from a histogram like those QuantaColony measures, then search for φ trajectories that reproduce it. The gray bars are a target plate. Build a candidate history with the controls; its histogram is drawn as an outline over the target.'
+      'The gray bars are a target plate, picked with the Target plate buttons. The black outline is the histogram of a candidate history, built with the controls under Your candidate. Change the candidate and compare its outline with the bars.',
+      'Here every target is itself a model plate, so its history is known. Colonies on a real plate integrate many more factors than the model includes. A candidate that resembles a real plate gives a ballpark idea of what may be happening in that culture. Molecular biology experiments are what test that idea.'
     ],
     view: 'match',
     range: [50, 5000],
     reference: 1000,
+    yMax: 280,
     controls: [
-      { id: 'target', label: 'Target plate', options: [{ value: 'A', label: 'Plate A' }, { value: 'B', label: 'Plate B' }, { value: 'C', label: 'Plate C' }], initial: 'A' },
-      { id: 'kind', label: 'Candidate history', options: [{ value: 'shared', label: 'One shared φ' }, { value: 'founders', label: 'Two founder classes' }, { value: 'branch', label: 'Branch event' }], initial: 'shared' },
+      { id: 'target', section: 'Target plate: gray bars', label: 'Pick a plate', options: [{ value: 'A', label: 'Plate A' }, { value: 'B', label: 'Plate B' }, { value: 'C', label: 'Plate C' }], initial: 'A' },
+      { id: 'kind', section: 'Your candidate: outline', label: 'Kind of history', options: [{ value: 'shared', label: 'One shared φ' }, { value: 'founders', label: 'Two founder classes' }, { value: 'branch', label: 'Branch event' }], initial: 'shared' },
       { id: 'phi', label: 'Shared φ', values: range(0.6, 0.8, 0.01), initial: 0.75, format: (x) => x.toFixed(2), when: (v) => v.kind === 'shared' },
       { id: 'lower', label: 'Second class φ (half the founders)', values: range(0.65, 0.75, 0.01), initial: 0.72, format: (x) => x.toFixed(2), when: (v) => v.kind === 'founders' },
       { id: 'post', label: 'Branch lineage φ', values: [0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.95], initial: 0.8, format: (x) => x.toFixed(2), when: (v) => v.kind === 'branch' },
@@ -268,7 +278,7 @@ const STEPS = [
     try: ['Count the target\'s humps and note where they sit relative to 1,000 µm, then pick a history that could make that shape.', 'For Plate B, try one shared φ near 0.66. It comes close to a plate made by a very different history.'],
     readout: (t, c) => [
       `Target: ${humps(t.nPeaks)}, typical radius ${fmtInt(t.median)} µm. Candidate (${c.label}): ${humps(c.result.nPeaks)}, typical radius ${fmtInt(c.result.median)} µm.`,
-      'More than one history can come close to the same target. A founder class with a division chance above 0.75 and an upward branch in the first round give nearly the same plate, as do a temporary drop in φ and a lower steady φ. A measured plate narrows the candidates without naming a single cause, so each match is a hypothesis to test with a new experiment.'
+      'More than one history can come close to the same target. A founder class with a division chance above 0.75 and an upward branch in the first round give nearly the same plate, as do a temporary drop in φ and a lower steady φ. A candidate that resembles a plate is one possible reading of it, to test with experiments.'
     ],
     explore: 'branch_A'
   }

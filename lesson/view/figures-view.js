@@ -155,14 +155,16 @@ function logEdges(radiusSets, nBins) {
 }
 
 function drawHistogram(container, o) {
-  // o: { bins, edges, hidden, colored, color, peaks, reference, label, overlay }
+  // o: { bins, edges, hidden, colored, color, peaks, reference, label, overlay, yMax }
   // overlay: bins of a second plate, drawn as an outline over the bars.
   // bins[i] = { count, parts[] } from the API's binComposition.
   const W = 470, H = 180, m = { l: 38, r: 8, t: 10, b: 36 };
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label || 'Colonies by radius' });
   container.appendChild(s);
   const iw = W - m.l - m.r, ih = H - m.t - m.b, lo = o.edges[0], hi = o.edges[o.edges.length - 1];
-  const yMax = Math.max(1, ...o.bins.map(b => b.count), ...(o.overlay || []).map(b => b.count)) * 1.12;
+  // o.yMax fixes the vertical axis, so it holds still while the reader
+  // changes the plate; otherwise the axis fits the tallest bar.
+  const yMax = o.yMax || Math.max(1, ...o.bins.map(b => b.count), ...(o.overlay || []).map(b => b.count)) * 1.12;
   const sx = (x) => m.l + (x - lo) / (hi - lo) * iw, sy = (y) => m.t + ih - y / yMax * ih;
   svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
   let lastX = -Infinity;
