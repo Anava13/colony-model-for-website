@@ -1,6 +1,9 @@
 /* Lesson view: the lesson's figures, drawn as SVG in the site's style.
 
-   drawCellTree     the family tree of one founder (step 1)
+   drawLineageMap   one colony over 40 rounds: every cell for the first
+                    rounds, then one band per lineage (step 1)
+   drawThicknessKey what a band's thickness means on the lineage map
+   drawColonyGrowth total cells against round for colonies grown at one phi
    drawTrajectory   a small graph of division chance against round
    drawRadiusCurve  colony radius against cell number, with the detection
                     threshold and the size range below it (step 2)
@@ -22,24 +25,107 @@ function text(parent, x, y, s, attrs) {
   return t;
 }
 
-/* ---------------- Cell tree ---------------- */
+/* ---------------- One colony: lineage map and growth ---------------- */
 
-function drawCellTree(container, tree) {
-  // tree.rows[r] lists the cells present after round r: { x0, x1, dividing }.
-  // Each cell sits at the middle of the span it inherited from its parent.
-  const W = 640, rowH = 54, top = 20, H = top + rowH * (tree.rows.length - 1) + 26, left = 74, right = 14;
-  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': tree.summary });
+const LOG_MAX_LINEAGE = 10;                              // a lineage of 10 billion cells fills its slot
+const MAP = { W: 700, H: 440, t: 36, b: 32 };            // lineage map size, shared with its key
+const bandWidth = (cells, slot) => Math.max(1.6, slot * 0.9 * Math.min(1, Math.log10(Math.max(1, cells)) / LOG_MAX_LINEAGE));
+
+function drawLineageMap(container, colony, o) {
+  // Rounds run left to right. The first o.treeRounds rounds show every
+  // cell, each placed at the middle of the span it inherited. After that,
+  // each lineage still dividing is one band whose thickness shows its cell
+  // count on a log scale. A band is blue while any of its cells divide and
+  // gray once all have stopped; stopped cells stay in the colony.
+  // o: { treeRounds, rounds, label }
+  const W = MAP.W, H = MAP.H, m = { l: 14, r: 14, t: MAP.t, b: MAP.b };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, wTree = 0.3 * iw;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label });
   container.appendChild(s);
-  const X = (u) => left + u * (W - left - right), Y = (r) => top + r * rowH;
-  tree.rows.forEach((row, r) => {
-    text(s, 4, Y(r) + 4, r === 0 ? 'Founder' : 'Round ' + r, { class: 'round-label' });
-    row.forEach(c => {
-      if (c.parent) svg('line', { x1: X(c.parent.mid), y1: Y(r - 1) + 7, x2: X(c.mid), y2: Y(r) - 7, class: 'edge' }, s);
-    });
+  const T = o.treeRounds, R = o.rounds;
+  const X = (r) => r <= T ? m.l + r / T * wTree : m.l + wTree + (r - T) / (R - T) * (iw - wTree);
+  const Y = (u) => m.t + u * ih;
+  const slot = ih / Math.pow(2, T), thick = (cells) => bandWidth(cells, slot);
+
+  // Region captions and the divider between them.
+  text(s, m.l + wTree / 2, 14, `Rounds 1 to ${T}: every cell`, { class: 'axis-title', 'text-anchor': 'middle' });
+  text(s, X(T) + (iw - wTree) / 2, 14, `Rounds ${T + 1} to ${R}: each lineage as one band`, { class: 'axis-title', 'text-anchor': 'middle' });
+  svg('path', { d: `M${X(T)} ${m.t - 14}V${m.t + ih + 4}`, stroke: '#d5dae3', 'stroke-dasharray': '3 3' }, s);
+
+  // Bands, drawn first so the cells sit on top of them.
+  colony.lineages.forEach(l => {
+    // One shape while the lineage divides (blue), one after (gray), so no
+    // seams show between rounds.
+    const y = Y(l.cell.mid), end = l.stopRound > 0 ? l.stopRound : R;
+    const shape = (a, b, fill) => {
+      if (b <= a) return;
+      let top = '', bottom = '';
+      for (let r = a; r <= b; r++) {
+        const h = thick(l.cells[r]) / 2;
+        top += (r === a ? 'M' : 'L') + X(r).toFixed(1) + ' ' + (y - h).toFixed(1);
+        bottom = 'L' + X(r).toFixed(1) + ' ' + (y + h).toFixed(1) + bottom;
+      }
+      svg('path', { d: top + bottom + 'Z', fill: fill }, s);
+    };
+    shape(T, end, BASELINE);
+    shape(end, R, '#b5bcc7');
   });
-  tree.rows.forEach((row, r) => row.forEach(c => {
-    svg('circle', { cx: X(c.mid), cy: Y(r), r: 6.5, class: c.dividing ? 'cell-div' : 'cell-stop' }, s);
+
+  // The cell-by-cell tree.
+  const rows = colony.tree.rows, rad = Math.min(6.5, slot * 0.33);
+  rows.forEach((row, r) => row.forEach(c => {
+    if (c.parent) svg('line', { x1: X(r - 1), y1: Y(c.parent.mid), x2: X(r), y2: Y(c.mid), class: 'edge' }, s);
   }));
+  rows.forEach((row, r) => row.forEach(c => svg('circle', { cx: X(r), cy: Y(c.mid), r: rad, class: c.dividing ? 'cell-div' : 'cell-stop' }, s)));
+
+  // Round axis.
+  const base = m.t + ih + 8;
+  svg('path', { d: `M${m.l} ${base}H${m.l + iw}`, class: 'axis' }, s);
+  const ticks = []; for (let r = 0; r <= T; r++) ticks.push(r); for (let r = 10; r <= R; r += 10) ticks.push(r);
+  ticks.forEach(r => {
+    svg('path', { d: `M${X(r)} ${base}v4`, class: 'axis' }, s);
+    text(s, X(r), base + 15, String(r), { class: 'tick', 'text-anchor': r === 0 ? 'start' : r === R ? 'end' : 'middle' });
+  });
+  text(s, m.l + iw / 2, H - 2, 'Round', { class: 'axis-title', 'text-anchor': 'middle' });
+  return s;
+}
+
+function drawThicknessKey(container, treeRounds) {
+  // What band thickness means: three sample bands at fixed cell counts,
+  // drawn at the lineage map's scale.
+  const W = 330, H = 26, slot = (MAP.H - MAP.t - MAP.b) / Math.pow(2, treeRounds);
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf key', role: 'img', 'aria-label': 'Band thickness shows the cells in a lineage, on a log scale' });
+  container.appendChild(s);
+  [[1e3, '1,000 cells'], [1e6, '1 million'], [1e9, '1 billion']].forEach(([n, label], k) => {
+    const t = bandWidth(n, slot), x = 4 + k * 108;
+    svg('rect', { x: x, y: 13 - t / 2, width: 26, height: t, fill: BASELINE }, s);
+    text(s, x + 32, 17, label, { class: 'tick' });
+  });
+  return s;
+}
+
+function drawColonyGrowth(container, o) {
+  // Total cells against round for the colonies grown at one phi: earlier
+  // colonies in gray, the newest in blue, with the cell count at which a
+  // colony reaches the detection threshold.
+  // o: { current, previous[], rounds, thresholdCells, thresholdUm, label }
+  const W = 700, H = 210, m = { l: 66, r: 14, t: 12, b: 32 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, yTop = 12;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label });
+  container.appendChild(s);
+  const sx = (r) => m.l + r / o.rounds * iw, sy = (n) => m.t + ih - Math.log10(Math.max(1, n)) / yTop * ih;
+  svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
+  [[1, '1'], [1e3, '1,000'], [1e6, '1 million'], [1e9, '1 billion'], [1e12, '1 trillion']].forEach(([n, label]) =>
+    text(s, m.l - 5, sy(n) + 3.5, label, { class: 'tick', 'text-anchor': 'end' }));
+  for (let r = 0; r <= o.rounds; r += 10) text(s, sx(r), m.t + ih + 15, String(r), { class: 'tick', 'text-anchor': 'middle' });
+  text(s, m.l + iw / 2, H - 2, 'Round', { class: 'axis-title', 'text-anchor': 'middle' });
+  text(s, 11, m.t + ih / 2, 'Cells (log)', { class: 'axis-title', 'text-anchor': 'middle', transform: `rotate(-90 11 ${m.t + ih / 2})` });
+  svg('path', { d: `M${m.l} ${sy(o.thresholdCells)}H${m.l + iw}`, class: 'ref' }, s);
+  text(s, m.l + 6, sy(o.thresholdCells) - 5, `${o.thresholdUm} µm, about ${o.thresholdCellsLabel} cells: resolvable`, { class: 'ref-label' });
+  const line = (c) => c.totals.map((n, r) => (r ? 'L' : 'M') + sx(r).toFixed(1) + ' ' + sy(n).toFixed(1)).join('');
+  o.previous.forEach(c => svg('path', { d: line(c), fill: 'none', stroke: '#c9cfd9', 'stroke-width': 1.2 }, s));
+  svg('path', { d: line(o.current), fill: 'none', stroke: BASELINE, 'stroke-width': 2.4 }, s);
+  svg('circle', { cx: sx(o.rounds), cy: sy(o.current.final), r: 4, fill: BASELINE }, s);
   return s;
 }
 
@@ -176,7 +262,7 @@ function drawHistogram(container, o) {
   });
   text(s, m.l + iw / 2, H - 4, 'Colony radius (µm), log scale', { class: 'axis-title', 'text-anchor': 'middle' });
   const yStep = niceStep(yMax / 3);
-  for (let y = 0; y <= yMax; y += yStep) text(s, m.l - 5, sy(y) + 3.5, String(y), { class: 'tick', 'text-anchor': 'end' });
+  for (let y = 0; y <= yMax; y += yStep) text(s, m.l - 5, sy(y) + 3.5, y.toLocaleString('en-US'), { class: 'tick', 'text-anchor': 'end' });
   text(s, 11, m.t + ih / 2, 'Colonies', { class: 'axis-title', 'text-anchor': 'middle', transform: `rotate(-90 11 ${m.t + ih / 2})` });
   if (o.hidden) {
     text(s, m.l + iw / 2, m.t + ih / 2 - 4, 'Which colony sizes will this plate show?', { class: 'hidden-note', 'text-anchor': 'middle' });
@@ -214,4 +300,4 @@ function niceStep(raw) {
   return [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw) || 10 * mag;
 }
 
-export { drawCellTree, drawTrajectory, drawRadiusCurve, drawFounderBar, drawHistogram, logEdges, fixedEdges };
+export { drawLineageMap, drawThicknessKey, drawColonyGrowth, drawTrajectory, drawRadiusCurve, drawFounderBar, drawHistogram, logEdges, fixedEdges };

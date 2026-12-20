@@ -17,7 +17,7 @@
      text         paragraphs under the headline (*word* sets italics)
      assumptions  (optional) a bulleted list under the text
      derivation   (optional) numbered lines that derive a formula
-     view         what the stage draws: 'tree', 'radius', 'plates', 'match'
+     view         what the stage draws: 'colony', 'radius', 'plates', 'match'
      controls     the sliders and choices beside the figure
      try          (optional) things to try, listed under the controls
      plates(v)    (plates view) the plates to draw for control values v;
@@ -63,9 +63,9 @@ const STEPS = [
       'Colonies grow for 40 rounds, then each colony\'s cell count is converted to a radius (step 2 shows how). The number of rounds stands in for incubation time: 40 rounds roughly matches the 3 days a *S. cerevisiae* plate usually incubates.',
       'A colony is counted only if its radius reaches 50 µm. I chose that threshold from colony measurements on my own plates, as an estimate of the smallest colony a photo can show.'
     ],
-    view: 'tree',
+    view: 'colony',
     controls: [{ id: 'phi', label: 'Division chance (φ)', values: range(0.5, 1, 0.05), initial: 0.75, format: (x) => x.toFixed(2) }],
-    try: ['Press Grow another a few times. Some founders build a growing lineage; others stop within a round or two.', 'Lower φ toward 0.50 and watch more lineages stop early.'],
+    try: ['Grow several colonies at φ 0.75. Some take off; others stop within a few rounds.', 'Set φ to 0.60 and grow several colonies. Most lineages turn gray early, and most colonies stay below the resolvable size.', 'Set φ to 0.90. Most lineages keep widening, and the colonies grow far past the threshold.'],
     explore: 'flat_control'
   },
   {
@@ -258,8 +258,7 @@ const STEPS = [
     view: 'match',
     range: [50, 5000],
     reference: 1000,
-    yMax: 280,
-    controls: [
+        controls: [
       { id: 'target', section: 'Target plate: gray bars', label: 'Pick a plate', options: [{ value: 'A', label: 'Plate A' }, { value: 'B', label: 'Plate B' }, { value: 'C', label: 'Plate C' }], initial: 'A' },
       { id: 'kind', section: 'Your candidate: outline', label: 'Kind of history', options: [{ value: 'shared', label: 'One shared φ' }, { value: 'founders', label: 'Two founder classes' }, { value: 'branch', label: 'Branch event' }], initial: 'shared' },
       { id: 'phi', label: 'Shared φ', values: range(0.6, 0.8, 0.01), initial: 0.75, format: (x) => x.toFixed(2), when: (v) => v.kind === 'shared' },

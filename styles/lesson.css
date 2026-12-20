@@ -93,3 +93,8 @@
 .control-section { font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); margin: 6px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
 .controls > .control-section:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 @media (max-width: 760px) { .step-head { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+/* Step 1: one colony, its lineage map and its growth chart */
+.colony-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.thickness-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--mut); margin-top: 6px; }
+.thickness-key .lf { width: 330px; max-width: 100%; }

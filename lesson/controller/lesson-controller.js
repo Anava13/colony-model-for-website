@@ -7,30 +7,36 @@
    reader drags it would drop the drag.
 
    Step views (set in steps.js):
-     tree    a founder's family tree at the chosen phi, regrown on request
+     colony  one colony grown at the chosen phi over all 40 rounds, with
+             the colonies grown before it at that phi
      radius  colony radius against cell number, with a movable point
      plates  one or more model plates that follow the controls
      match   a target plate with a candidate history drawn over it */
 
 import { STEPS } from '../model/steps.js';
 import { getRun } from '../model/lesson-runs.js';
-import { growTree } from '../model/cell-tree.js';
+import { growColony, radiusOf, ROUNDS, TREE_ROUNDS, THRESHOLD_UM, PACKING } from '../model/colony-growth.js';
 import { fmtInt } from '../model/numbers.js';
 import { binComposition } from '../../explorer/api.js';
 import { renderStepBar, renderHeading, renderStage, renderPlate, renderLegend, renderControls,
          renderTry, renderReadout, renderNav } from '../view/frame-view.js';
-import { drawCellTree, drawRadiusCurve, drawFounderBar, fixedEdges } from '../view/figures-view.js';
+import { drawLineageMap, drawThicknessKey, drawColonyGrowth, drawRadiusCurve, drawFounderBar, fixedEdges } from '../view/figures-view.js';
 import { el } from '../../shared/view/dom.js';
 
 const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', TARGET = '#c9cfd9';
 const HUMP_KEY = { dash: true, label: 'Humps the model counts' };
+// Every histogram in the lesson shares this vertical axis, so bar heights
+// compare across steps. It is the tallest bar any setting on any step can
+// produce (950 colonies, step 3 at phi 0.95), rounded up.
+const LESSON_Y_MAX = 1000;
+const MAX_COLONIES = 30;   // colonies kept for each phi on step 1
 const roughly = (x) => { const m = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / m) * m; };
 
 const progress = {
   current: 0,
   visited: new Set([0]),
   values: STEPS.map(st => Object.fromEntries((st.controls || []).map(c => [c.id, c.initial]))),
-  trees: STEPS.map(() => null)
+  colonies: new Map()   // step 1: phi -> the colonies grown at that phi
 };
 
 let root = null, handlers = null, stage = null, frame = 0;
@@ -66,14 +72,12 @@ function renderStep(moved) {
 function drawControls() {
   const step = STEPS[progress.current], v = progress.values[progress.current];
   renderControls(stage.controls, step.controls || [], v, onControl);
-  if (step.view === 'tree') stage.controls.appendChild(el('button', { type: 'button', text: 'Grow another', onclick: () => { progress.trees[progress.current] = null; drawStage(); } }));
   renderTry(stage.controls, step.try);
 }
 
 function onControl(id, value, redrawControls) {
   const i = progress.current;
   progress.values[i][id] = value;
-  if (id === 'phi' && STEPS[i].view === 'tree') progress.trees[i] = null;
   if (redrawControls) drawControls();
   // Coalesce rapid slider moves into one redraw per animation frame.
   cancelAnimationFrame(frame);
@@ -94,21 +98,63 @@ function histOptions(run, edges, o) {
   return {
     bins: binComposition(run.radii, run.shares, edges), edges: edges,
     colored: o.colored === false ? false : multi, color: o.color || BASELINE,
-    peaks: o.showPeaks === false ? [] : run.peaks, reference: o.reference || null, overlay: o.overlay || null, yMax: o.yMax || null
+    peaks: o.showPeaks === false ? [] : run.peaks, reference: o.reference || null, overlay: o.overlay || null, yMax: LESSON_Y_MAX
   };
 }
 
+function cellCount(n) {
+  // Cell counts in words past a million, so the readout stays short.
+  if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + ' billion';
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' million';
+  return fmtInt(n);
+}
+
 const VIEWS = {
-  tree(step, v) {
-    const i = progress.current;
-    if (!progress.trees[i]) progress.trees[i] = growTree(4, v.phi);
-    const t = progress.trees[i];
+  colony(step, v) {
+    // One colony at the chosen phi. "Grow another colony" adds a new colony
+    // at that phi; the earlier ones stay as gray lines on the growth chart.
+    // Each phi keeps its own colonies, so returning to a phi shows them again.
+    if (!progress.colonies.has(v.phi)) progress.colonies.set(v.phi, [growColony(v.phi)]);
+    const list = progress.colonies.get(v.phi), c = list[list.length - 1], k = list.length;
+    const phi = v.phi.toFixed(2), thresholdCells = Math.pow(THRESHOLD_UM, 3) * 2 * Math.PI * PACKING / 3;
+    const grow = () => {
+      list.push(growColony(v.phi));
+      if (list.length > MAX_COLONIES) list.shift();
+      drawStage();
+    };
+
     const box = el('div', { class: 'figure-box' });
-    box.appendChild(el('p', { class: 'plate-settings', text: `Model settings: φ ${v.phi.toFixed(2)}, one founder, first 4 rounds.` }));
-    drawCellTree(box, t);
-    renderLegend(box, [{ color: BASELINE, label: 'Dividing cell' }, { color: '#fff; border: 1.5px solid #55607a', label: 'Stopped cell' }]);
+    box.appendChild(el('div', { class: 'colony-head' }, [
+      el('p', { class: 'plate-label', text: `Colony ${k} grown at φ ${phi}` }),
+      el('button', { type: 'button', class: 'primary', text: `Grow another colony at φ ${phi}`, onclick: grow })]));
+    box.appendChild(el('p', { class: 'plate-settings', text: `Model settings: φ ${phi} in every round, one founder, ${ROUNDS} rounds, no variation.` }));
+    drawLineageMap(box, c, { treeRounds: TREE_ROUNDS, rounds: ROUNDS, label: `Lineage map of colony ${k} at φ ${phi}` });
+    renderLegend(box, [{ color: BASELINE, label: 'Dividing cell, or lineage still dividing' },
+      { color: '#fff; border: 1.5px solid #55607a', label: 'Stopped cell' },
+      { color: '#b5bcc7', label: 'Lineage whose cells have all stopped' }]);
+    const key = el('div', { class: 'thickness-key' }, [el('span', { text: 'Band thickness: cells in the lineage (log scale)' })]);
+    drawThicknessKey(key, TREE_ROUNDS);
+    box.appendChild(key);
     stage.figure.appendChild(box);
-    renderReadout(stage.readout, [t.summary]);
+
+    const growth = el('div', { class: 'figure-box' });
+    growth.appendChild(el('p', { class: 'plate-label', text: `Total cells in each colony grown at φ ${phi}` }));
+    growth.appendChild(el('p', { class: 'plate-settings', text: k > 1 ? `Blue: colony ${k}. Gray: the ${k - 1} grown before it at this φ.` : 'Blue: this colony. Grow more to compare them.' }));
+    drawColonyGrowth(growth, { current: c, previous: list.slice(0, -1), rounds: ROUNDS, thresholdCells: thresholdCells,
+      thresholdCellsLabel: fmtInt(roughly(thresholdCells)), thresholdUm: THRESHOLD_UM, label: `Total cells against round for colonies at φ ${phi}` });
+    stage.figure.appendChild(growth);
+
+    const counted = list.filter(x => x.counted).length;
+    const fate = c.counted
+      ? `It reaches the resolvable size range, so a photo would count it.`
+      : c.stopRound >= 0
+        ? `Every lineage stopped by round ${c.stopRound}. The colony stays below ${THRESHOLD_UM} µm, so a photo would miss it.`
+        : `It is still growing at round ${ROUNDS} but stays below ${THRESHOLD_UM} µm, so a photo would miss it.`;
+    renderReadout(stage.readout, [
+      `Colony ${k}: ${cellCount(c.final)} cells after ${ROUNDS} rounds, a radius of ${c.radius < 10 ? c.radius.toFixed(1) : fmtInt(c.radius)} µm. ${fate}`,
+      `Of the ${k} ${k === 1 ? 'colony' : 'colonies'} grown at φ ${phi}, ${counted} reached the resolvable size range.`,
+      'Each band follows one cell still dividing at round 4, together with all its descendants. A band widens while its cells keep dividing. It turns gray once every cell in it has stopped.'
+    ]);
   },
 
   radius(step, v) {
@@ -151,7 +197,7 @@ const VIEWS = {
     const overlay = binComposition(c.radii, c.radii.map(() => [1]), edges);
     renderPlate(stage.figure, {
       label: `Plate ${v.target} (gray bars) with your candidate (outline)`, settings: `Candidate: ${cand.label}, 40 rounds, colonies counted at 50 µm or larger. The trajectory on the left is the candidate's.`,
-      traj: c.traj, hist: histOptions(t, edges, { colored: false, color: TARGET, showPeaks: false, reference: step.reference, overlay: overlay, yMax: step.yMax })
+      traj: c.traj, hist: histOptions(t, edges, { colored: false, color: TARGET, showPeaks: false, reference: step.reference, overlay: overlay })
     });
     renderLegend(stage.figure, [{ color: TARGET, label: `Plate ${v.target}` }, { outline: true, label: 'Your candidate' }]);
     const reveal = el('details', { class: 'reveal' }, [

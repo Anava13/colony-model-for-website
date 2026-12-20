@@ -1,4 +1,6 @@
-/* Lesson model: one founder's family tree over a few rounds (step 1).
+/* Lesson model: one founder's family tree over its first rounds (step 1).
+
+   colony-growth.js grows the rest of the colony from this tree's last row.
 
    Each round, every dividing cell tries once to divide. A success puts two
    dividing cells in the next row. A failure puts one stopped cell in the
@@ -25,10 +27,7 @@ function growTree(rounds, phi, random) {
   const last = rows[rows.length - 1];
   const dividing = last.filter(c => c.dividing).length;
   const stopped = rows.slice(1).reduce((a, row) => a + row.filter(c => !c.dividing).length, 0);
-  let summary;
-  if (dividing === 0) summary = `Every cell of this lineage stopped by round ${rounds}. In the model, this founder never forms a colony.`;
-  else summary = `After ${rounds} rounds: ${dividing} dividing cell${dividing === 1 ? '' : 's'} and ${stopped} stopped cell${stopped === 1 ? '' : 's'}. Stopped cells stay in the colony and count toward its size.`;
-  return { rows: rows, dividing: dividing, stopped: stopped, summary: summary };
+  return { rows: rows, dividing: dividing, stopped: stopped };
 }
 
 export { growTree };
