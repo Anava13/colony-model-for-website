@@ -182,7 +182,7 @@ const VIEWS = {
         ? `Every lineage stopped by round ${c.stopRound}. The colony stays below ${THRESHOLD_UM} µm, so a photo would miss it.`
         : `It is still growing at round ${ROUNDS} but stays below ${THRESHOLD_UM} µm, so a photo would miss it.`;
     renderReadout(stage.readout, [
-      `Colony ${k}: ${cellCount(c.final)} cells after ${ROUNDS} rounds, a radius of ${c.radius < 10 ? c.radius.toFixed(1) : fmtInt(c.radius)} µm. ${fate}`,
+      `Colony ${k}: ${cellCount(c.final)} ${c.final === 1 ? "cell" : "cells"} after ${ROUNDS} rounds, a radius of ${c.radius < 10 ? c.radius.toFixed(1) : fmtInt(c.radius)} µm. ${fate}`,
       `Of the ${k} ${k === 1 ? 'colony' : 'colonies'} grown at φ ${phi}, ${counted} reached the resolvable size range.`,
       'Each band follows one cell still dividing at round 4, together with all its descendants. A band widens while its cells keep dividing. It turns gray once every cell in it has stopped.'
     ]);
