@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colony Model | Alejandro Navarro</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Grow virtual yeast colonies from single cells, change their growth history, and see which colony sizes a plate would show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="styles/site.css">
+<link rel="stylesheet" href="styles/lesson.css">
+<link rel="stylesheet" href="styles/explorer.css">
+</head>
+<body>
+<header class="tool-header">
+  <div class="wrap">
+    <h1>Colony Model</h1>
+    <nav aria-label="Related pages">
+      <a href="https://alejandronavarrogenetics.showit.site/science-models" target="_top">Why I built this</a>
+      <a href="https://anava13.github.io/Dissertation-External-features/telomere_workflow.html" target="_top">Telomere Model</a>
+      <a href="https://anava13.github.io/Dissertation-External-features/replication-initiation.html" target="_top">Replication Model</a>
+    </nav>
+  </div>
+</header>
+
+<!-- The lesson: eight steps, built by lesson/controller/lesson-controller.js -->
+<main id="lesson" class="wrap lesson" aria-live="off"></main>
+
+<!-- The full model -->
+<main id="explorer" class="wrap" hidden>
+  <div class="explorer-top">
+    <p class="lede">Build a growth history for a plate of colonies, run it, and read the colony sizes it produces. Start from a preset or edit the trajectory directly.</p>
+    <button id="back-to-lesson" class="link" type="button">Back to the lesson</button>
+  </div>
+
+  <section class="panel" id="presets" aria-labelledby="presets-h">
+    <h2 id="presets-h">Presets</h2>
+    <div class="preset-row">
+      <select id="preset" aria-label="Preset"></select>
+      <button id="preset-go" class="primary" type="button">Load into builder</button>
+    </div>
+    <p class="preset-info"><span id="preset-desc"></span></p>
+  </section>
+
+  <div class="cols">
+    <section class="panel" id="builder" aria-labelledby="builder-h">
+      <h2 id="builder-h">Trajectory builder</h2>
+      <div id="preview"></div>
+      <p class="hint">The line shows each pool's division chance (phi) in every round. Click a line or a branch curve to select it and jump to its controls. Drag a flat line up or down to change phi, or drag a ramp to shift it. A selected segment shows a handle at its end: drag it sideways to change its rounds, or up and down to change phi. On the last segment, the sideways drag sets the total division rounds. Drag a branch curve sideways to move the branch round. The dashed line below zero is the arrested pool, the cells that failed to divide; select it to add a branch that sends some of them dividing again.</p>
+      <p class="notes" id="builder-notes" aria-live="polite"></p>
+      <div id="tree"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="run-h">
+      <h2 id="run-h">Run</h2>
+      <div class="uni">
+        <label for="u-n">Founder cells per plate</label><input id="u-n" class="num" type="number" value="1000" min="10" max="100000" step="100">
+        <label for="u-v">Division rounds</label><input id="u-v" class="num" type="number" value="40" min="5" max="200" step="1">
+        <label for="u-det">Smallest visible colony (µm radius)</label><input id="u-det" class="num" type="number" value="50" min="0" step="5">
+        <label for="u-seed">Random seed</label><input id="u-seed" class="num" type="number" value="1" min="0" step="1">
+        <label for="u-sweeps">Mixture fitting</label>
+        <select id="u-sweeps"><option value="5">Full (5 repeated fits)</option><option value="1">Quick (1 fit)</option><option value="0">Off</option></select>
+        <span>Mixture models</span>
+        <span class="methods"><label><input id="m-lognormal" type="checkbox" checked> LogNormal</label><label><input id="m-gaussian" type="checkbox"> Gaussian</label></span>
+        <label class="check"><input id="u-control" type="checkbox" checked> Run the flat control (phi 0.75, eps 0) beside the trajectory</label>
+      </div>
+      <div class="run-row">
+        <button id="run" class="primary" type="button">Run model</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+      <div class="progress" id="progress" hidden><div id="progress-bar"></div></div>
+      <p id="run-status" aria-live="polite">The same seed always gives the same plate. Grid presets set their own plate size and rounds. Mixture fits take a few seconds each, so a plate is fitted when it is shown, or every plate with Fit all.</p>
+    </section>
+  </div>
+
+  <section class="panel" id="results" hidden aria-labelledby="results-title">
+    <div class="results-head">
+      <h2 id="results-title">Results</h2>
+      <div class="results-tools">
+        <label class="field"><input id="shared-axis" type="checkbox" checked> <span>Shared size axis</span></label>
+        <button id="export-csv" type="button" class="small">Download radii (CSV)</button>
+        <button id="export-json" type="button" class="small">Download summary (JSON)</button>
+        <button id="print" type="button" class="small">Print or save as PDF</button>
+      </div>
+    </div>
+    <div id="results-body"></div>
+  </section>
+
+  <section class="explorer-about">
+    <h2>What each view shows</h2>
+    <ul>
+      <li><strong>Trajectory:</strong> the division chance (phi) of each pool of cells in every round, with the variation between colonies (eps) drawn as a gray band of two standard deviations. A curve marks each branch event, where a cell switches pools.</li>
+      <li><strong>Histogram:</strong> visible colonies binned by radius, on a log scale.</li>
+      <li><strong>Kernel density:</strong> a smooth curve of the same colonies. Dashed red lines mark the humps (peaks) the model counts. The count uses a separate curve on plain radius, with a bandwidth of at least 25 µm, and keeps peaks that stand at least 5 percent of the curve's height above their neighbors. That is why a dashed line can sit slightly off the drawn curve's top.</li>
+      <li><strong>Mixture:</strong> the colony sizes described as a sum of bell-shaped components. The number of components is chosen by the Bayesian Information Criterion over repeated fits; each component then takes a normal or lognormal shape, whichever fits its colonies better.</li>
+      <li><strong>Lineage composition:</strong> for plates with more than one pool, the share of each colony's cells from each pool, averaged within each histogram bin.</li>
+      <li><strong>Fit marks on the overview map:</strong> an open circle marks a plate not fitted yet, a pulsing gold circle a fit in progress, and a filled circle a finished fit.</li>
+    </ul>
+    <p>Each round, a colony's division chance is drawn around phi with standard deviation eps, shared by every dividing cell of that pool in that round. Cell counts become radius through hemisphere geometry at 0.0113 cells per cubic micrometre, a modeling choice. Every plate runs on its own random stream from the seed, so the same seed gives the same plate on every run. The model follows Supplemental 1 of Alejandro Navarro's PhD dissertation, and its presets reproduce the values reported there at seed 1.</p>
+  </section>
+</main>
+
+<footer class="tool-footer">
+  <div class="wrap">Built by Alejandro Navarro. The model follows Supplemental 1 of his PhD dissertation at UC Riverside.</div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

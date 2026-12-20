@@ -1,0 +1,140 @@
+/* Lesson view: the lesson's figures, drawn as SVG in the site's style.
+
+   drawCellTree     the family tree of one founder (step 1)
+   drawTrajectory   a small graph of division chance against round
+   drawHistogram    colonies counted by radius on a log axis, optionally
+                    colored by pool or class, hidden until the reader answers
+
+   These functions only draw what they are given. They never run the model
+   and never decide what the reader sees next. */
+
+import { svg } from '../../shared/view/dom.js';
+
+const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', INK = '#1c2433', GRAY = '#9aa3b0';
+const ROLE_COLOR = { shared: INK, baseline: BASELINE, branch: BRANCH };
+
+function text(parent, x, y, s, attrs) {
+  const t = svg('text', Object.assign({ x: x, y: y }, attrs || {}), parent);
+  t.textContent = s;
+  return t;
+}
+
+/* ---------------- Cell tree ---------------- */
+
+function drawCellTree(container, tree) {
+  // tree.rows[r] lists the cells present after round r: { x0, x1, dividing }.
+  // Each cell sits at the middle of the span it inherited from its parent.
+  const W = 640, rowH = 54, top = 20, H = top + rowH * (tree.rows.length - 1) + 26, left = 74, right = 14;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': tree.summary });
+  container.appendChild(s);
+  const X = (u) => left + u * (W - left - right), Y = (r) => top + r * rowH;
+  tree.rows.forEach((row, r) => {
+    text(s, 4, Y(r) + 4, r === 0 ? 'Founder' : 'Round ' + r, { class: 'round-label' });
+    row.forEach(c => {
+      if (c.parent) svg('line', { x1: X(c.parent.mid), y1: Y(r - 1) + 7, x2: X(c.mid), y2: Y(r) - 7, class: 'edge' }, s);
+    });
+  });
+  tree.rows.forEach((row, r) => row.forEach(c => {
+    svg('circle', { cx: X(c.mid), cy: Y(r), r: 6.5, class: c.dividing ? 'cell-div' : 'cell-stop' }, s);
+  }));
+  return s;
+}
+
+/* ---------------- Trajectory ---------------- */
+
+function drawTrajectory(container, traj) {
+  // Division chance against round for each pool, the variation as a gray
+  // band of two standard deviations, and a dotted move for each branch.
+  const W = 170, H = 130, m = { l: 28, r: 6, t: 8, b: 28 };
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': 'Division chance in each round' });
+  container.appendChild(s);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const sx = (r) => m.l + r / (traj.v + 1) * iw, sy = (p) => m.t + ih - p * ih;
+  svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
+  [0, 0.5, 1].forEach(p => text(s, m.l - 4, sy(p) + 3.5, p === 0.5 ? '0.5' : String(p), { class: 'tick', 'text-anchor': 'end' }));
+  [0, 20, 40].forEach(r => text(s, sx(r), m.t + ih + 12, String(r), { class: 'tick', 'text-anchor': 'middle' }));
+  text(s, m.l + iw / 2, H - 2, 'Round', { class: 'axis-title', 'text-anchor': 'middle' });
+  traj.pools.forEach(p => {
+    const rs = []; for (let r = p.start; r <= traj.v; r++) rs.push(r);
+    const up = rs.map(r => sy(Math.min(1, p.phi[r - 1] + 2 * p.eps[r - 1]))), lo = rs.map(r => sy(Math.max(0, p.phi[r - 1] - 2 * p.eps[r - 1])));
+    if (up.some((u, k) => Math.abs(u - lo[k]) > 0.3)) {
+      let d = rs.map((r, k) => (k ? 'L' : 'M') + sx(r).toFixed(1) + ' ' + up[k].toFixed(1)).join('');
+      d += rs.slice().reverse().map((r, k) => 'L' + sx(r).toFixed(1) + ' ' + lo[lo.length - 1 - k].toFixed(1)).join('') + 'Z';
+      svg('path', { d: d, class: 'band' }, s);
+    }
+  });
+  traj.pools.forEach(p => {
+    let d = ''; for (let r = p.start; r <= traj.v; r++) d += (r === p.start ? 'M' : 'L') + sx(r).toFixed(1) + ' ' + sy(p.phi[r - 1]).toFixed(1);
+    svg('path', { d: d, fill: 'none', stroke: ROLE_COLOR[p.role], 'stroke-width': 1.8 }, s);
+  });
+  traj.moves.forEach(mv => svg('path', { d: `M${sx(mv.round)} ${sy(mv.from)}V${sy(mv.to)}`, class: 'move' }, s));
+  return s;
+}
+
+/* ---------------- Histogram ---------------- */
+
+const RADIUS_TICKS = [20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000, 7000, 10000, 15000, 20000];
+
+function logEdges(radiusSets, nBins) {
+  // Equal-width bins of log radius covering every plate on the step, so
+  // plates on one step share an axis and can be compared by eye.
+  let lo = Infinity, hi = -Infinity;
+  radiusSets.forEach(rs => rs.forEach(r => { const x = Math.log(r); if (x < lo) lo = x; if (x > hi) hi = x; }));
+  lo -= 0.08; hi += 0.08;
+  const e = []; for (let i = 0; i <= nBins; i++) e.push(lo + (hi - lo) * i / nBins);
+  return e;
+}
+
+function drawHistogram(container, o) {
+  // o: { bins, edges, hidden, colored, peaks, reference, label }
+  // bins[i] = { count, parts[] } from the API's binComposition.
+  const W = 470, H = 180, m = { l: 38, r: 8, t: 10, b: 36 };
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label || 'Colonies by radius' });
+  container.appendChild(s);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, lo = o.edges[0], hi = o.edges[o.edges.length - 1];
+  const yMax = Math.max(1, ...o.bins.map(b => b.count)) * 1.12;
+  const sx = (x) => m.l + (x - lo) / (hi - lo) * iw, sy = (y) => m.t + ih - y / yMax * ih;
+  svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
+  let lastX = -Infinity;
+  RADIUS_TICKS.forEach(t => {
+    const x = Math.log(t); if (x < lo || x > hi || sx(x) - lastX < 42) return;
+    lastX = sx(x);
+    svg('path', { d: `M${sx(x)} ${m.t + ih}v4`, class: 'axis' }, s);
+    text(s, sx(x), m.t + ih + 15, t.toLocaleString('en-US'), { class: 'tick', 'text-anchor': 'middle' });
+  });
+  text(s, m.l + iw / 2, H - 4, 'Colony radius (µm), log scale', { class: 'axis-title', 'text-anchor': 'middle' });
+  const yStep = niceStep(yMax / 3);
+  for (let y = 0; y <= yMax; y += yStep) text(s, m.l - 5, sy(y) + 3.5, String(y), { class: 'tick', 'text-anchor': 'end' });
+  text(s, 11, m.t + ih / 2, 'Colonies', { class: 'axis-title', 'text-anchor': 'middle', transform: `rotate(-90 11 ${m.t + ih / 2})` });
+  if (o.hidden) {
+    text(s, m.l + iw / 2, m.t + ih / 2 - 4, 'Which colony sizes will this plate show?', { class: 'hidden-note', 'text-anchor': 'middle' });
+    text(s, m.l + iw / 2, m.t + ih / 2 + 14, 'Answer to see.', { class: 'hidden-sub', 'text-anchor': 'middle' });
+    return s;
+  }
+  const colors = o.colored ? [BASELINE, BRANCH] : [o.color || GRAY];
+  o.bins.forEach((b, i) => {
+    if (!b.count) return;
+    const x0 = sx(o.edges[i]) + 0.4, w = Math.max(0.6, sx(o.edges[i + 1]) - sx(o.edges[i]) - 0.8);
+    if (!o.colored) { svg('rect', { x: x0, y: sy(b.count), width: w, height: sy(0) - sy(b.count), fill: colors[0] }, s); return; }
+    let base = 0;
+    b.parts.forEach((h, p) => {
+      if (h <= 0.001) return;
+      svg('rect', { x: x0, y: sy(base + h), width: w, height: sy(base) - sy(base + h), fill: colors[p % colors.length] }, s);
+      base += h;
+    });
+  });
+  if (o.reference) {
+    const X = sx(Math.log(o.reference));
+    svg('line', { x1: X, x2: X, y1: m.t, y2: m.t + ih, class: 'ref' }, s);
+    text(s, X + 4, m.t + 10, o.reference.toLocaleString('en-US') + ' µm', { class: 'ref-label' });
+  }
+  (o.peaks || []).forEach(p => { if (p > 0) { const X = sx(Math.log(p)); svg('line', { x1: X, x2: X, y1: m.t, y2: m.t + ih, class: 'peak' }, s); } });
+  return s;
+}
+
+function niceStep(raw) {
+  const mag = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
+  return [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw) || 10 * mag;
+}
+
+export { drawCellTree, drawTrajectory, drawHistogram, logEdges };
