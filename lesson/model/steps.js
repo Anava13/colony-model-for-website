@@ -70,7 +70,7 @@ const STEPS = [
       'A half-sphere of radius r holds a volume of ⅔πr³.',
       'With ι cells in every cubic micrometre, a colony of radius r holds n = ⅔πιr³ cells.',
       'Solving for the radius gives r = ∛(3n ⁄ 2πι).',
-      'The model assumes ι = 0.0113 cells per cubic micrometre. That value is not calibrated to any strain or medium.'
+      'The model assumes ι = 0.0113 cells per cubic micrometre.'
     ],
     view: 'radius',
     threshold: 50,
