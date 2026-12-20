@@ -54,7 +54,7 @@ const cellsText = (x) => x >= 1e6 ? (x / 1e6).toLocaleString('en-US') + ' millio
 const STEPS = [
   {
     label: 'Purpose',
-    headline: 'The Colony Model turns a guess about cell division into the histogram QuantaColony would measure',
+    headline: 'Grow a colony from a single cell',
     text: [
       'QuantaColony turns a plate photo into a histogram of colony radii. A radius records only how large a colony ended up, not how its cells divided along the way.',
       'The Colony Model runs in the other direction. It starts from a φ trajectory: the chance that a dividing cell succeeds, round by round, during growth. From that trajectory it grows virtual colonies and draws the histogram QuantaColony would measure.',
