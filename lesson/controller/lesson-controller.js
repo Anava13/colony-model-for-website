@@ -91,7 +91,7 @@ const STEP_KINDS = {
     const stage = renderStage(root);
     const box = el('div', { class: 'figure-box' });
     drawCellTree(box, ans.tree);
-    renderLegend(box, [{ color: BASELINE, label: 'Dividing cell' }, { color: '#fff; border: 1.5px solid #4b5565', label: 'Stopped cell' }]);
+    renderLegend(box, [{ color: BASELINE, label: 'Dividing cell' }, { color: '#fff; border: 1.5px solid #55607a', label: 'Stopped cell' }]);
     stage.figure.appendChild(box);
     renderFeedback(stage.side, null, ans.tree.summary);
     stage.side.appendChild(el('button', { type: 'button', text: 'Grow another', onclick: () => { ans.tree = growTree(4, 0.75); render(false); } }));

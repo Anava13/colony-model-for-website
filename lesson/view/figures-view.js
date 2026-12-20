@@ -10,7 +10,7 @@
 
 import { svg } from '../../shared/view/dom.js';
 
-const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', INK = '#1c2433', GRAY = '#9aa3b0';
+const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', INK = '#1b2638', GRAY = '#8b97ad';
 const ROLE_COLOR = { shared: INK, baseline: BASELINE, branch: BRANCH };
 
 function text(parent, x, y, s, attrs) {

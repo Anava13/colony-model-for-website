@@ -4,50 +4,56 @@
    explorer both build on these tokens. */
 
 :root {
-  --ink: #1c2433;          /* headings and body text */
-  --ink-2: #4b5565;        /* secondary text */
-  --muted: #6b7383;        /* labels, hints */
-  --line: #d6dae1;         /* rules and borders */
-  --track: #d5d9e1;        /* step bar, unvisited */
-  --visited: #93b4d9;      /* step bar, visited */
-  --accent: #1f63b0;       /* links, step bar, current */
-  --primary: #1c2536;      /* filled buttons */
-  --panel: #f6f7f9;        /* panels */
+  /* Tokens copied from the site's own classroom tools (Lac Operon embed). */
+  --ink: #1b2638;          /* headings, body text, filled buttons */
+  --mut: #55607a;          /* secondary text, labels, hints */
+  --line: #d5dae3;         /* rules, borders, unvisited step bar */
+  --soft: #f3f5f9;         /* panels */
+  --seen: #fdf0cd;         /* highlight */
+  --link: #1a66b3;         /* links, current step */
+  --done: #8fb5dc;         /* visited step */
+  --hover: #8b97ad;        /* button border on hover */
+  --focus: #4db2ff;        /* keyboard focus ring */
   --ok: #2f7d32;
   --bad: #b3261e;
   --baseline: rgb(77, 115, 191);  /* baseline pool or class at 0.75 */
   --branch: rgb(191, 140, 26);    /* branch lineage or second class */
-  --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --serif: "Source Serif 4", "Source Serif Pro", Georgia, serif;
+  --sans: "Libre Franklin", Arial, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  /* Older names used across the lesson and explorer styles */
+  --ink-2: var(--mut); --muted: var(--mut); --track: var(--line); --visited: var(--done);
+  --accent: var(--link); --primary: var(--ink); --panel: var(--soft);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #fff; color: var(--ink); }
-body { font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--sans); color: var(--ink); margin: 0; letter-spacing: -0.01em; }
-h1 { font-size: 1.25rem; font-weight: 700; }
-h2 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
-h3 { font-size: 1.05rem; font-weight: 700; }
+body { font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--sans); color: var(--ink); margin: 0; }
+h1 { font-size: 20px; font-weight: 700; }
+h2 { font-size: 28px; font-weight: 700; line-height: 1.18; letter-spacing: -.015em; margin: 0 0 10px; text-wrap: balance; }
+h2:focus { outline: 0; }
+h3 { font-size: 17px; font-weight: 700; }
 p { margin: 0 0 12px; }
-a { color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
 /* Page frame: the tool's own header, matching the classroom tools. */
 .tool-header { border-bottom: 1px solid var(--line); }
-.tool-header .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
-.tool-header nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.tool-header nav a { font-size: 1rem; }
-.wrap { max-width: 1040px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
-.tool-footer { border-top: 1px solid var(--line); color: var(--ink-2); font-size: 0.92rem; }
+.tool-header .wrap { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; justify-content: space-between; min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
+.tool-header nav { display: flex; flex-wrap: wrap; gap: 22px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.tool-footer { border-top: 1px solid var(--line); color: var(--mut); font-size: 14px; }
 .tool-footer .wrap { padding-top: 18px; padding-bottom: 24px; }
-.prose { font-family: var(--serif); font-size: 1.08rem; line-height: 1.6; }
+.prose { font: 400 18px/1.55 var(--serif); max-width: 66ch; }
 
-/* Buttons. Outline by default; .primary fills with navy. */
-button { font: inherit; font-family: var(--sans); font-weight: 600; font-size: 1rem; color: var(--ink); background: #fff;
-         border: 1px solid #c9ced7; border-radius: 4px; padding: 10px 16px; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--ink-2); }
+/* Buttons, as the site's tools draw them: white with a light border, the
+   border darkening on hover; a chosen answer fills with ink. */
+button, input, select { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: #fff; border-radius: 4px; padding: 9px 14px; font-weight: 600;
+         font-size: 15px; min-height: 42px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--hover); }
 button:disabled { opacity: 0.5; cursor: default; }
-button.primary, button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
-button.link { border: none; background: none; padding: 4px 0; font-weight: 400; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
-button.link:hover { color: var(--ink); }
+button.primary, button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.link { border-color: transparent; background: none; text-decoration: underline; font-weight: 400; color: var(--mut); padding-left: 0; padding-right: 0; }
+button.link:hover { color: var(--ink); border-color: transparent; }

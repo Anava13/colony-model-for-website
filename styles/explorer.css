@@ -4,16 +4,16 @@
 
 #explorer { padding-top: 22px; padding-bottom: 40px; }
 #explorer h2 { font-size: 1.3rem; margin: 0 0 10px; }
-#explorer .lede { font-family: var(--serif); font-size: 1.05rem; color: var(--ink-2); max-width: 820px; }
-#explorer select, #explorer input { font-family: var(--sans); font-size: 0.95rem; }
-#explorer button { font-size: 0.95rem; padding: 7px 13px; }
+#explorer .lede { font: 400 18px/1.55 var(--serif); color: var(--mut); max-width: 66ch; }
+#explorer select, #explorer input { font-family: var(--sans); font-size: 15px; }
+#explorer button { font-size: 15px; padding: 7px 13px; min-height: 38px; }
 #explorer button.primary { font-weight: 700; }
 #explorer { --gold: var(--branch); --ink-3: var(--baseline); }
 .explorer-top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
-.explorer-about { margin-top: 28px; color: var(--ink-2); font-size: 0.95rem; }
+.explorer-about { margin-top: 28px; color: var(--mut); font-size: 15px; }
 .explorer-about h2 { color: var(--ink); }
 .explorer-about li { margin-bottom: 4px; }
-.explorer-about p, .explorer-about li { font-family: var(--serif); font-size: 1rem; }
+.explorer-about p, .explorer-about li { font: 400 16px/1.55 var(--serif); }
 @media print {
   .tool-header, #presets, .cols, .tool-footer, .results-tools, .overview-head .hint, .explorer-top, .explorer-about, #lesson { display: none !important; }
   .panel { border: none; background: #fff; padding: 0; margin: 0; }
@@ -26,10 +26,10 @@
 @media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
 select, input.num { border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; background: #fff; color: var(--ink); }
 input.num { width: 4.8em; }
-#explorer button.small { padding: 3px 9px; font-size: 0.88rem; }
-#explorer button.icon { padding: 0 8px; line-height: 1.5; font-size: 1.05rem; }
+#explorer button.small { padding: 3px 9px; font-size: 14px; min-height: 0; }
+#explorer button.icon { padding: 0 8px; line-height: 1.5; font-size: 17px; min-height: 0; }
 .field { display: inline-flex; align-items: center; gap: 5px; margin-right: 8px; white-space: nowrap; }
-.field > span { color: var(--ink-2); font-size: 0.9rem; }
+.field > span { color: var(--mut); font-size: 14px; }
 .preset-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .preset-row select { max-width: 100%; flex: 1 1 320px; }
 .preset-info { margin-top: 10px; color: var(--ink-2); }
@@ -97,7 +97,7 @@ input.num { width: 4.8em; }
 .results-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .overview { margin-top: 12px; }
 .overview-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.hint { color: var(--ink-2); font-size: 0.9rem; }
+.hint { color: var(--mut); font-size: 14px; }
 .heatmap-wrap { overflow-x: auto; }
 .heatmap { min-width: 520px; width: 100%; max-width: 980px; height: auto; font-family: inherit; }
 .hm-label { font-size: 10px; fill: var(--ink-2); }
