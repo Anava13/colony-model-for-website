@@ -1,7 +1,10 @@
 # Colony Model (website version)
 
-A branching-process simulation of yeast colony sizes, with an eight-step
-lesson in front of it. Readers start with the lesson. The last step, or
+A branching-process simulation of yeast colony sizes, with a nine-step
+lesson in front of it. The model turns a phi trajectory into the colony-size
+histogram QuantaColony would measure, to connect QuantaColony's output to the
+cell divisions behind it. Each lesson step has sliders and choices that
+change the model's assumptions and redraw its plates. Readers start with the lesson. The last step, or
 "Skip to the full model" on any step, opens the full model (the explorer),
 loaded with the plate that step was about.
 
@@ -38,11 +41,11 @@ explorer/           the full model
   state/            the explorer's shared state
   controller/       wiring the explorer's buttons, once, on first open
 lesson/             the eight-step lesson
-  model/steps.js    all lesson wording, questions, and answers: edit text here
+  model/steps.js    all lesson wording, controls, and readouts: edit text here
   model/            the plates each step runs, the step-1 cell tree, number formats
-  view/             the step frame and the lesson's figures
-  controller/       the step-by-step flow, answers, and reveals
-shared/             small helpers both halves use (element builders, plot axes, formats)
+  view/             the step frame, controls, and the lesson's figures
+  controller/       the step-by-step flow and redrawing as controls move
+shared/             small helpers both halves use (element builders, plot axes, formats, scrolling)
 styles/             site.css (the website's design language), lesson.css, explorer.css
 tests/              regression.mjs
 ```
@@ -93,19 +96,25 @@ files as they are.
 Add an Embed Code element on the Colony Model page with:
 
 ```html
-<iframe id="colony-model" src="https://anava13.github.io/colony-model-for-website/"
-        title="Colony Model" style="width:100%; height:1100px; border:0; display:block;"></iframe>
-<script>
-  // The model posts its height whenever its content changes size,
-  // so the frame grows and shrinks with the lesson and the explorer.
-  window.addEventListener('message', function (e) {
-    if (e.origin !== 'https://anava13.github.io') return;
-    if (e.data && e.data.type === 'colony-model:height') {
-      document.getElementById('colony-model').style.height = e.data.height + 'px';
-    }
-  });
-</script>
+<style>.shwt-element-content:has(>.an){width:100%!important}.an{background:#fff;width:100%}.an iframe{display:block;width:100%;height:1100px;border:0}@media(max-width:767px){.an{width:100vw;margin-left:calc(50% - 50vw)}}</style>
+<div class="an"><iframe title="Colony Model" src="https://anava13.github.io/colony-model-for-website/"></iframe></div>
+<script>(function(){
+var a=document.querySelector('.an'),f=a&&a.querySelector('iframe');if(!f)return;
+var c=a.closest('.shwt-canvas,.sib');
+function fit(){if(!c)return;var h=a.offsetHeight;if(!h)return;for(var x=a.parentElement;x;x=x.parentElement){x.style.setProperty('height',h+'px','important');if(x===c)break}}
+window.addEventListener('message',function(e){if(e.origin!=='https://anava13.github.io')return;var d=e.data;if(!d)return;
+ if(d.type==='colony-model:height'&&d.height>0){f.style.height=d.height+'px';fit()}
+ if(d.type==='colony-model:scroll'&&d.top>=0){window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+d.top,behavior:'smooth'})}});
+window.addEventListener('load',fit);window.addEventListener('resize',fit);setTimeout(fit,1500);
+})();</script>
 ```
+
+The page posts two messages to the host. `colony-model:height` carries the
+content height, so the frame and the Showit containers around it grow and
+shrink with it. `colony-model:scroll` carries a position inside the page; the
+frame never scrolls on its own, so the host scrolls the whole page there. The
+lesson uses it to bring each new step's top into view, and the full model
+uses it to bring the results into view after a run.
 
 Without the script, the frame keeps its fixed height and scrolls inside.
 

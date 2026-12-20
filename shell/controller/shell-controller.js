@@ -7,6 +7,7 @@
 
 import { startLesson } from '../../lesson/controller/lesson-controller.js';
 import { openExplorer } from '../../explorer/api.js';
+import { scrollToElement } from '../../shared/view/scroll.js';
 
 function startShell() {
   const lesson = document.getElementById('lesson'), explorer = document.getElementById('explorer');
@@ -15,15 +16,15 @@ function startShell() {
     lesson.hidden = true; explorer.hidden = false;
     openExplorer(presetId);
     if (location.hash !== '#explorer') history.replaceState(null, '', '#explorer');
-    window.scrollTo(0, 0);
+    scrollToElement(document.body);
   }
   function showLesson() {
     explorer.hidden = true; lesson.hidden = false;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-    window.scrollTo(0, 0);
+    scrollToElement(document.body);
   }
 
-  startLesson(lesson, { openExplorer: showExplorer });
+  startLesson(lesson, { openExplorer: showExplorer, scrollToTop: () => scrollToElement(document.body) });
   document.getElementById('back-to-lesson').addEventListener('click', showLesson);
   if (location.hash === '#explorer') showExplorer('flat_control');
   reportHeight();

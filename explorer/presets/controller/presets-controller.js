@@ -7,6 +7,7 @@ import { startRun } from '../../run/controller/run-controller.js';
 import { writeUniversal } from '../../settings/controller/settings-controller.js';
 import { state } from '../../state/model/state.js';
 import { $, el } from '../../../shared/view/dom.js';
+import { scrollToElement } from '../../../shared/view/scroll.js';
 
 /* ================= Presets panel ================= */
 
@@ -33,7 +34,7 @@ function presetAction() {
   const s = selectedPreset();
   if (s.kind === 'trajectory') {
     state.tree = s.p.tree(); state.arrested = []; state.sel = null; state.presetId = s.p.id; writeUniversal(s.p.u); renderBuilder();
-    $('#builder').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToElement($('#builder'));
   } else {
     const grid = buildGridScenario(s.p.id);
     startRun(grid, s.p.title, s.p.id);

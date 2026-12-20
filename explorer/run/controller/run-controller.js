@@ -10,6 +10,7 @@ import { readUniversal } from '../../settings/controller/settings-controller.js'
 import { state } from '../../state/model/state.js';
 import { compileTree, controlCell } from '../../trajectory/model/tree.js';
 import { $ } from '../../../shared/view/dom.js';
+import { scrollToElement } from '../../../shared/view/scroll.js';
 
 /* ================= Running ================= */
 
@@ -99,10 +100,17 @@ function finishRun(grid, results, label, id, u) {
     if (!fitOn) results[o][n].fit = 'off';
   }
   state.selected = all.length <= 4 ? all : [all[0]];
-  $('#run-status').textContent = `Done: ${label}, ${all.length} colony set${all.length === 1 ? '' : 's'}.`;
+  // The results appear below the builder, out of view. Say so, and offer a
+  // jump back to them in case the reader scrolls away.
+  const status = $('#run-status');
+  status.textContent = `Done: ${label}, ${all.length} plate${all.length === 1 ? '' : 's'}. The results are below. `;
+  const jump = document.createElement('button');
+  jump.type = 'button'; jump.className = 'link'; jump.textContent = 'Jump to the results';
+  jump.addEventListener('click', () => scrollToElement($('#results')));
+  status.appendChild(jump);
   fitter.request(state.selected, true);
   renderResults();
-  $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  scrollToElement($('#results'));
 }
 
 export { runBuilder, startRun, stopRun, alertRun, setRunning, updateProgress, finishRun };

@@ -10,7 +10,7 @@
 import { runColonySet, makeUniversal, detectModes, median, mean, std,
          poolShares, branchSplit, binComposition } from '../engine/index.js';
 import { TRAJECTORY_PRESETS } from './presets/model/presets.js';
-import { compileTree, chain, F, simpleBranch, cloneTree, poolStartRounds } from './trajectory/model/tree.js';
+import { compileTree, chain, F, R, simpleBranch, cloneTree, poolStartRounds } from './trajectory/model/tree.js';
 import { state } from './state/model/state.js';
 import { writeUniversal } from './settings/controller/settings-controller.js';
 import { renderBuilder } from './builder/view/builder-view.js';
@@ -56,8 +56,17 @@ function runPreset(id, seed) {
   return runTree(p.tree(), p.u, seed);
 }
 
-function runFlat(phi, eps, seed, n) {
-  return runTree(chain([F(phi, eps || 0, 40)]), { n: n || 1000, v: 40, det: 50 }, seed);
+function runFlat(phi, eps, seed, n, det) {
+  // A shared trajectory: every colony at division chance phi with
+  // variation eps for 40 rounds. det is the detection threshold in um.
+  return runTree(chain([F(phi, eps || 0, 40)]), { n: n || 1000, v: 40, det: det || 50 }, seed);
+}
+
+function runShift(from, to, shape, seed) {
+  // A shared trajectory that moves from one division chance to another
+  // over 40 rounds: 'steady' ramps every round, 'sudden' steps at round 20.
+  const tree = shape === 'sudden' ? chain([F(from, 0, 20), F(to, 0, 20)]) : chain([R(from, to, 0, 40)]);
+  return runTree(tree, DEFAULT_U, seed);
 }
 
 function runBranch(base, post, round, p, mode, seed) {
@@ -94,5 +103,5 @@ function openExplorer(presetId) {
   renderBuilder();
 }
 
-export { trajectoryOf, runPreset, runTree, runFlat, runBranch, runFounderClasses, openExplorer,
+export { trajectoryOf, runPreset, runTree, runFlat, runShift, runBranch, runFounderClasses, openExplorer,
          binComposition, mean, std };

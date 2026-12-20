@@ -67,3 +67,18 @@
   .plate-row > div:first-child { max-width: 220px; }
   .derivation { padding-left: 32px; }
 }
+
+/* Interactive steps: controls and readout beside the figure */
+.control { margin-bottom: 16px; }
+.control-label { font-weight: 600; font-size: 15px; margin: 0 0 6px; }
+.slider label { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 15px; }
+.control-value { font-weight: 400; color: var(--link); white-space: nowrap; }
+.try { margin: 4px 0 16px; padding: 10px 14px; background: var(--soft); border-radius: 4px; }
+.try ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--mut); }
+.try li { margin-bottom: 4px; }
+.readout { border-top: 1px solid var(--line); padding-top: 4px; }
+.readout .feedback:first-child { font-weight: 600; }
+.reveal { margin-top: 12px; font-size: 15px; }
+.reveal summary { cursor: pointer; color: var(--link); }
+.reveal p { margin: 8px 0 0; }
+.controls > button { margin-bottom: 14px; }

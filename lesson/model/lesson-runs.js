@@ -1,48 +1,39 @@
 /* Lesson model: the plates the lesson shows.
 
-   Each plate is one run through the explorer's API, named by a short key
-   that steps.js uses. A run is made the first time a step asks for it and
-   kept, so going back and forth between steps never reruns a plate. All
-   runs use seed 1, so the numbers match Supplemental 1. */
+   steps.js names each plate by a short spec, an array whose first entry
+   says what kind of run it is:
+     ['flat', phi, eps, det]                one shared phi, variation eps,
+                                            detection threshold det (um)
+     ['shift', from, to, 'steady'|'sudden'] phi moves from one value to another
+     ['founders', phiHigh, phiLow, shareLow] two founder classes pooled
+     ['branch', base, post, round, p]       a per-colony branch event
+     ['preset', id]                         an explorer preset
 
-import { runPreset, runFlat, runFounderClasses } from '../../explorer/api.js';
+   Every run goes through the explorer's API at seed 1, the same runs the
+   dissertation's Supplemental 1 reports. A run is made the first time a
+   spec is asked for and kept, so moving a slider back to a value it held
+   before redraws at once. */
+
+import { runPreset, runFlat, runShift, runBranch, runFounderClasses } from '../../explorer/api.js';
 
 const RECIPES = {
-  control: () => runPreset('flat_control'),
-  flat070: () => runFlat(0.70, 0, 1),
-  quad1: () => runPreset('quad_1'),
-  quad2: () => runPreset('quad_2'),
-  linear: () => runPreset('linear_decline_L14'),
-  step: () => runPreset('step_decline_L14'),
-  bottleneck: () => runPreset('bottleneck_L7'),
-  branchUp: () => runPreset('branch_A'),
-  branchDown: () => runPreset('branch_C'),
-  founders070: () => runFounderClasses(0.75, 0.70, 0.5)
+  flat: (phi, eps, det) => runFlat(phi, eps, 1, 1000, det),
+  shift: (from, to, shape) => runShift(from, to, shape, 1),
+  founders: (hi, lo, share) => runFounderClasses(hi, lo, share),
+  branch: (base, post, round, p) => runBranch(base, post, round, p, 'per_colony', 1),
+  preset: (id) => runPreset(id, 1)
 };
 
 const cache = new Map();
 
-function getRun(key) {
+function getRun(spec) {
+  const key = JSON.stringify(spec);
   if (!cache.has(key)) {
-    const recipe = RECIPES[key];
-    if (!recipe) throw new Error('No lesson plate named ' + key);
-    cache.set(key, recipe());
+    const recipe = RECIPES[spec[0]];
+    if (!recipe) throw new Error('No lesson plate of kind ' + spec[0]);
+    cache.set(key, recipe(...spec.slice(1)));
   }
   return cache.get(key);
 }
 
-function getFounders(lower) {
-  // Founder classes at 0.75 and a lower division chance, half and half.
-  const key = 'founders:' + lower.toFixed(2);
-  if (!cache.has(key)) cache.set(key, runFounderClasses(0.75, lower, 0.5));
-  return cache.get(key);
-}
-
-function getRuns(keys) {
-  // An object of runs by key, for reveal text that quotes several plates.
-  const out = {};
-  keys.forEach(k => { out[k] = getRun(k); });
-  return out;
-}
-
-export { getRun, getRuns, getFounders };
+export { getRun };

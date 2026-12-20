@@ -102,7 +102,7 @@ function drawRadiusCurve(container, o) {
   svg('path', { d: d, fill: 'none', stroke: INK, 'stroke-width': 2 }, s);
   o.marks.forEach(mk => {
     const x = sx(mk.cells), y = sy(o.radiusOf(mk.cells));
-    svg('circle', { cx: x, cy: y, r: 4.5, fill: BASELINE }, s);
+    svg('circle', { cx: x, cy: y, r: mk.current ? 6.5 : 4.5, fill: mk.current ? BRANCH : BASELINE }, s);
     text(s, mk.anchor === 'end' ? x - 8 : x + 12, y + (mk.below ? 16 : -10), mk.label, { class: 'tick', 'text-anchor': mk.anchor || 'start' });
   });
   return s;
@@ -136,6 +136,14 @@ function drawFounderBar(container, o) {
 
 const RADIUS_TICKS = [20, 30, 50, 70, 100, 150, 200, 300, 500, 700, 1000, 1500, 2000, 3000, 5000, 7000, 10000, 15000, 20000];
 
+function fixedEdges(lo, hi, nBins) {
+  // Equal-width bins of log radius between lo and hi um, so a step's
+  // histograms keep one axis while its sliders move.
+  const a = Math.log(lo), b = Math.log(hi), e = [];
+  for (let i = 0; i <= nBins; i++) e.push(a + (b - a) * i / nBins);
+  return e;
+}
+
 function logEdges(radiusSets, nBins) {
   // Equal-width bins of log radius covering every plate on the step, so
   // plates on one step share an axis and can be compared by eye.
@@ -147,18 +155,19 @@ function logEdges(radiusSets, nBins) {
 }
 
 function drawHistogram(container, o) {
-  // o: { bins, edges, hidden, colored, peaks, reference, label }
+  // o: { bins, edges, hidden, colored, color, peaks, reference, label, overlay }
+  // overlay: bins of a second plate, drawn as an outline over the bars.
   // bins[i] = { count, parts[] } from the API's binComposition.
   const W = 470, H = 180, m = { l: 38, r: 8, t: 10, b: 36 };
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label || 'Colonies by radius' });
   container.appendChild(s);
   const iw = W - m.l - m.r, ih = H - m.t - m.b, lo = o.edges[0], hi = o.edges[o.edges.length - 1];
-  const yMax = Math.max(1, ...o.bins.map(b => b.count)) * 1.12;
+  const yMax = Math.max(1, ...o.bins.map(b => b.count), ...(o.overlay || []).map(b => b.count)) * 1.12;
   const sx = (x) => m.l + (x - lo) / (hi - lo) * iw, sy = (y) => m.t + ih - y / yMax * ih;
   svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
   let lastX = -Infinity;
   RADIUS_TICKS.forEach(t => {
-    const x = Math.log(t); if (x < lo || x > hi || sx(x) - lastX < 42) return;
+    const x = Math.log(t); if (x < lo || x > hi || sx(x) - lastX < 42 || sx(x) > m.l + iw - 18) return;
     lastX = sx(x);
     svg('path', { d: `M${sx(x)} ${m.t + ih}v4`, class: 'axis' }, s);
     text(s, sx(x), m.t + ih + 15, t.toLocaleString('en-US'), { class: 'tick', 'text-anchor': 'middle' });
@@ -184,6 +193,11 @@ function drawHistogram(container, o) {
       base += h;
     });
   });
+  if (o.overlay) {
+    let d = '';
+    o.overlay.forEach((b, i) => { const y = sy(b.count).toFixed(1); d += (i ? 'L' : 'M') + sx(o.edges[i]).toFixed(1) + ' ' + y + 'L' + sx(o.edges[i + 1]).toFixed(1) + ' ' + y; });
+    svg('path', { d: d, fill: 'none', stroke: INK, 'stroke-width': 2 }, s);
+  }
   if (o.reference) {
     const X = sx(Math.log(o.reference));
     svg('line', { x1: X, x2: X, y1: m.t, y2: m.t + ih, class: 'ref' }, s);
@@ -198,4 +212,4 @@ function niceStep(raw) {
   return [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => st >= raw) || 10 * mag;
 }
 
-export { drawCellTree, drawTrajectory, drawRadiusCurve, drawFounderBar, drawHistogram, logEdges };
+export { drawCellTree, drawTrajectory, drawRadiusCurve, drawFounderBar, drawHistogram, logEdges, fixedEdges };
