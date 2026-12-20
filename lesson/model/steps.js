@@ -110,12 +110,15 @@ const STEPS = [
       { id: 'phi', label: 'Division chance (φ)', values: range(0.55, 0.95, 0.05), initial: 0.75, format: (x) => x.toFixed(2) },
       { id: 'det', label: 'Detection threshold (µm, assumed)', options: buttons([20, 50, 100, 200], (x) => x + ' µm'), initial: 50 }
     ],
-    try: ['Raise φ and watch more founders reach the resolvable range.', 'Raise the detection threshold and watch the count drop as small colonies leave the histogram.'],
+    try: ['Raise φ and watch more founders reach the resolvable range.', 'Set φ to 0.65 and the threshold to 200 µm. Orange appears on the bar: colonies still dividing, but too small to count.'],
     plates: (v) => [{ run: ['flat', v.phi, 0, v.det], label: `Division chance ${v.phi.toFixed(2)}`, settings: `Model settings: φ ${v.phi.toFixed(2)}, no variation between colonies, 1,000 founders, 40 rounds, colonies counted at ${v.det} µm or larger.`, founderBar: true }],
     readout: (v, r) => {
       const p = r[0], q = (1 - v.phi) / v.phi;
       return [
-        `${fmtInt(p.n)} of 1,000 founders grew into the resolvable size range. ${fmtInt(p.nStopped)} had every lineage stop before reaching it${p.nSmall ? `. ${fmtInt(p.nSmall)} were still dividing but too small` : ''}.`,
+        `${fmtInt(p.n)} of 1,000 founders grew into the resolvable size range. ${fmtInt(p.nStopped)} had every lineage stop before reaching it.`,
+        p.nSmall
+          ? `${fmtInt(p.nSmall)} ${p.nSmall === 1 ? 'colony was' : 'colonies were'} still dividing at round 40 but had not yet reached ${v.det} µm (orange on the bar). More rounds of growth could carry ${p.nSmall === 1 ? 'it' : 'them'} into the histogram.`
+          : `No colony was still dividing below ${v.det} µm at round 40: at this φ, every colony that keeps dividing grows past the threshold.`,
         `Why so many stop: call q the chance that a lineage started by one cell eventually stops. It stops if its first division fails, with chance 1 − φ, or if that division succeeds and both daughter lineages stop, with chance φq². So q = (1 − φ) + φq², whose smaller solution is q = (1 − φ) ⁄ φ. At φ = ${v.phi.toFixed(2)}, that predicts ${pct(Math.min(1, q))} of founders stop.`,
         'On a real plate, the number QuantaColony counts depends on this early loss as well as on where its true detection limit sits for that photo.'
       ];

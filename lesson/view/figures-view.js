@@ -197,23 +197,20 @@ function drawRadiusCurve(container, o) {
 /* ---------------- Founder outcomes ---------------- */
 
 function drawFounderBar(container, o) {
-  // o: { total, counted, stopped, small } — one bar split by what became
-  // of each founder: counted, every lineage stopped, or still too small.
-  const W = 640, H = 74, l = 4, r = 4, barY = 8, barH = 26;
-  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': `${o.counted} of ${o.total} founders counted` });
+  // One bar split by what became of each founder, in the order of
+  // o.parts: [{ v, fill }]. The labels go in a legend under the bar, so a
+  // thin segment never pushes its label onto its neighbor's. A segment with
+  // any founders is drawn at least 4 units wide so it stays visible.
+  const W = 640, H = 30;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label });
   container.appendChild(s);
-  const iw = W - l - r, x = (v) => l + v / o.total * iw;
-  const parts = [
-    { v: o.counted, fill: BASELINE, label: `${o.counted.toLocaleString('en-US')} counted` },
-    { v: o.stopped, fill: '#c9cfd9', label: `${o.stopped.toLocaleString('en-US')} stopped before reaching the threshold` },
-    { v: o.small, fill: '#e6e9ef', label: `${o.small.toLocaleString('en-US')} still dividing, too small` }
-  ];
+  const shown = o.parts.filter(p => p.v > 0), widths = shown.map(p => Math.max(4, p.v / o.total * W));
+  const scale = W / widths.reduce((a, w) => a + w, 0);
   let at = 0;
-  parts.forEach((p, i) => {
-    if (p.v <= 0) return;
-    svg('rect', { x: x(at), y: barY, width: Math.max(1, x(at + p.v) - x(at)), height: barH, fill: p.fill }, s);
-    text(s, i === 0 ? x(at) : x(at + p.v), barY + barH + 18, p.label, { class: 'tick', 'text-anchor': i === 0 ? 'start' : 'end' });
-    at += p.v;
+  shown.forEach((p, k) => {
+    const w = widths[k] * scale;
+    svg('rect', { x: at, y: 2, width: w, height: 26, fill: p.fill }, s);
+    at += w;
   });
   return s;
 }

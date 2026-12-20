@@ -182,7 +182,12 @@ const VIEWS = {
       if (p.founderBar) {
         const box = el('div', { class: 'figure-box' });
         box.appendChild(el('p', { class: 'plate-label', text: 'What became of the 1,000 founders' }));
-        drawFounderBar(box, { total: 1000, counted: run.n, stopped: run.nStopped, small: run.nSmall });
+        const fates = [
+          { v: run.n, fill: BASELINE, label: `${fmtInt(run.n)} counted: reached the threshold` },
+          { v: run.nStopped, fill: '#b5bcc7', label: `${fmtInt(run.nStopped)} stopped: every lineage stopped below the threshold` },
+          { v: run.nSmall, fill: '#e3a23b', label: `${fmtInt(run.nSmall)} too small: still dividing at round 40, but below the threshold` }];
+        drawFounderBar(box, { total: 1000, parts: fates, label: fates.map(f => f.label).join('. ') });
+        renderLegend(box, fates.map(f => ({ color: f.fill, label: f.label })));
         stage.figure.appendChild(box);
       }
     });
