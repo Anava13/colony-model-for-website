@@ -31,7 +31,7 @@
 <!-- The full model -->
 <main id="explorer" class="wrap" hidden>
   <div class="explorer-top">
-    <p class="lede">Build a growth history for a plate of colonies, run it, and read the colony sizes it produces. Start from a preset or edit the trajectory directly.</p>
+    <p class="lede">Build a model history for a plate of colonies, run it, and compare the colony sizes it predicts with those QuantaColony measures. Every setting here is an assumption you can change.</p>
     <button id="back-to-lesson" class="link" type="button">Back to the lesson</button>
   </div>
 
@@ -58,7 +58,7 @@
       <div class="uni">
         <label for="u-n">Founder cells per plate</label><input id="u-n" class="num" type="number" value="1000" min="10" max="100000" step="100">
         <label for="u-v">Division rounds</label><input id="u-v" class="num" type="number" value="40" min="5" max="200" step="1">
-        <label for="u-det">Smallest visible colony (µm radius)</label><input id="u-det" class="num" type="number" value="50" min="0" step="5">
+        <label for="u-det">Detection threshold (µm radius, assumed)</label><input id="u-det" class="num" type="number" value="50" min="0" step="5">
         <label for="u-seed">Random seed</label><input id="u-seed" class="num" type="number" value="1" min="0" step="1">
         <label for="u-sweeps">Mixture fitting</label>
         <select id="u-sweeps"><option value="5">Full (5 repeated fits)</option><option value="1">Quick (1 fit)</option><option value="0">Off</option></select>
@@ -98,12 +98,12 @@
       <li><strong>Lineage composition:</strong> for plates with more than one pool, the share of each colony's cells from each pool, averaged within each histogram bin.</li>
       <li><strong>Fit marks on the overview map:</strong> an open circle marks a plate not fitted yet, a pulsing gold circle a fit in progress, and a filled circle a finished fit.</li>
     </ul>
-    <p>Each round, a colony's division chance is drawn around phi with standard deviation eps, shared by every dividing cell of that pool in that round. Cell counts become radius through hemisphere geometry at 0.0113 cells per cubic micrometre, a modeling choice. Every plate runs on its own random stream from the seed, so the same seed gives the same plate on every run. The model follows Supplemental 1 of Alejandro Navarro's PhD dissertation, and its presets reproduce the values reported there at seed 1.</p>
+    <p>Each round, a colony's division chance is drawn around phi with standard deviation eps, shared by every dividing cell of that pool in that round. Cell counts become radius through hemisphere geometry at 0.0113 cells per cubic micrometre, an assumed packing density. Colonies under the detection threshold (50 µm by default, chosen from colony measurements on real plates) are not counted. Every plate runs on its own random stream from the seed, so the same seed gives the same plate on every run. The model follows Supplemental 1 of Alejandro Navarro's PhD dissertation, and its presets reproduce the values reported there at seed 1.</p>
   </section>
 </main>
 
 <footer class="tool-footer">
-  <div class="wrap">Built by Alejandro Navarro. The model follows Supplemental 1 of his PhD dissertation at UC Riverside.</div>
+  <div class="wrap">A model for interpreting colony sizes measured by QuantaColony. Its parameters are assumptions, not measurements. Built by Alejandro Navarro; it follows Supplemental 1 of his PhD dissertation at UC Riverside.</div>
 </footer>
 
 <script type="module" src="app.js"></script>

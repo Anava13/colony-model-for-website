@@ -27,6 +27,7 @@ function renderHeading(root, step) {
   root.appendChild(h);
   const box = el('div', { class: 'step-text prose' });
   step.text.forEach(t => box.appendChild(el('p', { text: t })));
+  if (step.assumptions) box.appendChild(el('ul', { class: 'assumptions' }, step.assumptions.map(a => el('li', { text: a }))));
   root.appendChild(box);
   return h;
 }
@@ -39,13 +40,15 @@ function renderStage(root, wide) {
 
 function renderPlate(container, o) {
   // One plate: its label, its trajectory beside its histogram, a caption.
-  // o: { label, traj (or null to hide), hist (drawHistogram options), caption }
+  // o: { label, settings, traj (or null to hide), hist (drawHistogram options), caption }
+  // settings lists the model assumptions behind the plate.
   const box = el('div', { class: 'figure-box' });
   if (o.label) box.appendChild(el('p', { class: 'plate-label', text: o.label }));
+  if (o.settings) box.appendChild(el('p', { class: 'plate-settings', text: o.settings }));
   const row = el('div', { class: 'plate-row' });
   const t = el('div'), h = el('div');
   if (o.traj) drawTrajectory(t, o.traj);
-  else t.appendChild(el('p', { class: 'figure-caption', text: 'Growth history hidden until you answer.' }));
+  else t.appendChild(el('p', { class: 'figure-caption', text: 'Model history hidden until you answer.' }));
   drawHistogram(h, o.hist);
   row.appendChild(t); row.appendChild(h);
   box.appendChild(row);

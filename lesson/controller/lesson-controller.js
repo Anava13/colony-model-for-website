@@ -75,7 +75,7 @@ function histOptions(run, edges, o) {
 
 function plateCaption(run) {
   const humps = run.nPeaks === 1 ? 'one hump' : `${run.nPeaks} humps`;
-  return `${fmtInt(run.n)} visible colonies, typical radius ${fmtInt(run.median)} µm, ${humps}.`;
+  return `The model counted ${fmtInt(run.n)} colonies, typical radius ${fmtInt(run.median)} µm, ${humps}.`;
 }
 
 const HUMP_KEY = { dash: true, label: 'Humps the model counts' };
@@ -104,7 +104,7 @@ const STEP_KINDS = {
     const edges = logEdges(keys.map(k => runs[k].radii), 40);
     const stage = renderStage(root);
     step.plates.forEach(p => renderPlate(stage.figure, {
-      label: p.label, traj: runs[p.run].traj,
+      label: p.label, settings: p.settings, traj: runs[p.run].traj,
       hist: histOptions(runs[p.run], edges, { hidden: !answered, showPeaks: true }),
       caption: answered ? plateCaption(runs[p.run]) : null
     }));
@@ -124,9 +124,10 @@ const STEP_KINDS = {
     const stage = renderStage(root);
     renderPlate(stage.figure, {
       label: answered ? step.plateLabel(ans.lower) : 'Half the founders at 0.75, half at a lower chance',
+      settings: answered ? step.plateSettings(ans.lower) : null,
       traj: answered ? shown.traj : null,
       hist: histOptions(shown, edges, { hidden: !answered, showPeaks: true }),
-      caption: answered ? `${fmtInt(shown.n)} visible colonies, ${shown.nPeaks === 1 ? 'one hump' : shown.nPeaks + ' humps'}.` : null
+      caption: answered ? `The model counted ${fmtInt(shown.n)} colonies, ${shown.nPeaks === 1 ? 'one hump' : shown.nPeaks + ' humps'}.` : null
     });
     if (answered) renderLegend(stage.figure, [{ color: BASELINE, label: 'Class at 0.75' }, { color: BRANCH, label: 'Lower class' }, HUMP_KEY]);
     const q = step.question;
@@ -152,7 +153,7 @@ const STEP_KINDS = {
       const part = step.parts[k], run = getRun(part.plate.run), answered = ans.parts[k] !== undefined;
       const edges = logEdges([run.radii], 40);
       renderPlate(stage.figure, {
-        label: part.plate.label, traj: run.traj,
+        label: part.plate.label, settings: part.plate.settings, traj: run.traj,
         hist: histOptions(run, edges, { hidden: !answered, showPeaks: true }),
         caption: answered ? plateCaption(run) : null
       });
@@ -176,7 +177,7 @@ const STEP_KINDS = {
     const correct = humpsRight && (!needSide || step.side.choices[a.side] === c.side);
     const stage = renderStage(root);
     renderPlate(stage.figure, {
-      label: `Plate ${ans.at + 1} of ${step.cases.length}`, traj: settled ? run.traj : null,
+      label: `Plate ${ans.at + 1} of ${step.cases.length}`, settings: settled ? c.settings : 'Model settings hidden until you answer.', traj: settled ? run.traj : null,
       hist: histOptions(run, logEdges([run.radii], 40), { colored: settled ? undefined : false, reference: step.reference, showPeaks: settled }),
       caption: settled ? plateCaption(run) : null
     });

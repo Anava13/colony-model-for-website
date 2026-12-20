@@ -26,7 +26,7 @@ function growTree(rounds, phi, random) {
   const dividing = last.filter(c => c.dividing).length;
   const stopped = rows.slice(1).reduce((a, row) => a + row.filter(c => !c.dividing).length, 0);
   let summary;
-  if (dividing === 0) summary = `Every cell of this lineage stopped by round ${rounds}. This founder will never form a colony.`;
+  if (dividing === 0) summary = `Every cell of this lineage stopped by round ${rounds}. In the model, this founder never forms a colony.`;
   else summary = `After ${rounds} rounds: ${dividing} dividing cell${dividing === 1 ? '' : 's'} and ${stopped} stopped cell${stopped === 1 ? '' : 's'}. Stopped cells stay in the colony and count toward its size.`;
   return { rows: rows, dividing: dividing, stopped: stopped, summary: summary };
 }
