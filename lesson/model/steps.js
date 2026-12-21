@@ -268,7 +268,8 @@ const STEPS = [
     headline: 'Several model histories can produce nearly the same plate, so a resemblance only suggests what may be happening',
     text: [
       'The gray bars are a target plate, picked with the Target plate buttons. The black outline is the histogram of a candidate history, built with the controls under Your candidate. Change the candidate and compare its outline with the bars.',
-      'Here every target is itself a model plate, so its history is known. Colonies on a real plate integrate many more factors than the model includes. A candidate that resembles a real plate gives a ballpark idea of what may be happening in that culture. Molecular biology experiments are what test that idea.'
+      'Here every target is itself a model plate, so its history is known. Colonies on a real plate integrate many more factors than the model includes. A candidate that resembles a real plate gives a ballpark idea of what may be happening in that culture. Molecular biology experiments are what test that idea.',
+      'Every plate on this page holds ε at zero. Variation widens each hump. A single wide hump could then come from colonies that wander around one φ. It could also come from two close founder classes whose humps merged. Real cells can differ in every lineage and every round. The model gives each group one ε per round on purpose. Fewer settings keep plates comparable.'
     ],
     view: 'match',
     range: [50, 5000],
