@@ -81,6 +81,8 @@
 .reveal { margin-top: 12px; font-size: 15px; }
 .reveal summary { cursor: pointer; color: var(--link); }
 .reveal p { margin: 8px 0 0; }
+.reveal .plate-label { margin-top: 12px; }
+.reveal-traj { max-width: 240px; margin-top: 4px; }
 .controls > button { margin-bottom: 14px; }
 
 /* A step with assumptions: text on the left, the assumptions on the right */

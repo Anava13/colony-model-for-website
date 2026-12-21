@@ -282,9 +282,9 @@ const STEPS = [
       { id: 'round', label: 'Branch round (40% of colonies)', values: [2, 3, 4, 5, 6, 8, 10, 15, 20], initial: 10, format: (x) => 'round ' + x, when: (v) => v.kind === 'branch' }
     ],
     targets: {
-      A: { run: ['founders', 0.75, 0.70, 0.5], history: 'two founder classes, half at φ 0.75 and half at φ 0.70' },
+      A: { run: ['founders', 0.75, 0.70, 0.5], history: 'two founder classes, half at φ 0.75 and half at φ 0.70', key: ['First class, φ 0.75', 'Second class, φ 0.70'] },
       B: { run: ['preset', 'bottleneck_L7'], history: 'one shared φ trajectory: 0.75, dropping to 0.33 for rounds 16 to 20, then back to 0.75' },
-      C: { run: ['preset', 'branch_A'], history: 'a branch event to φ 0.85 at round 5 in 40% of colonies, from a baseline of 0.75' }
+      C: { run: ['preset', 'branch_A'], history: 'a branch event to φ 0.85 at round 5 in 40% of colonies, from a baseline of 0.75', key: ['Baseline, φ 0.75', 'Branch lineage, φ 0.85'] }
     },
     candidate: (v) => v.kind === 'shared' ? { run: ['flat', v.phi, 0, 50], label: `one shared φ of ${v.phi.toFixed(2)}` }
       : v.kind === 'founders' ? { run: ['founders', 0.75, v.lower, 0.5], label: `founder classes at 0.75 and ${v.lower.toFixed(2)}` }

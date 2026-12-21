@@ -22,7 +22,7 @@ import { samplePlate } from '../../shared/model/plate-photo.js';
 import { drawDish } from '../../shared/view/dish-view.js';
 import { renderStepBar, renderHeading, renderStage, renderPlate, renderLegend, renderControls,
          renderTry, renderReadout, renderNav } from '../view/frame-view.js';
-import { drawLineageMap, drawThicknessKey, drawColonyGrowth, drawRadiusCurve, drawFounderBar, fixedEdges } from '../view/figures-view.js';
+import { drawLineageMap, drawThicknessKey, drawColonyGrowth, drawRadiusCurve, drawFounderBar, fixedEdges, drawTrajectory } from '../view/figures-view.js';
 import { el } from '../../shared/view/dom.js';
 
 const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', TARGET = '#c9cfd9';
@@ -41,7 +41,8 @@ const progress = {
   visited: new Set([0]),
   values: STEPS.map(st => Object.fromEntries((st.controls || []).map(c => [c.id, c.initial]))),
   colonies: new Map(),  // step 1: phi -> the colonies grown at that phi
-  dishes: new Map()     // step 9: target letter -> its sampled dish
+  dishes: new Map(),    // step 9: target letter -> its sampled dish
+  revealOpen: false     // step 9: whether the target's history is shown
 };
 
 let root = null, handlers = null, stage = null, frame = 0;
@@ -248,9 +249,22 @@ const VIEWS = {
       traj: c.traj, hist: histOptions(t, edges, { colored: false, color: TARGET, showPeaks: false, reference: step.reference, overlay: overlay })
     });
     renderLegend(stage.figure, [{ color: TARGET, label: `Plate ${v.target}` }, { outline: true, label: 'Your candidate' }]);
+    // The target's history: its settings in words and its phi trajectory,
+    // drawn like the candidate's so the two can be compared. The reveal
+    // stays open across redraws, since moving a control rebuilds the figure.
+    const trajBox = el('div', { class: 'reveal-traj' });
+    drawTrajectory(trajBox, t.traj);
+    // A target with two lineages names each line; the colors match the
+    // legend under the plates on earlier steps.
+    if (target.key) renderLegend(trajBox, [{ color: BASELINE, label: target.key[0] }, { color: BRANCH, label: target.key[1] }]);
     const reveal = el('details', { class: 'reveal' }, [
       el('summary', { text: `Show the history that made Plate ${v.target}` }),
-      el('p', { text: `Plate ${v.target} came from ${target.history}. This target is a model plate, so its history is known. A real plate has no history to reveal, so a candidate that resembles it stays one possible reading.` })]);
+      el('p', { text: `Plate ${v.target} came from ${target.history}.` }),
+      el('p', { class: 'plate-label', text: `Plate ${v.target}'s φ trajectory` }),
+      trajBox,
+      el('p', { text: 'This target is a model plate, so its history is known. A real plate has no history to reveal, so a candidate that resembles it stays one possible reading.' })]);
+    if (progress.revealOpen) reveal.open = true;
+    reveal.addEventListener('toggle', () => { progress.revealOpen = reveal.open; });
     stage.figure.appendChild(reveal);
     renderReadout(stage.readout, step.readout(t, { label: cand.label, result: c }));
   }
