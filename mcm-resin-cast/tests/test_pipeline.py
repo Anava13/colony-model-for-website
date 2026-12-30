@@ -1,0 +1,71 @@
+"""Checks on the pipeline's shared math and on the committed results.
+
+    python -m unittest discover -s tests
+"""
+
+import csv
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "pipeline"))
+
+from shared import find_atoms_near, fit_rigid  # noqa: E402
+
+
+def read_table(name):
+    """MODEL: Rows of a committed CSV file (TERMINAL)"""
+    with open(ROOT / "results" / name, newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+class SharedMath(unittest.TestCase):
+    def test_fit_recovers_a_known_move(self):
+        source = np.random.default_rng(1).normal(size=(50, 3)) * 20
+        angle = np.radians(40)
+        rotation = np.array([[np.cos(angle), -np.sin(angle), 0],
+                             [np.sin(angle), np.cos(angle), 0], [0, 0, 1]])
+        shift = np.array([5.0, -3.0, 12.0])
+        found_rotation, found_shift = fit_rigid(source, source @ rotation.T + shift)
+        np.testing.assert_allclose(found_rotation, rotation, atol=1e-9)
+        np.testing.assert_allclose(found_shift, shift, atol=1e-9)
+
+    def test_fit_never_mirrors(self):
+        source = np.random.default_rng(2).normal(size=(50, 3))
+        rotation, _ = fit_rigid(source, source[:, [2, 1, 0]])
+        self.assertAlmostEqual(np.linalg.det(rotation), 1.0)
+
+    def test_near_uses_the_cutoff(self):
+        atoms = np.array([[0.0, 0.0, 0.0]])
+        points = np.array([[1.0, 0.0, 0.0], [3.0, 0.0, 0.0]])
+        self.assertEqual(find_atoms_near(points, atoms, 2.0).tolist(), [True, False])
+
+
+class CommittedResults(unittest.TestCase):
+    def test_pocket_table_matches_voxels(self):
+        voxels = np.load(ROOT / "data" / "pockets.npz")["voxels"]
+        rows = read_table("pocket_summary.csv")
+        self.assertEqual(len(rows), 475)
+        self.assertEqual(len(np.unique(voxels[:, :2], axis=0)), 475)
+        self.assertEqual(len(voxels), sum(float(row["Volume_A3"]) for row in rows))
+
+    def test_corrected_pockets_clear_the_protein(self):
+        rows = read_table("pocket_summary.csv")
+        self.assertGreater(sum(int(row["Voxels_On_Atoms_As_Exported"]) for row in rows), 40000)
+        self.assertLess(sum(int(row["Voxels_On_Atoms_Corrected"]) for row in rows), 10)
+
+    def test_main_overlap_falls_on_a_contacted_subunit(self):
+        """Each partner's largest hexamer 1 overlap is on a subunit it touches in its own structure."""
+        for protein in ("Cdc45", "PSF2", "PSF3", "Cdc7", "Dbf4", "Cdt1"):
+            rows = [row for row in read_table("partner_check.csv")
+                    if row["Protein"] == protein and row["Placement"] == "ring"]
+            main_row = max(rows, key=lambda row: int(row["Pocket_Atoms_Hex1"]))
+            self.assertGreater(int(main_row["Pocket_Atoms_Hex1"]), 0, protein)
+            self.assertGreater(int(main_row["Contact_Atoms_In_Source"]), 0, protein)
+
+
+if __name__ == "__main__":
+    unittest.main()
