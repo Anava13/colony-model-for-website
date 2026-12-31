@@ -51,7 +51,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     title: `${name}, part of ${complex}, solved with PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
   const list = el('div', { class: 'pocket-list' });
-  const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius, and one pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
+  const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius. One pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
 
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
@@ -69,7 +69,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
         boundaryNote,
         el('div', { class: 'control-section', text: 'Partner proteins in this structure' }),
         el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
-        el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, where the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no structure with Mcm2-7, so no position is shown for it, and a two-hybrid positive can also come from a bridge through a third protein.' })
+        el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, so the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST interacts with Mcm2 and Mcm5 in two-hybrid assays and has no structure with Mcm2-7, so no position is shown for it. A two-hybrid positive can also come from a bridge through a third protein.' })
       ])
     ]),
     facts,
