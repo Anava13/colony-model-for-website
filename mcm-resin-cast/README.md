@@ -105,6 +105,9 @@ residues near the partner, to show how much the placement matters.
   pocket by shape would not show that they bind, because proteins change shape
   when they meet. Going further would take docking that lets both proteins
   move, then an experiment that tests the predicted contacts.
+- The trimmed cast covers one ring, out to 54 A from the axis and over 80 A of
+  its height. 36% of that ring's atoms lie outside this cylinder, so pockets on
+  its outermost and end surfaces are missing.
 - A pocket is a shape. Nothing here shows that it binds anything, and some
   pockets may be closed to solvent.
 - The partners were placed using their solved structures. Landing on the right
