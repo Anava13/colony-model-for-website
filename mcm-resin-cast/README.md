@@ -53,6 +53,7 @@ pipeline/match_states.py          matches pockets between states by the residues
 pipeline/carry_linings.py         measures the resin facing the same residues in another state
 pipeline/states_tables.py         tables and summary for match_states.py
 pipeline/check_assignments.py     tests the partner pockets found on 5BK4 against each partner's own structure
+pipeline/measure_boundary.py      how much partner contact the resin reaches at four rolling-sphere radii
 pipeline/build_states.py          the browser's files for the pockets of each state
 data/states/                      pockets of 5BK4, 7P5Z and 3JC5, their surfaces, and details.json
 results/states/                   pockets, linings, matches, carried space and partners for each state
@@ -210,7 +211,7 @@ them, because a residue keeps its number while positions and shapes change.
 **The boundary.** The resin ends where a 15 A sphere rolled over the protein stops it. The limit
 follows each structure's own surface, ends included. The radius is still a choice. At 15 A the resin
 comes within 2 A of 81% of the Cdc45 atoms that touch MCM and 69% of those of PSF3, against 61% and
-37% at 8 A.
+37% at 8 A (`results/states/state_boundary.csv` has every partner at 8, 12, 15 and 20 A).
 
 **The division.** Pockets divide where the resin narrows, and each belongs to the subunit that lines
 most of it. No wedges are cut, so one ring and two are treated alike. The original division could not
@@ -239,7 +240,8 @@ because most of their lining is missing from that model.
 Five pockets of 5BK4 and five of 3JC5 change by more than the error with no missing residues beside
 them. M5-018, between Mcm5 and Mcm3, is on both lists and is larger in CMG, and three of the other
 four from 3JC5 also lie between Mcm5 and a neighbor. With one structure of CMG at 4.7 A, a change of
-state cannot be told apart from an error in that model.
+state cannot be told apart from an error in that model. The cutoff itself lets through 5% of unchanged pockets,
+about seven in 150, so some of these pockets would be marked by chance.
 
 **Partners in their own state.** Cdc45 has most of its atoms at M2-005, on Mcm5 and Mcm2, and PSF3 at
 three pockets on Mcm5 and Mcm3. The resin facing the lining of those pockets is within 1.14-fold of what
@@ -262,6 +264,7 @@ so pockets from 5XF8 would mostly measure what its model lacks.
 python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/states    # then 7p5z and 3jc5
 python pipeline/match_states.py --states data/states --structures <folder> --out results/states
 python pipeline/check_assignments.py --structures <folder> --results results
+python pipeline/measure_boundary.py --structures <folder> --out results/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/states_chemistry.py --results results/states --out results/states
 ```

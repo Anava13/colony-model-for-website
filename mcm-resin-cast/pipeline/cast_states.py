@@ -45,6 +45,60 @@ MIN_VOXELS = 3           # voxels a residue must face to count as lining
 BACKBONE = ("N", "CA", "C", "O", "CB")
 
 
+def collect_mcm(chains, rotation, translation, backbone=False):
+    """MODEL: Mcm atoms in the common frame, each with its ring, subunit and residue number (TERMINAL)"""
+    rings = {chain: (1, int(subunit)) for subunit, chain in zip(RING_CHAINS, RING_CHAINS)}
+    if all(chain in chains for chain in SECOND_RING_CHAINS.values()):
+        rings.update({chain: (2, int(subunit)) for subunit, chain in SECOND_RING_CHAINS.items()})
+    atoms, owners = [], []
+    for name, (ring, subunit) in rings.items():
+        chain = chains[name]
+        keep = np.isin(chain["atom"], BACKBONE) if backbone else np.ones(len(chain["xyz"]), dtype=bool)
+        atoms.append(chain["xyz"][keep] @ rotation.T + translation)
+        number = chain["number"][keep]
+        owners.append(np.column_stack([np.full(len(number), ring), np.full(len(number), subunit), number]))
+    return np.vstack(atoms), np.vstack(owners)
+
+
+def cast_resin(atoms, rolling_radius=ROLLING_RADIUS):
+    """SUB-CONTROLLER: The resin, and its distance to the protein"""
+
+    def measure_distance():
+        """MODEL: Distance from each voxel to the nearest atom, exact near the protein (TERMINAL)"""
+        margin = rolling_radius + ATOM_SIZE + 4
+        origin = np.floor(atoms.min(axis=0) - margin)
+        shape = np.ceil(np.ptp(atoms, axis=0) + 2 * margin).astype(int)
+        empty = np.ones(shape, dtype=bool)
+        empty[tuple(np.round(atoms - origin).astype(int).T)] = False
+        distance = ndimage.distance_transform_edt(empty).astype(np.float32)
+        near = np.argwhere(distance < ATOM_SIZE + WATER_RADIUS + 2.5)
+        distance[tuple(near.T)] = cKDTree(atoms).query(near + origin, workers=4)[0]
+        return distance, origin
+
+    def sweep_sphere(centers, radius):
+        """MODEL: The space covered by a sphere whose center may stand at each marked voxel (TERMINAL)"""
+        return ndimage.distance_transform_edt(~centers) <= radius
+
+    def find_from_outside(free):
+        """MODEL: The part of a free space that connects to the corner of the grid (TERMINAL)"""
+        labels, _ = ndimage.label(free)
+        return labels == labels[0, 0, 0]
+
+    def find_from_axis(free, origin):
+        """MODEL: The parts of a free space that come near the ring's axis (TERMINAL)"""
+        labels, _ = ndimage.label(free)
+        x, z = (np.arange(free.shape[i]) + origin[i] - CENTER[i] for i in (0, 2))
+        core = (x[:, None] ** 2 + z[None, :] ** 2 < AXIS_REACH ** 2)[:, None, :] & (labels > 0)
+        return np.isin(labels, np.unique(labels[core])) & (labels > 0)
+
+    distance, origin = measure_distance()
+    outside = sweep_sphere(find_from_outside(distance >= ATOM_SIZE + rolling_radius), rolling_radius)
+    watered = sweep_sphere(find_from_outside(distance >= ATOM_SIZE + WATER_RADIUS), WATER_RADIUS)
+    channel = sweep_sphere(find_from_axis((distance >= ATOM_SIZE + CHANNEL_RADIUS) & ~outside, origin),
+                           CHANNEL_RADIUS)
+    return watered & ~outside & ~channel & (distance > ATOM_SIZE), distance, origin
+
+
 def main():
     """CONTROLLER: Read one structure, cast it, divide the cast, list the linings, save"""
 
@@ -61,63 +115,11 @@ def main():
             parser.add_argument("--backbone", action="store_true")
             return parser.parse_args()
 
-        def collect_mcm(chains, rotation, translation, backbone):
-            """MODEL: Mcm atoms in the common frame, each with its ring, subunit and residue number (TERMINAL)"""
-            rings = {chain: (1, int(subunit)) for subunit, chain in zip(RING_CHAINS, RING_CHAINS)}
-            if all(chain in chains for chain in SECOND_RING_CHAINS.values()):
-                rings.update({chain: (2, int(subunit)) for subunit, chain in SECOND_RING_CHAINS.items()})
-            atoms, owners = [], []
-            for name, (ring, subunit) in rings.items():
-                chain = chains[name]
-                keep = np.isin(chain["atom"], BACKBONE) if backbone else np.ones(len(chain["xyz"]), dtype=bool)
-                atoms.append(chain["xyz"][keep] @ rotation.T + translation)
-                number = chain["number"][keep]
-                owners.append(np.column_stack([np.full(len(number), ring), np.full(len(number), subunit), number]))
-            return np.vstack(atoms), np.vstack(owners)
-
         arguments = read_arguments()
         chains = read_cif_atoms(find_structure_file(arguments.structures, arguments.entry))
         reference = read_cif_atoms(find_structure_file(arguments.structures, REFERENCE))
         fit = fit_rigid(*pair_ring_atoms(chains, reference))
         return arguments, fit, *collect_mcm(chains, *fit, arguments.backbone)
-
-    def cast_resin(atoms):
-        """SUB-CONTROLLER: The resin, and its distance to the protein"""
-
-        def measure_distance():
-            """MODEL: Distance from each voxel to the nearest atom, exact near the protein (TERMINAL)"""
-            margin = ROLLING_RADIUS + ATOM_SIZE + 4
-            origin = np.floor(atoms.min(axis=0) - margin)
-            shape = np.ceil(np.ptp(atoms, axis=0) + 2 * margin).astype(int)
-            empty = np.ones(shape, dtype=bool)
-            empty[tuple(np.round(atoms - origin).astype(int).T)] = False
-            distance = ndimage.distance_transform_edt(empty).astype(np.float32)
-            near = np.argwhere(distance < ATOM_SIZE + WATER_RADIUS + 2.5)
-            distance[tuple(near.T)] = cKDTree(atoms).query(near + origin, workers=4)[0]
-            return distance, origin
-
-        def sweep_sphere(centers, radius):
-            """MODEL: The space covered by a sphere whose center may stand at each marked voxel (TERMINAL)"""
-            return ndimage.distance_transform_edt(~centers) <= radius
-
-        def find_from_outside(free):
-            """MODEL: The part of a free space that connects to the corner of the grid (TERMINAL)"""
-            labels, _ = ndimage.label(free)
-            return labels == labels[0, 0, 0]
-
-        def find_from_axis(free, origin):
-            """MODEL: The parts of a free space that come near the ring's axis (TERMINAL)"""
-            labels, _ = ndimage.label(free)
-            x, z = (np.arange(free.shape[i]) + origin[i] - CENTER[i] for i in (0, 2))
-            core = (x[:, None] ** 2 + z[None, :] ** 2 < AXIS_REACH ** 2)[:, None, :] & (labels > 0)
-            return np.isin(labels, np.unique(labels[core])) & (labels > 0)
-
-        distance, origin = measure_distance()
-        outside = sweep_sphere(find_from_outside(distance >= ATOM_SIZE + ROLLING_RADIUS), ROLLING_RADIUS)
-        watered = sweep_sphere(find_from_outside(distance >= ATOM_SIZE + WATER_RADIUS), WATER_RADIUS)
-        channel = sweep_sphere(find_from_axis((distance >= ATOM_SIZE + CHANNEL_RADIUS) & ~outside, origin),
-                               CHANNEL_RADIUS)
-        return watered & ~outside & ~channel & (distance > ATOM_SIZE), distance, origin
 
     def divide_resin(resin, distance):
         """MODEL: Pocket numbers per voxel, largest pocket first, 0 where there is none (TERMINAL)"""

@@ -75,6 +75,15 @@ class Partners(unittest.TestCase):
         self.assertIn(("3jc5", "MCM5"), reached["PSF3"])
 
 
+class Boundary(unittest.TestCase):
+    def test_reach_figures_the_pages_quote(self):
+        reach = {(row["Partner"], row["Rolling_Radius_A"]): row for row in read_table("state_boundary.csv")}
+        for partner, radius, percent in (("Cdc45", "15", 81), ("Cdc45", "8", 61), ("PSF3", "15", 69), ("PSF3", "8", 37)):
+            row = reach[partner, radius]
+            self.assertEqual(round(100 * int(row["Atoms_Reached"]) / int(row["Atoms_Touching_MCM"])), percent)
+            self.assertEqual(int(row["Percent_Reached"]), percent)
+
+
 class PageFiles(unittest.TestCase):
     def test_meshes_marks_and_details_agree(self):
         details = json.loads((STATES / "details.json").read_text())
