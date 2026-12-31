@@ -23,7 +23,7 @@ const CHAPTERS = [
     text: 'Taking the object out leaves a cavity in the resin. The wall of that cavity, shown in magenta, is the outer surface in reverse: a notch in the metal becomes a ridge on the wall, as does a groove in MCM.' },
   { start: 66, end: 91, label: 'Pockets', title: 'Keep only the resin that sits in a hollow',
     why: 'Most of the block was never in a hollow. The surface itself can show which part was.',
-    text: 'A ball 30 Å across rolls over the object and clears away the resin it can reach. The hollows it is too wide to enter keep theirs. That resin then divides wherever it narrows. The nuts are left with one large piece per notch, whereas one ring of MCM is left with 165 pockets. Each pocket belongs to the subunit that lines most of it, which ties the map back to the two-hybrid screen. The 30 pockets on Mcm2 and the 29 on Mcm5 are the first places to look for CST.' }
+    text: 'A ball 30 Å across rolls over the object and clears away the resin it can reach. The hollows it is too wide to enter keep theirs. That resin then divides wherever it narrows. The nuts are left with one large piece per notch, whereas one ring of MCM is left with 161 pockets. Each pocket belongs to the subunit that lines most of it, which ties the map back to the two-hybrid screen. The 29 pockets on Mcm2 and the 29 on Mcm5 are the first places to look for CST.' }
 ];
 
 /* Each track is a list of [time, value]. Values ease between neighbors.
