@@ -236,9 +236,9 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual((gap["5bk4 gap between the rings"], gap["5bk4 whole volume of the pockets that hold it"]),
                          ("36425", "54866"))
         for text in ("50 of the 161 pockets match one to one", "63 pockets merge into 30, another 22 each split",
-                     "23 share only part", "50 merges and splits separate those two, compared with 52",
+                     "23 share only part", "50 merges and splits separate the two double hexamers, compared with 52",
                      "typically changes 1.13-fold", "typical change is 1.12-fold", "158 share their lining",
-                     "36,425 cubic", "54,866", "radius of 5.6 &Aring; in 5BK4, compared with 4.7", "23% of the space", "77% of the same"):
+                     "36,425 cubic", "54,866", "radius of 5.6 &Aring; in the inactive double hexamer (5BK4), compared with 4.7", "23% of the space", "77% of the same"):
             self.assertIn(text, page)
 
     def test_the_page_is_in_parts_with_one_open(self):
@@ -272,7 +272,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual(sorted(patch["size"] for patch in shape["patches"]), [3, 5, 11])
         self.assertEqual(sum(patch["size"] for patch in shape["patches"]), 19)
         self.assertIn("eleven under Cdc45 and GINS", page)
-        self.assertIn("five under DDK on one ring of the inactive pair, and three where Dbf4", page)
+        self.assertIn("five under DDK on one ring of the DDK-bound double hexamer, and three where Dbf4", page)
 
         # the address CST is left with
         floor = shape["volume_floors"][0]
