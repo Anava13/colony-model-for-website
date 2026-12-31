@@ -14,7 +14,9 @@ const CLASSES = [
 const OPEN_FACE = 4;
 
 /* Partners placed from a structure of that protein bound to Mcm2-7, in the order the
-   pipeline marks them. Each one sits on the ring it was solved with. */
+   pipeline marks them, which is the order of the bits in the contact mask. Each one sits
+   on the ring it was solved with. SHOWN_PARTNERS is the order the page lists them in: the
+   kinase first, as it acts first, and the three GINS subunits together. */
 const PARTNERS = [
   { name: 'Cdc45', color: '#1f6f8b', source: '3JC5', complex: 'CMG helicase' },
   { name: 'PSF2', color: '#7a4fa3', source: '3JC5', complex: 'GINS, in CMG' },
@@ -23,10 +25,11 @@ const PARTNERS = [
   { name: 'Dbf4', color: '#6b7a2f', source: '7P5Z', complex: 'DDK' },
   { name: 'PSF1', color: '#8a6b2f', source: '3JC5', complex: 'GINS, in CMG' }
 ];
+const SHOWN_PARTNERS = ['Cdc7', 'Dbf4', 'Cdc45', 'PSF1', 'PSF2', 'PSF3']
+  .map(name => PARTNERS.find(one => one.name === name));
 
 /* One entry per structure the pockets were cast from, in replication order. `rings` is how
-   many Mcm2-7 hexamers the model holds, and `cast` marks the first cast, whose outer face
-   is a cut at a fixed radius rather than a surface the sphere found. */
+   many Mcm2-7 hexamers the model holds. */
 const STATES = [
   { entry: '5BK4', name: 'Closed double hexamer', rings: 2,
     note: 'Two Mcm2-7 rings on double-stranded DNA, the licensed state before any kinase acts.' },
@@ -45,4 +48,4 @@ const COLORINGS = [
 
 const NEUTRAL = '#c3c9d2';
 
-export { CLASSES, OPEN_FACE, PARTNERS, STATES, COLORINGS, NEUTRAL };
+export { CLASSES, OPEN_FACE, PARTNERS, SHOWN_PARTNERS, STATES, COLORINGS, NEUTRAL };

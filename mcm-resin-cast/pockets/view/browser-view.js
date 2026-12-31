@@ -1,7 +1,7 @@
 /* Browser view: the step bar, captions, facts, filters and list. */
 
 import { el } from '../../../shared/view/dom.js';
-import { CLASSES, COLORINGS, PARTNERS, STATES } from '../model/palette.js';
+import { CLASSES, COLORINGS, PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
 
 function buildPage(root, guide, orders, subunits, colors, actions) {
   // VIEW: Build the page elements once and return them (TERMINAL)
@@ -32,7 +32,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
   const legend = el('div', { class: 'legend-row key-row' });
   const colorings = COLORINGS.map(({ id, name }) => el('button', {
     type: 'button', text: name, onclick: () => actions.onColoring(id) }));
-  const partners = PARTNERS.map(({ name, color, source, complex }) => el('button', {
+  const partners = SHOWN_PARTNERS.map(({ name, color, source, complex }) => el('button', {
     type: 'button', class: 'partner-toggle', style: `--mark:${color}`,
     title: `${name}, part of the ${complex}, placed from PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
@@ -97,15 +97,15 @@ function showColoring(page, coloring, shown, here) {
   // VIEW: The chosen scheme, its key, and which partners this structure holds (TERMINAL)
   page.colorings.forEach((button, i) => button.setAttribute('aria-pressed', String(COLORINGS[i].id === coloring)));
   page.partners.forEach((button, i) => {
-    button.disabled = !here.includes(PARTNERS[i].name);
-    button.setAttribute('aria-pressed', String(shown.includes(PARTNERS[i].name)));
+    button.disabled = !here.includes(SHOWN_PARTNERS[i].name);
+    button.setAttribute('aria-pressed', String(shown.includes(SHOWN_PARTNERS[i].name)));
   });
   const keys = {
     subunit: [],
     class: CLASSES.map(entry => [entry.color, `${entry.name}: ${entry.holds}`]),
     charge: [[CLASSES[2].color, 'Acidic: Asp Glu'], [CLASSES[3].color, 'Basic: Lys Arg His'], ['#c3c9d2', 'Neither']],
     contact: shown.length
-      ? PARTNERS.filter(entry => shown.includes(entry.name)).map(entry => [entry.color, `Within 4 Å of ${entry.name}, from PDB ${entry.source}`])
+      ? SHOWN_PARTNERS.filter(entry => shown.includes(entry.name)).map(entry => [entry.color, `Within 4 Å of ${entry.name}, from PDB ${entry.source}`])
       : [['#c3c9d2', here.length
         ? 'Switch on a partner below to mark where it touches the surface'
         : 'No partner protein is bound in this structure, so there is nothing to mark']]

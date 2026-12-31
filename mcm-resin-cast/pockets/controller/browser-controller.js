@@ -7,7 +7,7 @@ import { GUIDE } from '../model/guide.js';
 import { ORDERS, loadCatalog, listPockets, countPockets, listReached, findPocket, findById,
   acrossStates } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
-import { PARTNERS, STATES } from '../model/palette.js';
+import { PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
 import { buildPage, showStep, showState, showColoring, showPartnerFacts, showFacts, showList, markCard,
   showScale, showMessage } from '../view/browser-view.js';
 
@@ -144,7 +144,7 @@ async function startBrowser(root) {
 
   function partnersHere() {
     // MODEL: The partners this structure holds, which are the only ones with a place in it (TERMINAL)
-    return PARTNERS.filter(one => partnerBelongs(one.name, state.entry)).map(one => one.name);
+    return SHOWN_PARTNERS.filter(one => partnerBelongs(one.name, state.entry)).map(one => one.name);
   }
 
   function togglePartner(name) {
