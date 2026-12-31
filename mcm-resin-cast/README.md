@@ -48,6 +48,14 @@ pipeline/build_browser.py         measures each pocket and places the partners f
 pipeline/line_pockets.py          the residues lining each pocket, and the chemistry comparison
 pipeline/meshing.py               surface and file functions shared by the two build scripts
 pipeline/shared.py                functions the scripts share
+pipeline/cast_states.py           casts one structure by a rule that works for one ring or two
+pipeline/match_states.py          matches pockets between states by the residues that line them
+pipeline/carry_linings.py         measures the resin facing the same residues in another state
+pipeline/states_tables.py         tables and summary for match_states.py
+pipeline/check_assignments.py     tests the partner pockets found on 5BK4 against each partner's own structure
+pipeline/build_states.py          the browser's files for the pockets of each state
+data/states/                      pockets of 5BK4, 7P5Z and 3JC5, their surfaces, and details.json
+results/states/                   pockets, linings, matches, carried space and partners for each state
 data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
 data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates; gaps
                                   too narrow for a water molecule are drawn closed in the cast)
@@ -61,6 +69,7 @@ results/pocket_residues.csv       the residues lining each pocket, with the voxe
 results/pocket_chemistry.csv      each pocket's lining as shares of four amino acid classes
 results/chemistry_compare.csv     occupied pockets against the rest
 tests/test_pipeline.py            tests of the fitting code and the result tables
+tests/test_states.py              tests of the pockets of each state and their matching
 index.html, cast.css              the page
 preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
@@ -186,6 +195,70 @@ each have their largest overlap on a subunit they touch. PSF2 and Dbf4 do too,
 but by no more than four atoms. Cdt1 is approximate because its structure is an
 open ring that fits the closed ring poorly (18.7 A over the whole ring), which
 leaves 10% of its atoms clashing with the protein.
+
+## The same pockets in other states
+
+The 475 pockets come from 5BK4, the closed double hexamer, while Cdc45 and GINS were solved on the
+active helicase (CMG, 3JC5). Laying one ring over the other leaves the protein 5 to 7 A out of place
+where those partners sit, so a partner can land in a pocket it never touches. Of the 41 pockets given
+to Cdc45, PSF2, PSF3, Cdc7 and Dbf4, 29 are lined by at least one residue that the partner touches in
+its own structure (`results/states/state_assignment_check.csv`).
+
+Each structure therefore has its own cast here, and pockets are matched by the residues that line
+them, because a residue keeps its number while positions and shapes change.
+
+**The boundary.** The resin ends where a 15 A sphere rolled over the protein stops it. The limit
+follows each structure's own surface, ends included. The radius is still a choice. At 15 A the resin
+comes within 2 A of 81% of the Cdc45 atoms that touch MCM and 69% of those of PSF3, against 61% and
+37% at 8 A.
+
+**The division.** Pockets divide where the resin narrows, and each belongs to the subunit that lines
+most of it. No wedges are cut, so one ring and two are treated alike. The original division could not
+be matched this way: rerun on both closed structures, 96% of its pockets share half their lining with
+a neighbor, against under 1% here.
+
+**The error.** 5BK4 and 7P5Z are the same closed double hexamer solved twice, so any difference
+between their pockets is the error of the method. Between them 71% of pockets are each other's best
+match, and 65% are between 5BK4 and 3JC5. Pockets divide and join about as often in one comparison
+as in the other (52 and 57 groups), so a single division or joining is not evidence of a change of state.
+
+**What changes.** The steadier measure carries a pocket's lining into the other structure and asks how
+much resin faces the same residues there, wherever that resin was divided.
+
+| 5BK4 pockets carried into | Measured | Median change | 95% stay within | Lowest ratio |
+|---|---|---|---|---|
+| 7P5Z, same state | 162 | 1.12-fold | 1.57-fold (both rings) | 0.32 |
+| 3JC5, CMG | 149 | 1.12-fold | | 0.35 |
+
+The change into CMG is no larger than the change between two solutions of the closed ring (p = 0.51),
+and none of the 149 pockets disappears. The parts of the ring move by several Angstroms and mostly carry
+their pockets with them. The measure does respond to a real change: removing the side chains from 5BK4
+raises the median change to 1.23-fold (p = 3e-7). Thirteen more pockets could not be measured in 3JC5
+because most of their lining is missing from that model.
+
+Five pockets of 5BK4 and five of 3JC5 change by more than the error with no missing residues beside
+them. M5-018, between Mcm5 and Mcm3, is on both lists and is larger in CMG, and three of the other
+four from 3JC5 also lie between Mcm5 and a neighbor. With one structure of CMG at 4.7 A, a change of
+state cannot be told apart from an error in that model.
+
+**Partners in their own state.** Cdc45 has most of its atoms at M2-005, on Mcm5 and Mcm2, and PSF3 at
+three pockets on Mcm5 and Mcm3. The resin facing the lining of those pockets is within 1.14-fold of what
+faces it in 5BK4. DDK spans the two rings of 7P5Z: Cdc7 reaches Mcm4 on one ring, and Dbf4
+reaches Mcm4 on that ring and Mcm2 on the other.
+
+**5XF8 is left out.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
+ring. Its model has about five atoms per residue and no side chains. Removing the side chains from 5BK4
+alone leaves 61% of its pockets matched, a larger loss than the change of state from 5BK4 to 3JC5 causes,
+so pockets from 5XF8 would mostly measure what its model lacks.
+
+```
+python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/states    # then 7p5z and 3jc5
+python pipeline/match_states.py --states data/states --structures <folder> --out results/states
+python pipeline/check_assignments.py --structures <folder> --results results
+python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
+```
+
+These also need scipy, scikit-image and fast-simplification.
 
 ## What the map leaves open
 

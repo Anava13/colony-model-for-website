@@ -10,7 +10,8 @@ import numpy as np
 from scipy import ndimage
 from skimage.measure import marching_cubes
 
-CENTER = np.array([139.3, 139.2, 132.3])  # axis and middle of the casting cylinder
+from shared import CENTER
+
 ATOM_RADIUS = 2.5        # Angstroms, atom center to protein surface
 UNIT = 0.01              # Angstroms per stored coordinate step
 

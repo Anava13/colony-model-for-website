@@ -4,13 +4,14 @@ import numpy as np
 
 RING_CHAINS = {"2": "MCM2", "3": "MCM3", "4": "MCM4", "5": "MCM5", "6": "MCM6", "7": "MCM7"}
 SECOND_RING_CHAINS = {"2": "A", "3": "B", "4": "C", "5": "D", "6": "E", "7": "F"}
+CENTER = np.array([139.3, 139.2, 132.3])  # axis and middle of the casting cylinder
 
 
 def read_cif_atoms(path):
     """MODEL: Read protein and DNA atoms from an mmCIF file (TERMINAL)
 
-    Returns {chain: {"xyz": Nx3 array, "ca": {residue number: (xyz, residue name)}}},
-    using author chain IDs. Alternate conformers and later models are skipped.
+    Returns {chain: {"xyz": Nx3 array, "number": residue number per atom, "atom": atom name per atom,
+    "ca": {residue number: (xyz, residue name)}}}, using author chain IDs. Alternate conformers and later models are skipped.
 
     Hydrogens are left out. 7P5Z lists them and 5BK4 and 3JC5 do not, so counting them
     would make contacts and surfaces from 7P5Z disagree with the rest.
@@ -34,13 +35,24 @@ def read_cif_atoms(path):
             if atom["type_symbol"] in ("H", "D"):
                 continue
             xyz = [float(atom["Cartn_x"]), float(atom["Cartn_y"]), float(atom["Cartn_z"])]
-            chain = chains.setdefault(atom["auth_asym_id"], {"xyz": [], "ca": {}})
+            chain = chains.setdefault(atom["auth_asym_id"], {"xyz": [], "number": [], "atom": [], "ca": {}})
             chain["xyz"].append(xyz)
+            chain["number"].append(int(atom["auth_seq_id"]))
+            chain["atom"].append(atom["label_atom_id"])
             if atom["label_atom_id"] == "CA":
                 chain["ca"][int(atom["auth_seq_id"])] = (np.array(xyz), atom["label_comp_id"])
     for chain in chains.values():
-        chain["xyz"] = np.array(chain["xyz"])
+        for key in ("xyz", "number", "atom"):
+            chain[key] = np.array(chain[key])
     return chains
+
+
+def find_structure_file(folder, entry):
+    """MODEL: The mmCIF file of one PDB entry, ignoring letter case (TERMINAL)"""
+    for path in folder.iterdir():
+        if path.suffix.lower() == ".cif" and path.stem.lower() == entry.lower():
+            return path
+    raise FileNotFoundError(f"Missing structure: {entry}.cif")
 
 
 def pair_ring_atoms(source, reference):
