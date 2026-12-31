@@ -54,3 +54,6 @@
 .state-toggle { min-height: 40px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
 .state-toggle[disabled] { opacity: 0.45; }
 .beyond-error { border-color: #c0392b; color: #8e2a1f; }
+.view-key { margin: 10px 0 0; font-size: 13px; color: var(--mut); }
+.view-key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.view-key .cast-swatch { background: linear-gradient(90deg, #c0772e 0 33%, #2f8f6a 33% 66%, #2f6fb5 66%); }

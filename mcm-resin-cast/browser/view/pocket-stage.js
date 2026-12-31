@@ -8,7 +8,8 @@ import { CLASSES, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
 const THUMB_SPAN = 54, THUMB_PIXELS = 168;      // Angstroms across every thumbnail, so sizes compare
-const GRAY = '#c9d0db', PARTNER = '#5f7088';
+const GRAY = '#c9d0db', WALL = '#c3c9d1', PARTNER = '#3f57b8';   // glass ring, protein wall, partner protein
+const WALL_REACH = 1.5;        // how far around a pocket its protein wall is shown, in pocket radii
 
 const VERTEX = `
 in float lining; in float touched;
@@ -26,13 +27,14 @@ const FRAGMENT = `
 precision highp float;
 in vec3 vNormal, vView, vPlace;
 in float vLining, vTouched;
-uniform vec3 uTint, uNear, uCutTint; uniform float uSolid, uRim, uNearReach;
+uniform vec3 uTint, uNear, uCutTint, uBehindAt, uBehindDir; uniform float uSolid, uRim, uNearReach, uBehindOn;
 uniform vec3 uClassColors[5], uPartnerColors[6];
 uniform int uColoring;                 // 0 one color, 1 amino acid class, 2 charge, 3 partner contact
 uniform float uPartnerShown[6];
 out vec4 outColor;
 void main() {
   if (uNearReach > 0.0 && distance(vPlace, uNear) > uNearReach) discard;   // close up, keep the partner near the pocket
+  if (uBehindOn > 0.5 && dot(vPlace - uBehindAt, uBehindDir) > 0.0) discard;   // cut away what stands between the reader and the pocket
   vec3 v = normalize(vView), n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 tint = uTint;
   int lining = int(vLining + 0.5);
@@ -102,10 +104,12 @@ function createPocketStage(canvas, files, colors) {
 
     function showRing() {
       // VIEW: Glass ring, the subunit's pockets, the chosen one solid (TERMINAL)
+      pockets.forEach(part => inFront(part, false));
       chains.forEach(chain => {
         chain.group.visible = chain.entry === entry;
-        const own = chain.subunit === subunit && chain.ring === ring;
-        paint(chain, own ? colors[subunit] : GRAY, 0.10, own ? 0.75 : 0.6);
+        paint(chain, GRAY, 0.08, 0.5);          // one glass for the whole ring, so the only color is the pocket
+        chain.uniforms.uNearReach.value = 0;
+        chain.uniforms.uBehindOn.value = 0;
       });
       pockets.forEach(part => {
         part.group.visible = part.entry === entry && part.ring === ring && part.subunit === subunit;
@@ -117,8 +121,9 @@ function createPocketStage(canvas, files, colors) {
       partners.forEach(part => {
         part.group.visible = part.name === partner;
         part.group.children[0].visible = true;
-        paint(part, PARTNER, 0.22, 0.5);
+        paint(part, PARTNER, 0.3, 0.5);
         part.uniforms.uNearReach.value = 0;
+        inFront(part, false);
       });
     }
 
@@ -127,6 +132,8 @@ function createPocketStage(canvas, files, colors) {
       chains.forEach(chain => {
         chain.group.visible = chain.entry === entry;
         paint(chain, GRAY, 0.05, 0.45);
+        chain.uniforms.uNearReach.value = 0;
+        chain.uniforms.uBehindOn.value = 0;
       });
       pockets.forEach(part => {
         part.group.visible = held.includes(part);
@@ -137,17 +144,18 @@ function createPocketStage(canvas, files, colors) {
       partners.forEach(part => {
         part.group.visible = part.name === partner;
         part.group.children[0].visible = true;
-        paint(part, PARTNER, 0.3, 0.45);
+        paint(part, PARTNER, 0.38, 0.45);
         part.uniforms.uNearReach.value = 0;
+        inFront(part, false);
       });
     }
 
     function showPartner() {
       // VIEW: The partner alone, with the pockets its atoms reach (TERMINAL)
-      chains.forEach(chain => { chain.group.visible = false; });
+      chains.forEach(chain => { chain.group.visible = false; chain.uniforms.uBehindOn.value = 0; });
       pockets.forEach(part => { part.group.visible = held.includes(part); });
       held.forEach(part => paint(part, colors[part.subunit], 1, 0));
-      partners.filter(part => part.name === partner).forEach(part => paint(part, PARTNER, 0.34, 0.4));
+      partners.filter(part => part.name === partner).forEach(part => { paint(part, PARTNER, 0.4, 0.4); inFront(part, false); });
     }
 
     function placeOnPartner() {
@@ -167,15 +175,26 @@ function createPocketStage(canvas, files, colors) {
     }
 
     function showPocket() {
-      // VIEW: The chosen pocket, clear enough to see a partner inside it (TERMINAL)
-      chains.forEach(chain => { chain.group.visible = false; });
+      // VIEW: The pocket against the piece of protein it sits on, so the two read apart (TERMINAL)
+      const toReader = close.position.clone().sub(chosen.center).normalize();
+      const front = chosen.center.clone().addScaledVector(toReader, chosen.reach * 0.2);
+      chains.forEach(chain => {
+        chain.group.visible = chain.entry === entry && chain.center.distanceTo(chosen.center) < chain.reach + chosen.reach * WALL_REACH;
+        paint(chain, WALL, 1, 0);               // opaque and gray: the protein, beside the colored cast of the space
+        chain.uniforms.uNear.value.copy(chosen.center);
+        chain.uniforms.uNearReach.value = chosen.reach * WALL_REACH;
+        chain.uniforms.uBehindAt.value.copy(front);     // everything nearer the reader than the pocket is cut away
+        chain.uniforms.uBehindDir.value.copy(toReader);
+        chain.uniforms.uBehindOn.value = 1;
+      });
       pockets.forEach(part => { part.group.visible = part === chosen; });
       paint(chosen, colors[subunit], 1, 0);
-      chosen.group.children.forEach(mesh => { mesh.renderOrder = 0; });
+      inFront(chosen, true);              // the cast sits in the dent, so the wall must not hide it
       partners.filter(part => part.name === partner).forEach(part => {
-        paint(part, PARTNER, 0.2, 0.3);   // a shell over the pocket, so the surface below it stays visible
+        paint(part, PARTNER, 0.45, 0.45);   // blue and glassy: neither the gray protein nor the colored cast
         part.uniforms.uNear.value.copy(chosen.center);
         part.uniforms.uNearReach.value = chosen.reach * 1.05;
+        inFront(part, true);
       });
     }
 
@@ -219,7 +238,7 @@ function createPocketStage(canvas, files, colors) {
     camera.lookAt(part.center);
     const material = part.group.children[1].material.clone();
     material.uniforms = { ...part.uniforms, uTint: { value: new THREE.Color(colors[subunit]) },
-      uSolid: { value: 1 }, uRim: { value: 0 }, uNearReach: { value: 0 },
+      uSolid: { value: 1 }, uRim: { value: 0 }, uNearReach: { value: 0 }, uBehindOn: { value: 0 },
       uColoring: { value: 0 } };
     const alone = new THREE.Scene().add(new THREE.Mesh(part.geometry, material));
     thumbnails.clear();
@@ -303,6 +322,7 @@ function createPocketStage(canvas, files, colors) {
     geometry.computeBoundingSphere();
     const uniforms = { uTint: { value: new THREE.Color() }, uSolid: { value: 1 }, uRim: { value: 0 },
       uNear: { value: new THREE.Vector3() }, uNearReach: { value: 0 },
+      uBehindAt: { value: new THREE.Vector3() }, uBehindDir: { value: new THREE.Vector3() }, uBehindOn: { value: 0 },
       uColoring: { value: 0 }, uCutTint: { value: new THREE.Color(NEUTRAL) },
       uClassColors: { value: CLASSES.map(entry => new THREE.Color(entry.color)) },
       uPartnerColors: { value: PARTNERS.map(entry => new THREE.Color(entry.color)) },
@@ -323,6 +343,14 @@ function createPocketStage(canvas, files, colors) {
     const values = new Float32Array(points);
     if (mine) for (let i = 0; i < points; i++) values[i] = mine[i * 2 + column];
     return new THREE.BufferAttribute(values, 1);
+  }
+
+  function inFront(part, on) {
+    // VIEW: Whether this part is drawn over everything else or takes its turn by depth (TERMINAL)
+    part.group.children.forEach(mesh => {
+      mesh.material.depthTest = !on;
+      mesh.renderOrder = on ? 20 : mesh.userData.order;
+    });
   }
 
   function paint(part, tint, solid, rim) {

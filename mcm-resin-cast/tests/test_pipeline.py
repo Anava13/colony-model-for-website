@@ -171,7 +171,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual({entry: len(ids) for entry, ids in marked.items()}, {"5BK4": 5, "3JC5": 5})
         together = set(marked["5BK4"]) | set(marked["3JC5"])
         self.assertEqual(len(together), 9)
-        self.assertIn("Nine pockets change by more than the method", (ROOT / "index.html").read_text())
+        self.assertIn("Nine pockets do change beyond that error", (ROOT / "index.html").read_text())
         self.assertIn("nine in all because M5-018 is on both lists",
                       (ROOT / "browser" / "view" / "browser-view.js").read_text())
         self.assertIn("eight other pockets move that far", (ROOT / "browser" / "model" / "guide.js").read_text())

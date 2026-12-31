@@ -37,6 +37,10 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     title: `${name}, part of ${complex}, solved with PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
   const list = el('div', { class: 'pocket-list' });
+  const viewKey = el('div', { class: 'key-row view-key' }, [
+    el('span', {}, [el('i', { style: 'background:#c3c9d1' }), 'the protein, in gray']),
+    el('span', {}, [el('i', { class: 'cast-swatch' }), 'the cast of the space beside it, in the color of its subunit']),
+    el('span', {}, [el('i', { style: 'background:#3f57b8' }), 'a partner protein, in blue'])]);
   const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius, and one pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
 
   root.append(
@@ -58,6 +62,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
         el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, where the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no structure with Mcm2-7, so no position is shown for it, and a two-hybrid positive can also come from a bridge through a third protein.' })
       ])
     ]),
+    viewKey,
     facts,
     el('div', { class: 'pocket-filters' }, [
       el('div', { role: 'group', 'aria-label': 'Subunit' }, [el('span', { class: 'filter-name', text: 'Subunit (pockets)' }), el('div', { class: 'choices' }, tabs)]),
@@ -65,7 +70,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
       el('label', { class: 'check' }, [only, 'Only pockets with partner atoms'])
     ]),
     note, list);
-  return { steps, canvas, message, scale, closeName, legend, colorings, partners, states, stateNote,
+  return { steps, canvas, message, scale, closeName, legend, viewKey, colorings, partners, states, stateNote,
     stateGroup, boundaryNote, title, text, back, next, facts, tabs, subunits, only, note, list };
 }
 
@@ -172,7 +177,7 @@ function showFacts(page, row, partner, places, actions) {
         : PARTNERS.some(one => one.source === row.entry)
           ? `No partner bound in ${row.entry} reaches this pocket.`
           : `No partner protein is bound in ${row.entry}, so none can reach it. Switch to another structure above to see where one sits.` })]));
-  page.closeName.textContent = partner ? `The pocket on its own, with ${partner}` : 'The pocket on its own';
+  page.closeName.textContent = partner ? `The cast of the pocket in its gray protein wall, with ${partner}` : 'The cast of the pocket in its gray protein wall';
   page.canvas.setAttribute('aria-label', `Mcm${row.subunit} pocket ${row.pocket} on the ring, and alone.${partner ? ` ${partner} is shown in place.` : ''}`);
 }
 
