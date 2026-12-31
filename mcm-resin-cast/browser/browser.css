@@ -66,3 +66,40 @@
 .panel-name button.part-word.is-off { color: var(--mut); text-decoration: line-through; opacity: 1; }
 .panel-name button.part-word:hover { border-bottom-style: solid; }
 .panel-gap { color: #c3c9d2; }
+
+/* Where the chosen structure sits in origin firing, in the shapes of the two-dimensional model */
+.origin-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 6px; }
+.origin-step { padding: 3px 3px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff;
+  font-weight: 600; font-size: 11px; line-height: 1.2; min-height: 0; text-align: center; }
+.origin-step[aria-current="step"] { border-color: var(--link); box-shadow: 0 0 0 2px var(--link); }
+.origin-step:disabled { opacity: 1; color: var(--mut); background: var(--soft); border-style: dashed; }
+.origin-art { display: block; }
+.origin-art svg { display: block; width: 100%; height: auto; }
+.origin-name { display: block; margin-top: 2px; }
+.g-bar { fill: #cfc49f; }
+.g-rung { stroke: #b9b9b9; stroke-width: 1; }
+.g-ars { fill: #e6dcf0; stroke: #8a6fae; stroke-width: 0.9; }
+.g-body, .g-flange, .g-tip { stroke-width: 0.9; }
+.m2 .g-body, .m2 .g-flange, .m2 .g-tip { fill: #d0604f; stroke: #7a2e22; }
+.m5 .g-body, .m5 .g-flange, .m5 .g-tip { fill: #86c06a; stroke: #3f6b2f; }
+.m3 .g-body, .m3 .g-flange, .m3 .g-tip { fill: #e39352; stroke: #8a4f20; }
+.g-num { font-size: 8.5px; font-weight: 600; text-anchor: middle; fill: #1a1a1a; }
+.g-num.m2 { fill: #fff; }
+.g-gap { stroke: #333; stroke-width: 1.1; stroke-dasharray: 3 2.5; fill: none; }
+.g-seam { stroke: #333; stroke-width: 1.1; fill: none; opacity: 0.5; }
+.g-orcarc { fill: none; stroke: #2f7a75; stroke-width: 5; opacity: 0.28; }
+.g-orcsub { stroke: #184b48; stroke-width: 1.4; }
+.g-orcsub.aaa { fill: #2f7a75; }
+.g-orcsub.deg { fill: #fff; stroke: #2f7a75; }
+.g-orcsub.non { fill: #9cc4c1; }
+.g-orcnotch { fill: none; stroke: #2f7a75; stroke-width: 1; stroke-dasharray: 3 2.5; }
+.g-cdc6wedge { fill: #5fb0a8; stroke: #2d6b65; stroke-width: 1; }
+.g-lab { font-size: 10px; font-weight: 600; text-anchor: middle; fill: #1a1a1a; }
+.g-lab.sm { font-size: 8.5px; }
+.g-lab.xs { font-size: 7px; }
+.g-cdc7 { fill: #2f8f96; }
+.g-dbf4 { fill: #c19a6b; stroke: #7a5a36; }
+.g-cleft { fill: #fff; stroke: #7a5a36; stroke-width: 0.8; }
+.g-cdc45body { fill: #6cc3cc; stroke: #2e7a82; stroke-width: 1.2; }
+.g-ginspiece { fill: #a6dde2; stroke: #3f8a90; stroke-width: 0.9; }
+.g-p { font-size: 9px; font-weight: 700; text-anchor: middle; fill: #8a6d12; }

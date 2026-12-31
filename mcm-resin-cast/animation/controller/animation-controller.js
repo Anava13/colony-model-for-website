@@ -10,11 +10,12 @@ import { buildPlayer, showChapter, showTime, showLabels, showMessage } from '../
 const DATA_URL = new URL('../../data/scene.bin.gz', import.meta.url);
 const SETTLE = 0.05;             // seconds before a chapter's end where it comes to rest
 
-async function startAnimation(root, sceneFile) {
+async function startAnimation(root, sceneFile, onEnd) {
   // CONTROLLER: Build the player, load the stage, then wire up the reader's controls
   //             sceneFile is the loaded geometry, where the page has already asked for it
+  //             onEnd runs once, when the last step has played out
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0 };
+  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0, ended: false };
   const player = buildPlayer(root, CHAPTERS, DURATION, {
     onPlay: togglePlay,
     onChapter: goToChapter,
@@ -114,11 +115,18 @@ async function startAnimation(root, sceneFile) {
       const gap = Math.max(0, now - state.last) / 1000;   // a frame can be stamped before the click that restarted it
       state.last = now;
       advance(Math.min(gap, 0.1));
-      if (state.time >= state.stopAt) state.playing = false;
+      if (state.time >= state.stopAt) { state.playing = false; reachedTheEnd(); }
       keepPace(gap);
       refresh();
       if (state.playing) requestAnimationFrame(tick);
       else fitStage();
+    }
+
+    function reachedTheEnd() {
+      // SUB-CONTROLLER: Tell the page once that the animation has nothing more to show
+      if (state.time < DURATION || state.ended || !onEnd) return;
+      state.ended = true;
+      onEnd();
     }
 
     function advance(step) {

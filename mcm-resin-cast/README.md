@@ -165,14 +165,18 @@ var a=document.querySelector('.mrc'),f=a&&a.querySelector('iframe');if(!f)return
 var c=a.closest('.shwt-canvas,.sib');
 function fit(){if(!c)return;var h=a.offsetHeight;if(!h)return;for(var x=a.parentElement;x;x=x.parentElement){x.style.setProperty('height',h+'px','important');if(x===c)break}}
 window.addEventListener('message',function(e){if(e.source!==f.contentWindow)return;var d=e.data;
- if(d&&d.type==='mcm-resin-cast:height'&&d.height>0){f.style.height=d.height+'px';fit()}});
+ if(d&&d.type==='mcm-resin-cast:height'&&d.height>0){f.style.height=d.height+'px';fit()}
+ if(d&&d.type==='mcm-resin-cast:scroll'&&d.top>=0){window.scrollTo({top:f.getBoundingClientRect().top+window.scrollY+d.top,behavior:'smooth'})}});
 window.addEventListener('load',fit);window.addEventListener('resize',fit);setTimeout(fit,1500);
 })();</script>
 ```
 
 The page posts `mcm-resin-cast:height` whenever its content height changes, and
-the script sizes the frame and the Showit containers around it to match.
-Without the script, the frame keeps its fixed height and scrolls inside.
+the script sizes the frame and the Showit containers around it to match. It also
+posts `mcm-resin-cast:scroll` when a part of the lesson has played out and the
+next part is below: the frame stands at its full height and never scrolls, so the
+host scrolls the page. Without the script, the frame keeps its fixed height and
+scrolls inside.
 
 ## Results
 

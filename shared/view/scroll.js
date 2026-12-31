@@ -5,11 +5,11 @@
    the hosting page has to. The page then posts the element's position to
    the host, whose embed script scrolls to it (see README). */
 
-function scrollToElement(element) {
-  if (!element) return;
+function scrollToElement(element, type = 'colony-model:scroll') {
+  if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (window.parent === window) { element.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const top = Math.max(0, element.getBoundingClientRect().top + window.scrollY - 12);
-  window.parent.postMessage({ type: 'colony-model:scroll', top: top }, '*');
+  window.parent.postMessage({ type: type, top: top }, '*');
 }
 
 export { scrollToElement };

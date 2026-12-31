@@ -8,7 +8,7 @@ import { CLASSES, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
 const THUMB_SPAN = 54, THUMB_PIXELS = 168;      // Angstroms across every thumbnail, so sizes compare
-const GRAY = '#c9d0db';                         // the ring, drawn as glass behind everything else
+const RINGS = ['#8fb0d9', '#d9a96b'];           // the two hexamers, drawn as glass behind everything else
 
 const VERTEX = `
 in float lining; in float touched;
@@ -110,8 +110,8 @@ function createPocketStage(canvas, files, colors) {
       // VIEW: Glass ring, the subunit's pockets, the chosen one solid (TERMINAL)
       pockets.forEach(part => inFront(part, false));
       chains.forEach(chain => {
-        chain.group.visible = chain.entry === entry && !hidden('ring');
-        paint(chain, GRAY, 0.08, 0.5);          // one glass for the whole ring, so the only color is the pocket
+        chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
+        paint(chain, ringColor(chain.ring), 0.08, 0.5);   // glass, so the only full color is the pocket
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
@@ -135,8 +135,8 @@ function createPocketStage(canvas, files, colors) {
     function showReachedOnRing() {
       // VIEW: The whole ring as glass, with the partner in place and every pocket it reaches solid (TERMINAL)
       chains.forEach(chain => {
-        chain.group.visible = chain.entry === entry && !hidden('ring');
-        paint(chain, GRAY, 0.05, 0.45);
+        chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
+        paint(chain, ringColor(chain.ring), 0.05, 0.45);
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
@@ -303,10 +303,15 @@ function createPocketStage(canvas, files, colors) {
 
   // === SHARED FUNCTIONS ===
 
+  function ringColor(ring) {
+    // MODEL: The glass color of one hexamer, which its caption word repeats (TERMINAL)
+    return RINGS[(ring || 1) - 1] || RINGS[0];
+  }
+
   function partnerColor(name) {
     // MODEL: The color one partner is drawn in, which its caption word repeats (TERMINAL)
     const entry = PARTNERS.find(one => one.name === name);
-    return entry ? entry.color : GRAY;
+    return entry ? entry.color : RINGS[0];
   }
 
   function createRenderer(target) {

@@ -2,6 +2,7 @@
 
 import { el } from '../../../shared/view/dom.js';
 import { CLASSES, COLORINGS, PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
+import { ORIGIN_STEPS } from '../model/origin-steps.js';
 
 function buildPage(root, guide, orders, subunits, colors, actions) {
   // VIEW: Build the page elements once and return them (TERMINAL)
@@ -9,10 +10,22 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     type: 'button', class: 'state-toggle', text: state.entry,
     title: `${state.name}: ${state.note}`, onclick: () => actions.onState(state.entry) }));
   const stateNote = el('p', { class: 'figure-caption' });
+  const origin = el('div', { class: 'origin-strip' }, ORIGIN_STEPS.map(step => {
+    const picture = el('span', { class: 'origin-art' });
+    picture.innerHTML = step.art;                  // fixed drawings from this file, no text from the data
+    return el('button', {
+      type: 'button', class: 'origin-step', disabled: step.entry ? null : 'disabled',
+      title: `${step.name}. ${step.note}`,
+      onclick: step.entry ? () => actions.onState(step.entry) : null
+    }, [picture, el('span', { class: 'origin-name', text: step.name })]);
+  }));
+  const originNote = el('p', { class: 'figure-caption' });
   const stateGroup = el('div', {}, [
     el('div', { class: 'control-section', text: 'Cast from' }),
     el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Cast from' }, states),
-    stateNote]);
+    stateNote,
+    el('div', { class: 'control-section', text: 'Where that is in origin firing' }),
+    origin, originNote]);
   const steps = guide.map((step, i) => el('button', { type: 'button', text: `${i + 1} ${step.label}`, onclick: () => actions.onStep(i) }));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
@@ -67,6 +80,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     ]),
     note, list);
   return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, states, stateNote,
+    origin, originNote,
     stateGroup, boundaryNote, title, text, back, next, facts, tabs, subunits, only, note, list };
 }
 
@@ -108,6 +122,13 @@ function showState(page, entries, entry) {
     button.setAttribute('aria-pressed', String(STATES[i].entry === entry));
   });
   page.stateNote.textContent = `PDB ${chosen.entry}. ${chosen.note}`;
+  const here = ORIGIN_STEPS.findIndex(step => step.entry === entry);
+  page.origin.children[here].setAttribute('aria-current', 'step');
+  [...page.origin.children].forEach((button, i) => {
+    if (i !== here) button.removeAttribute('aria-current');
+    button.disabled = ORIGIN_STEPS[i].entry ? !entries.includes(ORIGIN_STEPS[i].entry) : true;
+  });
+  page.originNote.textContent = ORIGIN_STEPS[here].note;
 }
 
 function showColoring(page, coloring, shown, here) {

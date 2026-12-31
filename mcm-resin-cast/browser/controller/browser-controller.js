@@ -26,11 +26,14 @@ async function loadMarks(url) {
 }
 const SUBUNITS = [2, 3, 4, 5, 6, 7].map(subunit => ({ subunit }));
 const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
-const RING_ITEM = { id: 'ring', label: 'the ring, as glass', color: '#9aa3b0' };
+const RING_WORDS = [{ id: 'ring:1', label: 'ring 1, as glass', color: '#4a74a8' },
+  { id: 'ring:2', label: 'ring 2', color: '#9c6f28' }];
+const ONE_RING = [{ id: 'ring:1', label: 'the ring, as glass', color: '#6b7585' }];
 
-async function startBrowser(root, sceneFile) {
+async function startBrowser(root, sceneFile, onLastStep) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   //             sceneFile is the ring geometry the lesson above has already loaded
+  //             onLastStep runs when the reader reaches the step that opens the whole set
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { view: 'pocket', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit', off: new Set(),
@@ -75,6 +78,7 @@ async function startBrowser(root, sceneFile) {
     state.step = index;
     state.off.clear();
     showStep(page, GUIDE, index);
+    if (index === GUIDE.length - 1 && onLastStep) onLastStep();
     const step = GUIDE[index];
     if (step.entry !== state.entry) setState(step.entry);
     const row = findById(catalog, state.entry, step.id, step.ring || 1);
@@ -278,17 +282,22 @@ async function startBrowser(root, sceneFile) {
         const reachedItem = { id: 'pocket', color: subunits.size === 1 ? SUBUNIT_COLORS[[...subunits][0]] : null,
           label: `the ${held.length} ${held.length === 1 ? 'pocket' : 'pockets'} it reaches${subunits.size > 1 ? ', by subunit color' : ''}` };
         return {
-          left: { lead: 'On the ring:', items: [RING_ITEM, reachedItem, ...partnerItem] },
+          left: { lead: 'On the ring:', items: [...ringWords(), reachedItem, ...partnerItem] },
           right: { lead: 'Close up, same angle:', items: [reachedItem, ...partnerItem] }
         };
       }
       const pocketItem = { id: 'pocket', label: 'this pocket', color: cast };
       return {
-        left: { lead: 'On the ring:', items: [RING_ITEM, pocketItem,
+        left: { lead: 'On the ring:', items: [...ringWords(), pocketItem,
           { id: 'neighbors', label: `the other pockets on Mcm${state.subunit}`, faint: true,
             color: SUBUNIT_COLORS[state.subunit] }, ...touchItem, ...partnerItem] },
         right: { lead: 'Close up, same angle:', items: [pocketItem, ...touchItem, ...partnerItem] }
       };
+
+      function ringWords() {
+        // MODEL: One word per hexamer the structure holds, each in the glass it is drawn in (TERMINAL)
+        return STATES.find(one => one.entry === state.entry).rings > 1 ? RING_WORDS : ONE_RING;
+      }
     }
   }
 

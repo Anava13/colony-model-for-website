@@ -65,16 +65,20 @@
   import { startAnimation } from './animation/controller/animation-controller.js';
   import { loadSceneFile } from './animation/model/scene-file.js';
   import { reportHeight } from './animation/view/host-view.js';
+  import { scrollToElement } from '../shared/view/scroll.js';
   reportHeight();
+  const onward = element => scrollToElement(element, 'mcm-resin-cast:scroll');
   const sceneFile = loadSceneFile(new URL('./data/scene.bin.gz', import.meta.url));
-  window.castAnimation = startAnimation(document.getElementById('animation'), sceneFile);
   const act = document.getElementById('browser');
+  window.castAnimation = startAnimation(document.getElementById('animation'), sceneFile,
+    () => onward(document.querySelector('.pocket-act h2')));
   window.castAnimation.then(() => {        // the lesson has its geometry; the pockets can have the line now
     const watcher = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       watcher.disconnect();
       import('./browser/controller/browser-controller.js').then(module => {
-        window.pocketBrowser = module.startBrowser(act, sceneFile);
+        window.pocketBrowser = module.startBrowser(act, sceneFile,
+          () => onward(document.querySelector('.pocket-filters')));
       });
     }, { rootMargin: '600px' });
     watcher.observe(act);
