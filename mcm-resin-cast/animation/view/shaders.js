@@ -6,21 +6,24 @@
 const MESH_VERTEX = `
 in vec3 tint; in vec3 outward; in float focus;
 uniform float uSpread, uColor, uFocus;
-out vec3 vNormal, vView, vWorld, vTint;
+out vec3 vNormal, vView, vWorld, vTint; out float vPart;
 void main() {
   vec3 p = position + outward * uSpread;
-  vWorld = p; vTint = mix(vec3(0.79, 0.815, 0.86), tint, max(uColor * mix(1.0, focus, uFocus), focus < 0.0 ? 1.0 : 0.0)); vNormal = normal;
+  vPart = focus; vWorld = p; vTint = mix(vec3(0.79, 0.815, 0.86), tint, max(uColor * mix(1.0, focus, uFocus), focus < 0.0 ? 1.0 : 0.0)); vNormal = normal;
   vView = cameraPosition - p;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`;
 
 const MESH_FRAGMENT = `
 precision highp float; precision highp sampler3D;
-in vec3 vNormal, vView, vWorld, vTint;
-uniform sampler3D uClosed; uniform vec3 uClosedOrigin, uClosedSize; uniform float uShade;
+in vec3 vNormal, vView, vWorld, vTint; in float vPart;
+uniform sampler3D uClosed; uniform vec3 uClosedOrigin, uClosedSize; uniform float uShade, uPocketLayer, uCore, uPocketShow;
 out vec4 outColor;
 void main() {
-  vec3 n = normalize(vNormal), v = normalize(vView);
+  bool channel = uPocketLayer > 0.5 && vPart < -0.5;
+  if (channel && vWorld.y > uCore) discard;                       // the channel fills from the bottom
+  if (uPocketLayer > 0.5 && !channel && uPocketShow < 0.01) discard;
+  vec3 n = gl_FrontFacing ? normalize(vNormal) : vec3(0, 1, 0), v = normalize(vView);
   float open = 1.0;
   if (uShade > 0.0) {
     float hidden = 0.0;
@@ -35,7 +38,7 @@ void main() {
   float light = 0.52 + 0.2 * n.y + 0.42 * max(dot(n, key), 0.0);
   float shine = pow(max(dot(n, normalize(key + v)), 0.0), 40.0) * 0.18;
   float rim = pow(1.0 - max(dot(n, v), 0.0), 2.5);
-  outColor = vec4(vTint * light * open + shine * open, rim);
+  outColor = vec4(vTint * light * open + shine * open, uPocketLayer < 0.5 ? rim : channel ? 1.0 : uPocketShow);
 }`;
 
 const CAST_VERTEX = `
@@ -49,13 +52,13 @@ uniform mat4 uUnproject; uniform vec3 uEye;
 uniform sampler2D uProteinColor, uProteinDepth, uPocketColor, uPocketDepth;
 uniform sampler3D uClosed; uniform vec3 uClosedOrigin, uClosedSize;
 uniform bool uShowsProtein;
-uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets;
+uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets, uCore;
 uniform float uSpread; uniform vec2 uScale;
 uniform vec3 uTints[6]; uniform float uSectorTurns[6];
 out vec4 outColor;
 
 const float CAN = 88.75, HALF = 115.8, FAR = 1e5;
-const vec3 AMBER = vec3(0.93, 0.60, 0.16), CORE = vec3(0.50, 0.55, 0.62);
+const vec3 AMBER = vec3(0.93, 0.60, 0.16), CORE = vec3(0.10, 0.62, 0.63);
 const vec2 POUR = vec2(-74.0, 20.0);
 
 float hexagon(vec2 p, float apothem) {
@@ -91,14 +94,16 @@ float resinDistance(vec3 p) {                     // negative inside the resin
   float c = cos(uCutTurn), s = sin(uCutTurn);
   vec2 q = vec2(c * p.x + s * p.z, -s * p.x + c * p.z);
   block = max(block, min(q.x, q.y) - uCut);
-  if (uSectors > 0.0 && !uShowsProtein) {          // six sectors sawn apart and moved out from the core
+  if (!uShowsProtein) {                            // the hole is filled apart from the outside; later, six sectors sawn apart and moved out from the core
     float middle = (floor(atan(p.z, p.x) / 1.0471976) + 0.5) * 1.0471976;
     vec3 moved = p - uSpread * vec3(cos(middle), 0.0, sin(middle));
     float reach = length(moved.xz), side = 0.5235988 - abs(mod(atan(moved.z, moved.x) - middle + 3.1415927, 6.2831853) - 3.1415927);
     float ends = max(p.y - uLevel, uFloor - p.y);
-    float core = max(max(max(r - 31.0 + 0.8 * uSectors, ends), min(q.x, q.y) - uCut), -nutDistance(p));
-    float sector = max(max(reach - uRadius, 31.0 + 0.8 * uSectors - reach), 1.6 * uSectors - reach * sin(side));
-    return min(core, max(max(max(sector, ends), min(q.x, q.y) - uCut), -nutDistance(moved)));
+    float tall = abs(p.y) - 100.0;
+    float core = max(max(max(r - 30.4, tall), p.y - uCore), -nutDistance(p));
+    float sector = max(max(reach - uRadius, -max(reach - 31.0 - 0.8 * uSectors, tall - 0.6)), uSectors > 0.0 ? 1.6 * uSectors - reach * sin(side) : -1.0);
+    float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
+    return min(core, max(min(max(max(sector, ends), min(q.x, q.y) - uCut), stream), -nutDistance(moved)));
   }
   float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
   return max(min(block, stream), -closedDistance(p));
@@ -112,6 +117,7 @@ vec3 resinNormal(vec3 p) {
 }
 
 vec3 resinColor(vec3 p) {
+  if (!uShowsProtein && length(p.xz) < 30.7 && abs(p.y) < 100.4) return CORE;
   if (uSectors <= 0.0) return AMBER;
   float around = atan(p.z, p.x);
   vec3 tint = uTints[0];
@@ -122,7 +128,6 @@ vec3 resinColor(vec3 p) {
       if (gap < nearest) { nearest = gap; tint = uTints[i]; }
     }
   } else tint = uTints[int(mod(floor(around / 1.0471976 + 6.0), 6.0))];
-  if (length(p.xz) < (uShowsProtein ? 18.0 : 29.5)) tint = CORE;
   return mix(AMBER, tint, uSectors);
 }
 
@@ -187,7 +192,8 @@ void main() {
   }
   if (uPockets > 0.0) {
     far[2] = depthToDistance(texture(uPocketDepth, vUv * uScale).r, screen);
-    solid[2] = texture(uPocketColor, vUv * uScale).rgb; cover[2] = uPockets;
+    vec4 texel = texture(uPocketColor, vUv * uScale);
+    solid[2] = texel.rgb; cover[2] = texel.a;
   }
 
   vec2 can = cylinderSpan(uEye, ray, CAN, -HALF, HALF);
@@ -199,7 +205,7 @@ void main() {
 
   vec2 span = uResin <= 0.0 ? vec2(1.0, 0.0)
     : uStream > 0.0 ? cylinderSpan(uEye, ray, CAN, -HALF, HALF + 60.0)
-    : cylinderSpan(uEye, ray, uRadius + uSpread, uFloor, uLevel);
+    : cylinderSpan(uEye, ray, uRadius + uSpread, uFloor, uShowsProtein ? uLevel : max(uLevel, min(uCore, 100.0)));
   float t = span.x, stepSize = clamp((span.y - span.x) / 16.0, 0.05, 1.7);
   bool inside = false;
   float since = t;
@@ -232,7 +238,7 @@ void main() {
         // Walls left by the object are darker than cut faces
         vec3 hollow = mix(vec3(1.0), vec3(0.66, 0.50, 0.40), (1.0 - uSectors) * smoothstep(0.7, 0.2, abs(closedDistance(p))));
         float shine = pow(max(dot(n, normalize(key - ray)), 0.0), 50.0) * 0.35;
-        float faces = nowInside ? mix(0.42, 0.72, max(smoothstep(80.0, 5.0, uCut), uSectors)) : 0.30;
+        float faces = nowInside ? mix(0.42, 0.72, max(max(smoothstep(80.0, 5.0, uCut), uSectors), !uShowsProtein && length(p.xz) < 30.7 ? 1.0 : 0.0)) : 0.30;
         faces *= uResin;
         color += clear * faces * (resinColor(p + (nowInside ? ray : -ray)) * light * hollow + shine); clear *= 1.0 - faces;
       }

@@ -11,6 +11,8 @@ function buildPlayer(root, chapters, duration, actions) {
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
   const names = ['Castle nuts', 'MCM double hexamer'].map(text => el('p', { class: 'panel-name', text }));
   const labels = Array.from({ length: 12 }, () => el('span', { class: 'subunit-label', 'aria-hidden': 'true' }));
+  const callouts = Array.from({ length: 4 }, () => el('span', { class: 'callout', 'aria-hidden': 'true' }));
+  const why = el('p', { class: 'prose cast-why' });
   const title = el('h2', { class: 'step-title' });
   const text = el('p', { class: 'prose' });
   const play = el('button', { type: 'button', class: 'primary', text: 'Play', onclick: actions.onPlay });
@@ -23,22 +25,24 @@ function buildPlayer(root, chapters, duration, actions) {
     el('ol', { class: 'steps', 'aria-label': 'Parts of the animation', style: `--n:${chapters.length}` },
       steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'cast-stage' }, [
-      el('div', { class: 'cast-view' }, [canvas, ...labels, el('div', { class: 'panel-names' }, names), message]),
+      el('div', { class: 'cast-view' }, [canvas, ...labels, ...callouts, el('div', { class: 'panel-names' }, names), message]),
       el('div', { class: 'cast-side' }, [
-        el('div', { class: 'cast-caption', 'aria-live': 'polite' }, [title, text]),
+        el('div', { class: 'cast-caption', 'aria-live': 'polite' }, [title, why, text]),
         el('div', { class: 'cast-controls' }, [play, back, next]),
         scrub,
         el('p', { class: 'figure-caption', text: 'Drag the picture to turn it.' })
       ])
     ]));
-  return { steps, canvas, names, labels, message, title, text, play, scrub, back, next };
+  return { steps, canvas, names, labels, callouts, why, message, title, text, play, scrub, back, next };
 }
 
 function showChapter(player, chapters, index) {
   // VIEW: Caption and step bar for one chapter (TERMINAL)
   player.title.textContent = chapters[index].title;
+  player.why.textContent = chapters[index].why || '';
+  player.why.hidden = !chapters[index].why;
   player.text.textContent = chapters[index].text;
-  player.canvas.setAttribute('aria-label', `${chapters[index].title}. ${chapters[index].text}`);
+  player.canvas.setAttribute('aria-label', [chapters[index].title, chapters[index].why, chapters[index].text].filter(Boolean).join(' '));
   player.back.disabled = index === 0;
   player.next.disabled = index === chapters.length - 1;
   player.steps.forEach((button, i) => {
@@ -55,9 +59,9 @@ function showTime(player, time, playing, finished) {
 }
 
 function showLabels(player, places, subunits, colors, split) {
-  // VIEW: Subunit labels on the protein, and the two panel names once both are on screen (TERMINAL)
+  // VIEW: Subunit labels, labels that point at a feature, and the two panel names once both are on screen (TERMINAL)
   player.labels.forEach((label, i) => {
-    const place = places[i];
+    const place = places.subunits[i];
     const shown = place && place.faces && subunits.includes(place.subunit);
     label.hidden = !shown;
     if (!shown) return;
@@ -65,6 +69,14 @@ function showLabels(player, places, subunits, colors, split) {
     label.style.borderColor = colors[place.subunit];
     label.style.left = `${place.x}px`;
     label.style.top = `${place.y}px`;
+  });
+  player.callouts.forEach((callout, i) => {
+    const place = places.callouts[i];
+    callout.hidden = !place;
+    if (!place) return;
+    callout.textContent = place.text;
+    callout.style.left = `${place.x}px`;
+    callout.style.top = `${place.y}px`;
   });
   player.names.forEach(name => { name.style.opacity = Math.max(0, split * 4 - 3); });
 }

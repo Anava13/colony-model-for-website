@@ -1,20 +1,23 @@
 # MCM resin cast
 
 The Mcm2-7 double hexamer is a hollow cylinder, and the places where another
-protein could fit are dents in its surface. A dent is empty space, so it has no atoms to measure. The question behind the map is where CST, a
-telomere complex whose subunits interact with Mcm2 and Mcm5 in yeast
-two-hybrid assays, could sit on MCM. This project fills that space with a computed
-"resin": a cylinder around the protein is divided into 1 A voxels, and every
-voxel outside the protein counts as resin. Trimming the resin close to one ring
-and separating what is left gives 475 pockets.
+protein could fit are dents in its surface. A dent is empty space, so it has no
+atoms to measure. The question behind the map is where CST, a telomere complex
+whose subunits interact with Mcm2 and Mcm5 in yeast two-hybrid assays, could
+sit on MCM. This project fills that space with a computed "resin": a cylinder
+around the protein is divided into 1 A voxels, and every voxel outside the
+protein counts as resin. The central channel was mapped first and left out of
+the resin, which keeps the inner and outer surfaces apart. Trimming the resin
+close to one ring and separating what is left gives 475 pockets.
 
 [HOLLOW](https://doi.org/10.1186/1472-6807-8-49) and
 [3V](https://doi.org/10.1093/nar/gkq395) also map the empty space in and around
 proteins. The analysis here is unpublished.
 
-`index.html` introduces MCM and then shows the steps as an animation, with two
-castle nuts in resin beside the protein. The rest of the folder
-holds the pocket data and the scripts that produced it.
+`index.html` introduces MCM and the question, and then shows each step and the
+reason for it as an animation, with two castle nuts in resin beside the
+protein. The rest of the folder holds the pocket data and the scripts that
+produced it.
 
 ## A mirrored export, and its correction
 
@@ -124,3 +127,7 @@ Fitting a rigid partner surface into a pocket would not settle that, because
 proteins change shape when they bind. Testing a pocket would take docking that
 lets both proteins move, followed by binding measurements on versions of MCM
 with the pocket's residues changed.
+
+The pockets have no chemistry attached yet. The planned next steps are to
+identify the residues that line each pocket, classify them as charged, polar or
+hydrophobic, and build a browser that shows the pockets one at a time.

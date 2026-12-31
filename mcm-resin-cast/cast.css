@@ -8,9 +8,14 @@
 .stage-message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--mut); }
 .subunit-label { position: absolute; transform: translate(-50%, -50%); padding: 1px 7px; border: 2px solid; border-radius: 4px;
                  background: rgba(255, 255, 255, .92); font-weight: 600; font-size: 13px; pointer-events: none; }
+.callout { position: absolute; transform: translate(-50%, calc(-100% - 20px)); padding: 1px 8px; border: 1px solid var(--ink); border-radius: 4px;
+           background: rgba(255, 255, 255, .94); font-weight: 600; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.callout::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 20px; background: var(--ink); }
+.cast-lede { font: 400 18px/1.55 var(--serif); max-width: 74ch; margin: 22px 0 0; }
+.cast-why { padding-left: 14px; border-left: 3px solid var(--done); }
 .panel-names { position: absolute; inset: auto 0 10px; display: grid; grid-template-columns: 1fr 1fr; text-align: center; pointer-events: none; }
 .panel-name { margin: 0; font-weight: 600; font-size: 15px; opacity: 0; }
-.cast-caption { min-height: 440px; }
+.cast-caption { min-height: 560px; }
 .cast-controls { display: flex; gap: 8px; }
 .cast-controls .primary { min-width: 112px; }
 .cast-side input[type="range"] { width: 100%; margin: 16px 0 0; accent-color: var(--link); }
@@ -23,8 +28,9 @@
   .cast-stage { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .cast-view canvas { aspect-ratio: 1 / 1; }
   .panel-name { font-size: 13px; }
+  .callout { font-size: 12px; padding: 0 5px; }
   .subunit-label { font-size: 12px; padding: 0 5px; }
   .cast-caption { min-height: 0; }
   .cast-notes { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } }

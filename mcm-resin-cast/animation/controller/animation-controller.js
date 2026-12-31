@@ -63,6 +63,8 @@ async function startAnimation(root) {
     // SUB-CONTROLLER: Pause, or play on to the end of the animation
     if (state.playing) { state.playing = false; fitStage(); return; }
     if (state.time >= DURATION) state.time = 0;
+    const { end } = CHAPTERS[state.chapter];
+    if (state.time > 0 && end - state.time <= SETTLE * 1.01 && end < DURATION) state.time = end;   // already rested here
     state.stopAt = DURATION;
     run();
   }
@@ -78,7 +80,7 @@ async function startAnimation(root) {
 
     function tick(now) {
       if (!state.playing) return;
-      const gap = (now - state.last) / 1000;
+      const gap = Math.max(0, now - state.last) / 1000;   // a frame can be stamped before the click that restarted it
       state.last = now;
       advance(Math.min(gap, 0.1));
       if (state.time >= state.stopAt) state.playing = false;

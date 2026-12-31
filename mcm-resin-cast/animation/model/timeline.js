@@ -1,6 +1,6 @@
 /* Animation model: turns a time into the state of both pictures. */
 
-import { CHAPTERS, SHARED, NUTS, MCM, LABELS } from './chapters.js';
+import { CHAPTERS, SHARED, NUTS, MCM, LABELS, CALLOUTS } from './chapters.js';
 
 const DURATION = CHAPTERS[CHAPTERS.length - 1].end;
 
@@ -22,7 +22,8 @@ function sceneAt(time) {
     return values;
   });
   const labels = LABELS.find(group => time >= group.start && time < group.end);
-  return { ...shared, nuts, mcm, labels: labels ? labels.subunits : [] };
+  return { ...shared, nuts, mcm, labels: labels ? labels.subunits : [],
+    callouts: CALLOUTS.filter(callout => time >= callout.start && time < callout.end) };
 }
 
 function chapterAt(time) {
@@ -34,7 +35,7 @@ function chapterAt(time) {
 function readingPause(index) {
   // MODEL: Seconds to hold a step's last frame so its caption can be read (TERMINAL)
   const chapter = CHAPTERS[index];
-  const words = `${chapter.title} ${chapter.text}`.split(/\s+/).length;
+  const words = `${chapter.title} ${chapter.why || ''} ${chapter.text}`.split(/\s+/).length;
   return Math.max(0, words * 0.27 - (chapter.end - chapter.start));
 }
 

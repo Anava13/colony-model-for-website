@@ -78,19 +78,19 @@ def main():
             labels, _ = ndimage.label(inside & ~mold & (distance > ATOM_RADIUS))
             return labels == 1 + np.argmax(np.bincount(labels.ravel())[1:])
 
-        def map_closed_space(channel):
-            """MODEL: Fraction of each 2 Angstrom cell closed to resin, 0 to 255 (TERMINAL)"""
+        def map_closed_space():
+            """MODEL: Fraction of each 2 Angstrom cell closed to the outer resin, 0 to 255 (TERMINAL)"""
             x, y, z = (np.arange(n) + origin[i] - CENTER[i] for i, n in enumerate(mold.shape))
             within = ((x[:, None, None] ** 2 + z[None, None, :] ** 2 < (RADIUS - 5) ** 2)
                       & (np.abs(y)[None, :, None] < HALF_HEIGHT - 5))
-            closed = ndimage.gaussian_filter((within & ~(mold | channel)).astype(np.float32), 0.8)
+            closed = ndimage.gaussian_filter((within & ~mold).astype(np.float32), 0.8)
             nx, ny, nz = (n // 2 for n in closed.shape)
             cells = closed.reshape(nx, 2, ny, 2, nz, 2).mean(axis=(1, 3, 5))
             return (np.round(cells * 31) * 255 / 31).astype(np.uint8)
 
         distance = measure_distance_to_protein()
         channel = find_channel(distance)
-        return channel, map_closed_space(channel)
+        return channel, map_closed_space()
 
     def build_meshes(chains, voxels, origin, channel):
         """SUB-CONTROLLER: One mesh per chain, pocket, the DNA and the channel"""
