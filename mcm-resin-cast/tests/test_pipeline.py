@@ -194,9 +194,9 @@ class BrowserPages(unittest.TestCase):
                          ("Cdc45", "M2-005", "121"))
         self.assertEqual(round(float(largest["Lining_Touched_Percent"])), 53)
         guide = (ROOT / "browser" / "model" / "guide.js").read_text()
-        self.assertIn("121 of its atoms fall inside M2-005", guide)
-        self.assertIn("53% of the residues lining it", guide)
-        self.assertIn("No other placed partner reaches as far", guide)
+        self.assertIn("Of its atoms, 121 fall inside pocket M2-005", guide)
+        self.assertIn("53% of the amino acids lining the pocket", guide)
+        self.assertIn("No other partner shown here places as many atoms", guide)
 
     def test_page_text_matches_the_state_counts(self):
         details = self.states()
@@ -213,7 +213,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual({int(row["Occupied_Pockets"]) for row in rows}, {19})
         self.assertEqual({int(row["Other_Pockets"]) for row in rows}, {443})
         self.assertTrue(all(float(row["P_Value"]) > 0.1 for row in rows))
-        self.assertIn("Nineteen pockets across the three structures hold part of a partner protein", page)
+        self.assertIn("Nineteen pockets across those two structures hold part of a partner protein", page)
         self.assertIn("The other 443 hold none", page)
 
     def test_the_closing_numbers_trace_to_the_result_tables(self):
@@ -228,7 +228,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual(shape["population"]["pockets"], 462)
         self.assertIn("149 cubic", page)
         self.assertIn("12,010", page)
-        self.assertIn("100 to 19,880 for all 462 pockets", page)
+        self.assertIn("462 pockets spans 100 to 19,880", page)
         self.assertEqual(sorted(patch["size"] for patch in shape["patches"]), [3, 5, 11])
         self.assertEqual(sum(patch["size"] for patch in shape["patches"]), 19)
         self.assertIn("eleven under Cdc45 and GINS", page)

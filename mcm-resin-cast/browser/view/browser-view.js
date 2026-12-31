@@ -51,7 +51,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     title: `${name}, part of ${complex}, solved with PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
   const list = el('div', { class: 'pocket-list' });
-  const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius. One pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
+  const boundaryNote = el('p', { class: 'figure-caption', text: 'The pale face of a pocket is where the resin ended with no protein beside it.' });
 
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
@@ -69,7 +69,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
         boundaryNote,
         el('div', { class: 'control-section', text: 'Partner proteins in this structure' }),
         el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
-        el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, so the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST interacts with Mcm2 and Mcm5 in two-hybrid assays and has no structure with Mcm2-7, so no position is shown for it. A two-hybrid positive can also come from a bridge through a third protein.' })
+        el('p', { class: 'figure-caption', text: 'Each partner can be switched on only for the structure it was solved with. The list then shows the pockets it reaches. CST is missing because it has no solved structure with MCM.' })
       ])
     ]),
     facts,
@@ -163,13 +163,13 @@ function showPartnerFacts(page, partner, rows, actions) {
   });
   page.facts.replaceChildren(
     el('div', {}, [el('h3', { text: `${partner}, part of ${entry.complex}` }),
-      el('p', { class: 'fact-note', text: `From PDB ${entry.source}, a structure of yeast Mcm2-7 with ${partner} bound. The pockets shown are cast from that same structure, so the surface ${partner} sits on is the surface it was solved against.` })]),
+      el('p', { class: 'fact-note', text: `From PDB ${entry.source}, a structure of yeast Mcm2-7 with ${partner} bound. The pockets shown are cast from the same structure.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Pockets its atoms reach' }),
       el('p', { class: 'fact-value', text: String(rows.length) }),
-      el('p', { class: 'fact-note', text: `${bySubunit.join(', ')}. Shown together on the ring.${places.length > 1 && new Set(rows.map(row => row.ring)).size > 1 ? ` ${partner} is modeled once here, touching both rings, and the double hexamer is symmetric, so the same contact is available on the opposite pair of subunits.` : ''}` })]),
+      el('p', { class: 'fact-note', text: `${bySubunit.join(', ')}. Shown together on the ring.${places.length > 1 && new Set(rows.map(row => row.ring)).size > 1 ? ` The structure holds one copy of ${partner}, which touches both rings. The double hexamer is symmetric, so an equivalent site lies on the opposite pair of subunits.` : ''}` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Atoms inside those pockets' }),
       el('p', { class: 'fact-value', text: `${atoms} of ${partner}` }),
-      el('p', { class: 'fact-note', text: `A pocket here is a place ${partner} sits over in the structure both were solved in. Which part of the contact holds ${partner} on MCM is not measured, so these are not its binding sites.` })]),
+      el('p', { class: 'fact-note', text: `These are the pockets ${partner} sits over. Which contacts hold ${partner} on MCM was not measured, so the map does not call them binding sites.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Open one of them' }),
       el('div', { class: 'partner-row' }, rows.slice(0, 6).map(row => el('button', {
         type: 'button', text: `${row.id}: ${row.partners[partner]}`,
@@ -191,7 +191,7 @@ function showFacts(page, row, partner, places, actions) {
         el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing }),
         partner ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null])]),
     fact('Volume', `${row.volume.toLocaleString('en-US')} Å³`,
-      `Number ${row.rank} of ${row.of} on ${place} by size.${row.home && row.home !== row.subunit ? ` Mcm${row.home} lines more of it here than Mcm${row.subunit}, which named it.` : ''}`),
+      `Number ${row.rank} of ${row.of} on ${place} by size.${row.home && row.home !== row.subunit ? ` The pocket is named for Mcm${row.subunit}, although Mcm${row.home} lines more of it in this structure.` : ''}`),
     showAcross(row, places, actions),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Amino acids around it' }),
       el('div', { class: 'share-bar' }, classes.map(([entry, share]) => el('i', {
@@ -238,12 +238,12 @@ function showAcross(row, places, actions) {
       text: label(place),
       onclick: () => actions.onState(place.entry, place.row ? place.row.id : row.id) }))),
     el('p', { class: 'fact-note', text: places.some(place => place.offRing)
-      ? 'Both rings were cast, and only the pockets DDK reaches are shown from the second, without a comparison. The two rings are symmetric, so the pocket of the same name on the first ring lies against the same part of Mcm2, though the two casts do not divide it identically.'
-      : `Matched by the residues lining it, which are the same residues in each structure. A factor is the resin facing those residues there against the resin facing them here, so 1.00 is no change.` }),
+      ? 'Pockets on the second ring were not compared with the other structures. Only the ones DDK reaches are shown. The pocket of the same name on the first ring lies against the same part of Mcm2, although the two casts do not divide it identically.'
+      : `Pockets are matched by the amino acids lining them. Each number compares the resin facing those amino acids there with the resin facing them here, so 1.00 means no change.` }),
     told.length ? el('p', { class: 'fact-note', text: told.map(place =>
       `${place.entry}: ${RELATIONS[place.relation] || place.relation}${place.relation === 'no counterpart' && place.reason ? ` (${place.reason})` : ''}${place.fate.pockets && place.fate.pockets.length > 1 ? ` as ${place.fate.pockets.join(' and ')}` : ''}`).join('. ') + '.' }) : null,
-    moved.length ? el('p', { class: 'fact-note', text: `The resin facing its lining changes by more in ${moved.map(place => place.entry).join(' and ')} than the 1.57-fold within which 95% of pockets stay between two models of the same state. Five pockets of 5BK4 and five of 3JC5 are marked this way, nine in all because M5-018 is on both lists. The cutoff lets through one unchanged pocket in twenty, about seven of the 150 compared, so some of the nine are marked by chance, and with one structure of CMG at 4.7 Å a change of state cannot be told apart from an error in that model.` }) : null,
-    thin.length ? el('p', { class: 'fact-note', text: `${thin.map(place => `${place.entry} models ${place.modeled}% of its lining`).join(', ')}, so part of the difference is what the model lacks.` }) : null]);
+    moved.length ? el('p', { class: 'fact-note', text: `This pocket changes by more than 1.57-fold in ${moved.map(place => place.entry).join(' and ')}. Between two structures of the same state, 95% of pockets stay within that limit. Five pockets of 5BK4 and five of 3JC5 pass it, nine in all because M5-018 is on both lists. Some of the nine are probably chance: the limit lets through one unchanged pocket in twenty, about seven of the 150 compared. The change could also come from an error in the helicase structure, which was solved once at 4.7 Å.` }) : null,
+    thin.length ? el('p', { class: 'fact-note', text: `${thin.map(place => `${place.entry} models ${place.modeled}% of its lining`).join(', ')}, so part of the difference may come from the missing pieces.` }) : null]);
 }
 
 function showList(page, rows, subunit, counts, onlyPartners, shown, onChoose) {

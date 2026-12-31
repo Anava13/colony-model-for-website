@@ -4,26 +4,26 @@
 
 const CHAPTERS = [
   { start: 0, end: 8, label: 'MCM', title: 'MCM opens DNA so that it can be copied',
-    text: 'Mcm2-7 is the core of the helicase, the machine that separates the two strands of DNA at a replication origin. Before a yeast cell copies its DNA, two rings of Mcm2-7 load onto each origin and join end to end. This double hexamer stays inactive until other proteins bind it.' },
+    text: 'Before a yeast cell copies its DNA, two rings of a protein complex called Mcm2-7 load onto each starting point, or origin, where they join end to end. The pair, called a double hexamer, stays inactive until other proteins bind it. Mcm2-7 then forms the core of the helicase, the machine that separates the two strands of DNA.' },
   { start: 8, end: 16, label: 'Surfaces', title: 'MCM has an inner surface and an outer surface',
-    text: 'Each ring has one copy of Mcm2 through Mcm7 around a central channel. DNA runs through the channel, so the inner surface faces DNA and the outer surface faces the other proteins in the cell. The two surfaces were mapped separately.' },
+    text: 'Each ring has six subunits, Mcm2 through Mcm7, arranged around a central channel. DNA runs through the channel, so the inner surface faces DNA, whereas the outer surface faces the other proteins in the cell. The two surfaces were mapped separately.' },
   { start: 16, end: 25, label: 'Question', title: 'CST interacts with MCM, but where?',
-    text: 'CST is a complex of three proteins that works at telomeres. In a two-hybrid screen of the yeast proteins, done for my dissertation, its subunits interacted with Mcm2 and Mcm5, shown in color. The screen names the subunits but not the part of each one that CST touches. Proteins often meet where a bulge on one surface fits a hollow in the other, so a map of the hollows on MCM would narrow the search.' },
+    text: 'CST is a complex of three proteins that works at telomeres, the ends of chromosomes. For my dissertation, I tested it with a two-hybrid screen, which looks for pairs of proteins that interact. Its subunits interacted with Mcm2 and Mcm5, shown in color, but the screen could not show where on either subunit. Proteins often meet where a bulge on one surface fits a hollow in the other, so a map of the hollows on MCM would narrow the search.' },
   { start: 25, end: 37, label: 'Castle nuts', title: 'How do you measure a hollow?',
-    why: 'A protein structure lists the position of every atom. A hollow is a place with no atoms, so its shape is not in the list.',
-    text: 'Two castle nuts have the same problem in a simpler form. Like MCM, they are six-sided rings stacked around a hole, with notches in the outside. A ruler can\u2019t follow the thread in the hole or the back of a notch. Resin can: poured into a hollow, it hardens into a solid copy of that hollow, which can be measured.' },
+    why: 'A protein structure lists the position of every atom. A hollow is a place with no atoms, so its shape is missing from the list.',
+    text: 'Two castle nuts pose the same problem in a simpler form. Like MCM, they are six-sided rings stacked around a hole, with notches in the outside. A ruler can\u2019t follow the thread in the hole or reach the back of a notch. Resin can: poured into a hollow, it hardens into a solid copy that can be measured.' },
   { start: 37, end: 47, label: 'Inside', title: 'Fill the inside first',
-    why: 'Resin poured over everything at once would fill the hole and the outside together and set as one piece. Filling the center first keeps the two surfaces apart.',
-    text: 'In the nuts, resin fills the threaded hole. In MCM the filling is a calculation. Lines run outward in every direction from the path of the DNA, and each one stops at the first protein atom it meets. The space those lines cover is the cast of the channel, shown in teal.' },
+    why: 'Resin poured over everything at once would set as a single piece, joining the hole to the outside. Filling the center first keeps the two surfaces apart.',
+    text: 'In the nuts, resin fills the threaded hole. In MCM, the filling is a calculation. Lines run outward in every direction from the path of the DNA until they meet a protein atom. The space those lines cover is the cast of the channel, shown in teal.' },
   { start: 47, end: 57, label: 'Outside', title: 'Then fill the outside',
-    why: 'The hollows on the outer surface are open on one side, so resin needs a wall to hold it against the object.',
-    text: 'A cylinder around each object is that wall, and resin fills the space between them. For MCM the space is divided into cubes 1 Å wide. Every cube that is outside the protein and outside the channel counts as resin, shown in amber.' },
+    why: 'The hollows on the outer surface are open on one side, so the resin needs a wall to hold it against the object.',
+    text: 'A cylinder around each object provides that wall, with resin filling the space between them. For MCM, the space is divided into cubes 1 Å (a ten-billionth of a meter) wide. Every cube that lies outside both the protein and the channel counts as resin, shown in amber.' },
   { start: 57, end: 73, label: 'Remove', title: 'Take the object out to see the space it left',
     why: 'The resin touches every part of the surface, but the object hides the side that carries its shape.',
-    text: 'Taking the object out leaves a cavity in the resin, and the wall of that cavity, shown in magenta, is the outer surface in reverse. A notch in the metal is now a ridge on the wall, and so is a groove in MCM. That wall is still one continuous surface, but six subunits made it. Seen from above one ring, each subunit takes up its own part of the circle, so six cuts between neighbors divide the resin into one wedge per subunit.' },
+    text: 'Taking the object out leaves a cavity in the resin. The wall of that cavity, shown in magenta, is the outer surface in reverse: a notch in the metal becomes a ridge on the wall, as does a groove in MCM. The wall is still one continuous surface, but six subunits made it. Seen from above one ring, each subunit takes up its own part of the circle. Six cuts between neighbors divide the resin into one wedge per subunit.' },
   { start: 73, end: 91, label: 'Pockets', title: 'Trim the cast and separate the pockets',
-    why: 'Most of each wedge was never in a hollow, and the hollows inside a wedge still run together.',
-    text: 'Trimming the resin close to the object removes the excess. The nuts are left with one piece per wedge. In MCM each wedge separates further into pockets, 475 in total for one ring. Every pocket keeps the subunit of its wedge, which ties the map back to the two-hybrid screen: 108 pockets lie against Mcm2 and 114 against Mcm5, and those are the first places to look for CST.' }
+    why: 'Most of each wedge was never in a hollow, whereas the parts that were still run together.',
+    text: 'Trimming the resin close to the object removes the excess. The nuts are left with one piece per wedge, whereas each MCM wedge separates further into pockets, 475 in total for one ring. Every pocket keeps the subunit of its wedge, which ties the map back to the two-hybrid screen. The 108 pockets on Mcm2 and the 114 on Mcm5 are the first places to look for CST.' }
 ];
 
 /* Each track is a list of [time, value]. Values ease between neighbors.
