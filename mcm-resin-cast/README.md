@@ -335,6 +335,36 @@ survived correction for five tests, and neither appears in these casts. The boun
 the partner placement all changed at once, so which of them the two near signals followed from cannot
 be told apart here.
 
+**Size, and not occupancy, sets how far a pocket moves.** Following every pocket of 3JC5 into the two
+closed structures gives a change of 1.07-fold for the eleven pockets a CMG component reaches and
+1.17-fold for the other 150 (rank biserial -0.48, resampling interval -0.80 to -0.11, p 0.008). Those
+eleven are also the large ones, with a median of 3,150 cubic angstroms against 769, and space and change
+go together in each cast on its own: in 5BK4, which holds no partner, a pocket's change falls as its
+space rises (rho -0.41, p 9e-08). Set against the five unoccupied pockets nearest it in size, an
+occupied pocket changes by 0.99 of what they change by (interval 0.94 to 1.06, p 0.74), so the size of
+the occupied pockets accounts for the difference. In 7P5Z the four DDK pockets that can be followed
+differ from the rest on neither comparison. Four of the 19 occupied pockets are missing from this
+comparison: M4-028 has too little of its lining modeled elsewhere to be followed, and the three ring-2
+pockets Dbf4 reaches were not cast as a starting point. The tables are
+`results/states/state_stability.csv` and `state_stability_compare.csv`.
+
+**None of the nine pockets that change beyond the error is a partner site.** Of the five flagged on
+3JC5, Cdc45 and GINS reach none; with eleven occupied pockets among the 161 followed, chance alone
+places 0.34 of five on a partner site and at least one of them in 30% of draws, so the absence carries
+no weight either way. The five flagged on 5BK4 carry no occupancy label at all, since that structure
+holds no partner, and the pockets of their names are unoccupied in 7P5Z and 3JC5. The count is soft in
+its own right: the 1.57-fold error comes from one state solved twice, and resampling those pockets moves
+it between 1.49 and 1.75, which carries the count on the 5BK4 to 3JC5 route from 12 down to 3. A 95th
+percentile also lets about seven of 149 through by chance. `results/states/state_changed_partners.csv`
+holds the flagged pockets, the error and both counts.
+
+**What the stability comparison cannot settle.** Occupancy and state are tied together here. 3JC5 is the
+activated helicase, so a pocket counted as occupied holds a CMG component in the one structure whose
+ring has already changed shape, and its stability is measured against the two closed structures, where
+that partner is absent. A dent that persists because the partner holds it open and a dent that persists
+on its own give the same reading. The unoccupied pockets are unlabeled and not negative, so a partner
+with no structure, CST included, leaves no trace in this comparison.
+
 **5XF8 is left out.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
 ring. Its model has about five atoms per residue and no side chains. Removing the side chains from 5BK4
 alone leaves 61% of its pockets matched, a larger loss than the change of state from 5BK4 to 3JC5 causes,
@@ -347,6 +377,7 @@ python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/measure_boundary.py --structures <folder> --out results/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/states_chemistry.py --results results/states --out results/states
+python pipeline/states_stability.py --results results/states --out results/states
 ```
 
 These also need scipy, scikit-image and fast-simplification.

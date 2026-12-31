@@ -84,6 +84,44 @@ class Boundary(unittest.TestCase):
             self.assertEqual(int(row["Percent_Reached"]), percent)
 
 
+class Stability(unittest.TestCase):
+    def test_occupied_pockets_are_the_large_ones(self):
+        rows = [row for row in read_table("state_stability.csv") if row["State"] == "3jc5"]
+        space = {flag: [int(row["Volume_A3"]) for row in rows if bool(row["Occupied"]) is flag]
+                 for flag in (True, False)}
+        self.assertEqual(len(space[True]), 11)
+        self.assertGreater(np.median(space[True]), 3 * np.median(space[False]))
+
+    def test_size_matching_removes_the_difference(self):
+        rows = {(row["State"], row["Measure"]): row for row in read_table("state_stability_compare.csv")}
+        plain = rows["3jc5", "occupied against the rest, as it stands"]
+        matched = rows["3jc5", "occupied against the 5 unoccupied pockets nearest in size"]
+        self.assertLess(float(plain["P"]), 0.05)
+        self.assertLess(float(plain["High"]), 0)                     # occupied move less, before the control
+        self.assertGreater(float(matched["P"]), 0.5)
+        self.assertLess(float(matched["Low"]), 0)                    # and the matched interval spans zero
+        self.assertGreater(float(matched["High"]), 0)
+
+    def test_space_and_change_go_together_without_a_partner(self):
+        rows = {row["State"]: row for row in read_table("state_stability_compare.csv")
+                if row["Measure"].startswith("space against change")}
+        for state in ("5bk4", "7p5z", "3jc5"):
+            self.assertLess(float(rows[state]["Effect"]), -0.25)
+            self.assertLess(float(rows[state]["P"]), 0.001)
+
+    def test_no_flagged_pocket_is_a_partner_site(self):
+        rows = {row["Item"]: row for row in read_table("state_changed_partners.csv")}
+        self.assertEqual(rows["flagged pockets that a partner reaches"]["Value"], "3jc5 0 of 5")
+        flagged = [row for name, row in rows.items() if name.startswith(("3jc5 M", "5bk4 M"))]
+        modeled = [name for name, row in rows.items()
+                   if name.startswith(("3jc5 M", "5bk4 M")) and "fully modeled" in row["Note"]]
+        self.assertEqual(len(flagged), 16)
+        self.assertEqual(len(modeled), 10)                           # nine pockets; M5-018 is on both lists
+        self.assertEqual(len({name.split()[1] for name in modeled}), 9)
+        for row in flagged:
+            self.assertNotIn("reached by", row["Note"])
+
+
 class PageFiles(unittest.TestCase):
     def test_meshes_marks_and_details_agree(self):
         details = json.loads((STATES / "details.json").read_text())
