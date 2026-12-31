@@ -11,7 +11,7 @@ const POCKET_SPREAD = 34, NUT_SPREAD = 20;   // Angstroms the pieces move out at
 const DNA_TRAVEL = 330;                      // Angstroms the DNA slides out of the channel
 const HALF_HEIGHT = 130, HALF_WIDTH = 104, FIELD_OF_VIEW = 26;
 
-function createStage(canvas, sceneFile, colors) {
+function createStage(canvas, sceneFile, colors, wedges) {
   // CONTROLLER: Build the scene, then hand back the functions that draw it
   THREE.ColorManagement.enabled = false;
   const renderer = createRenderer();
@@ -23,7 +23,7 @@ function createStage(canvas, sceneFile, colors) {
   pockets.material.uniforms.uPocketLayer.value = 1;
   pockets.material.side = THREE.DoubleSide;
   const centers = collectCenters();
-  const cast = createCast(closed, collectSectors());
+  const cast = createCast(closed, collectWedges());
   return { draw, resize };
 
   function draw(scene, turn) {
@@ -37,7 +37,7 @@ function createStage(canvas, sceneFile, colors) {
     if (scene.mcm.object > 0 || scene.mcm.ghost > 0) drawLayer(protein, mcm, scene.mcm.dna * DNA_TRAVEL);
     if (scene.core > -116) drawLayer(pockets, mcm, scene.mcm.spread * POCKET_SPREAD);
     drawCast(mcm, scene.mcm, true);
-    const places = locateSubunits(mcm);
+    const places = scene.onWedges ? locateWedges(mcm) : locateSubunits(mcm);
     const callouts = locateCallouts(mcm, 'mcm');
     if (scene.nuts.object > 0 || scene.nuts.resin > 0) {
       const half = Math.round(width / 2);
@@ -53,12 +53,12 @@ function createStage(canvas, sceneFile, colors) {
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       camera.aspect = panel.width / panel.height;
       camera.updateProjectionMatrix();
-      const distance = Math.max(HALF_HEIGHT / slope, HALF_WIDTH / (slope * camera.aspect)) + 70;
+      const distance = Math.max(HALF_HEIGHT / slope, HALF_WIDTH / (slope * camera.aspect)) * scene.zoom + 70;
       const yaw = scene.yaw + turn.yaw;
       const pitch = Math.max(-1.5, Math.min(1.5, scene.pitch + turn.pitch));
-      camera.position.set(distance * Math.cos(pitch) * Math.cos(yaw), distance * Math.sin(pitch),
+      camera.position.set(distance * Math.cos(pitch) * Math.cos(yaw), scene.aim + distance * Math.sin(pitch),
         distance * Math.cos(pitch) * Math.sin(yaw));
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(0, scene.aim, 0);
       camera.updateMatrixWorld();
     }
 
@@ -92,6 +92,8 @@ function createStage(canvas, sceneFile, colors) {
       u.uGlass.value = scene.glass;
       u.uStream.value = scene.stream;
       u.uCut.value = scene.cut;
+      u.uWall.value = scene.wall;
+      u.uDivide.value = scene.divide;
       u.uResin.value = state.resin;
       u.uLevel.value = state.level;
       u.uFloor.value = state.floor;
@@ -108,6 +110,16 @@ function createStage(canvas, sceneFile, colors) {
       return scene.callouts.filter(callout => callout.picture === picture).map(callout => {
         const point = new THREE.Vector3(...callout.at).project(camera);
         return { text: callout.text, x: panel.x + (point.x + 1) / 2 * panel.width, y: (1 - point.y) / 2 * panel.height };
+      });
+    }
+
+    function locateWedges(panel) {
+      // MODEL: Canvas position of each wedge's name, on top of the cut block (TERMINAL)
+      return wedges.map(({ subunit, from }, i) => {
+        const to = i === wedges.length - 1 ? wedges[0].from + 360 : wedges[i + 1].from;
+        const middle = (from + to) * Math.PI / 360;
+        const point = new THREE.Vector3(66 * Math.cos(middle), scene.mcm.level, 66 * Math.sin(middle)).project(camera);
+        return { subunit, x: panel.x + (point.x + 1) / 2 * panel.width, y: (1 - point.y) / 2 * panel.height, faces: true };
       });
     }
 
@@ -196,17 +208,11 @@ function createStage(canvas, sceneFile, colors) {
     }));
   }
 
-  function collectSectors() {
-    // MODEL: Color and direction of each subunit, for tinting the trimmed resin (TERMINAL)
-    const chains = sceneFile.parts.filter(part => part.kind === 'chain' && part.ring === 1)
-      .sort((a, b) => a.subunit - b.subunit);
+  function collectWedges() {
+    // MODEL: Color and first edge of each subunit's wedge of resin (TERMINAL)
     return {
-      tints: chains.map(part => new THREE.Color(colors[part.subunit])),
-      directions: chains.map(part => {
-        let x = 0, z = 0;
-        for (let i = 0; i < part.positions.length; i += 3) { x += part.positions[i]; z += part.positions[i + 2]; }
-        return Math.atan2(z, x);
-      })
+      tints: wedges.map(wedge => new THREE.Color(colors[wedge.subunit])),
+      turns: wedges.map(wedge => wedge.from * Math.PI / 180)
     };
   }
 
@@ -247,16 +253,16 @@ function createStage(canvas, sceneFile, colors) {
     return { scene: new THREE.Scene().add(mesh), material, target };
   }
 
-  function createCast(closedMap, sectors) {
+  function createCast(closedMap, wedgeUniforms) {
     // MODEL: The full-screen pass that marches through the resin (TERMINAL)
     const uniforms = {
       ...closedMap, uUnproject: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() },
       uProteinColor: { value: protein.target.texture }, uProteinDepth: { value: protein.target.depthTexture },
       uPocketColor: { value: pockets.target.texture }, uPocketDepth: { value: pockets.target.depthTexture },
-      uShowsProtein: { value: false }, uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: Math.PI }, uTints: { value: sectors.tints }, uSectorTurns: { value: sectors.directions }
+      uShowsProtein: { value: false }, uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: 1.25 * Math.PI }, uTints: { value: wedgeUniforms.tints }, uWedgeTurns: { value: wedgeUniforms.turns }
     };
     ['uNut', 'uProtein', 'uGhost', 'uResin', 'uGlass', 'uLevel', 'uFloor', 'uRadius', 'uStream', 'uCut', 'uSpread',
-      'uSectors', 'uPockets', 'uCore'].forEach(name => { uniforms[name] = { value: 0 }; });
+      'uSectors', 'uPockets', 'uCore', 'uWall', 'uDivide'].forEach(name => { uniforms[name] = { value: 0 }; });
     const material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: CAST_VERTEX, fragmentShader: CAST_FRAGMENT,
       uniforms, depthTest: false, depthWrite: false

@@ -52,13 +52,13 @@ uniform mat4 uUnproject; uniform vec3 uEye;
 uniform sampler2D uProteinColor, uProteinDepth, uPocketColor, uPocketDepth;
 uniform sampler3D uClosed; uniform vec3 uClosedOrigin, uClosedSize;
 uniform bool uShowsProtein;
-uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets, uCore;
+uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets, uCore, uWall, uDivide;
 uniform float uSpread; uniform vec2 uScale;
-uniform vec3 uTints[6]; uniform float uSectorTurns[6];
+uniform vec3 uTints[6]; uniform float uWedgeTurns[6];
 out vec4 outColor;
 
 const float CAN = 88.75, HALF = 115.8, FAR = 1e5;
-const vec3 AMBER = vec3(0.93, 0.60, 0.16), CORE = vec3(0.10, 0.62, 0.63);
+const vec3 AMBER = vec3(0.93, 0.60, 0.16), CORE = vec3(0.10, 0.62, 0.63), WALL = vec3(0.80, 0.13, 0.47);
 const vec2 POUR = vec2(-74.0, 20.0);
 
 float hexagon(vec2 p, float apothem) {
@@ -91,9 +91,8 @@ float closedDistance(vec3 p) {                    // negative where resin can't 
 float resinDistance(vec3 p) {                     // negative inside the resin
   float r = length(p.xz);
   float block = max(max(r - uRadius, p.y - uLevel), uFloor - p.y);
-  float c = cos(uCutTurn), s = sin(uCutTurn);
-  vec2 q = vec2(c * p.x + s * p.z, -s * p.x + c * p.z);
-  block = max(block, min(q.x, q.y) - uCut);
+  float front = dot(p.xz, vec2(cos(uCutTurn), sin(uCutTurn))) - uCut;   // the half facing the reader is cut away
+  block = max(block, front);
   if (!uShowsProtein) {                            // the hole is filled apart from the outside; later, six sectors sawn apart and moved out from the core
     float middle = (floor(atan(p.z, p.x) / 1.0471976) + 0.5) * 1.0471976;
     vec3 moved = p - uSpread * vec3(cos(middle), 0.0, sin(middle));
@@ -103,7 +102,7 @@ float resinDistance(vec3 p) {                     // negative inside the resin
     float core = max(max(max(r - 30.4, tall), p.y - uCore), -nutDistance(p));
     float sector = max(max(reach - uRadius, -max(reach - 31.0 - 0.8 * uSectors, tall - 0.6)), uSectors > 0.0 ? 1.6 * uSectors - reach * sin(side) : -1.0);
     float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
-    return min(core, max(min(max(max(sector, ends), min(q.x, q.y) - uCut), stream), -nutDistance(moved)));
+    return min(core, max(min(max(max(sector, ends), front), stream), -nutDistance(moved)));
   }
   float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
   return max(min(block, stream), -closedDistance(p));
@@ -116,19 +115,25 @@ vec3 resinNormal(vec3 p) {
                         resinDistance(p + e.yyx) - resinDistance(p - e.yyx)) + 1e-6);
 }
 
+float wedgeAt(vec3 p, out vec3 tint) {              // color of the wedge around p, and distance to its nearest cut
+  float around = atan(p.z, p.x), side = 10.0;
+  tint = uTints[5];
+  for (int i = 0; i < 6; i++) {
+    float from = uShowsProtein ? uWedgeTurns[i] : float(i) * 1.0471976 - 3.1415927;
+    float to = i == 5 ? uWedgeTurns[0] + 6.2831853 : uWedgeTurns[i + 1];
+    if (!uShowsProtein) to = from + 1.0471976;
+    float into = mod(around - from, 6.2831853);
+    if (into < to - from) tint = uTints[i];
+    side = min(side, abs(mod(into + 3.1415927, 6.2831853) - 3.1415927));
+  }
+  return side > 1.5 ? 1e3 : length(p.xz) * sin(side);
+}
+
 vec3 resinColor(vec3 p) {
   if (!uShowsProtein && length(p.xz) < 30.7 && abs(p.y) < 100.4) return CORE;
-  if (uSectors <= 0.0) return AMBER;
-  float around = atan(p.z, p.x);
-  vec3 tint = uTints[0];
-  if (uShowsProtein) {
-    float nearest = 10.0;
-    for (int i = 0; i < 6; i++) {
-      float gap = abs(mod(around - uSectorTurns[i] + 3.1415927, 6.2831853) - 3.1415927);
-      if (gap < nearest) { nearest = gap; tint = uTints[i]; }
-    }
-  } else tint = uTints[int(mod(floor(around / 1.0471976 + 6.0), 6.0))];
-  return mix(AMBER, tint, uSectors);
+  if (uSectors <= 0.0 && uDivide <= 0.0) return AMBER;
+  vec3 tint; wedgeAt(p, tint);
+  return mix(AMBER, tint, max(uSectors, 0.45 * smoothstep(0.5, 1.0, uDivide)));
 }
 
 vec3 studio(vec3 d) {                             // soft boxes for the metal to reflect
@@ -238,9 +243,19 @@ void main() {
         // Walls left by the object are darker than cut faces
         vec3 hollow = mix(vec3(1.0), vec3(0.66, 0.50, 0.40), (1.0 - uSectors) * smoothstep(0.7, 0.2, abs(closedDistance(p))));
         float shine = pow(max(dot(n, normalize(key - ray)), 0.0), 50.0) * 0.35;
-        float faces = nowInside ? mix(0.42, 0.72, max(max(smoothstep(80.0, 5.0, uCut), uSectors), !uShowsProtein && length(p.xz) < 30.7 ? 1.0 : 0.0)) : 0.30;
+        float faces = nowInside ? mix(0.42, 0.72, max(max(max(smoothstep(80.0, 5.0, uCut), uWall), uSectors), !uShowsProtein && length(p.xz) < 30.7 ? 1.0 : 0.0)) : 0.30;
         faces *= uResin;
-        color += clear * faces * (resinColor(p + (nowInside ? ray : -ray)) * light * hollow + shine); clear *= 1.0 - faces;
+        vec3 paint = resinColor(p + (nowInside ? ray : -ray)) * hollow;
+        bool core = !uShowsProtein && length(p.xz) < 30.7;
+        if (uWall > 0.0 && !core) {                  // the wall of the cavity, then the six cuts across the resin
+          vec3 tint; float side = wedgeAt(p, tint);
+          float wall = uWall * smoothstep(0.7, 0.2, abs(closedDistance(p)));
+          paint = mix(paint, mix(WALL, tint, smoothstep(0.5, 1.0, uDivide)), wall);
+          faces = mix(faces, nowInside ? 0.95 : 0.5, wall * uResin);
+          float line = smoothstep(1.5, 0.9, side) * step(95.0 * (1.0 - min(1.0, uDivide * 2.0)), length(p.xz)) * step(0.001, uDivide) * uWall;
+          paint = mix(paint, vec3(0.13, 0.09, 0.10), line); faces = mix(faces, 0.95, line);
+        }
+        color += clear * faces * (paint * light + shine); clear *= 1.0 - faces;
       }
       since = reach; inside = nowInside;
     }

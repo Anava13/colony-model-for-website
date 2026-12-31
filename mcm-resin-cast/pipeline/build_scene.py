@@ -4,7 +4,8 @@
                           --pockets ../data/pockets.npz --out ../data/scene.bin.gz
 
 The file holds one mesh per Mcm chain, one for the DNA, one per pocket, the central channel, and
-a 2 Angstrom map of the space the resin can't enter. Coordinates are centered on
+a 2 Angstrom map of the space closed to the drawn resin: the channel, the protein,
+and the gaps between atoms that are too narrow for a water molecule. Coordinates are centered on
 the cylinder used for the cast. No atom coordinates are included.
 
 Needs scipy, scikit-image and fast-simplification as well as numpy.
@@ -25,6 +26,7 @@ from shared import RING_CHAINS, SECOND_RING_CHAINS, read_cif_atoms
 CENTER = np.array([139.3, 139.2, 132.3])  # axis and middle of the casting cylinder
 RADIUS, HALF_HEIGHT = 88.75, 115.8
 ATOM_RADIUS = 2.5        # Angstroms, atom center to protein surface
+WATER_RADIUS = 1.4       # Angstroms, gaps a water molecule can't enter are drawn closed
 CHAIN_TRIANGLES = 6000
 DNA_CHAINS = ("S", "O")
 UNIT = 0.01              # Angstroms per stored coordinate step
@@ -83,7 +85,9 @@ def main():
             x, y, z = (np.arange(n) + origin[i] - CENTER[i] for i, n in enumerate(mold.shape))
             within = ((x[:, None, None] ** 2 + z[None, None, :] ** 2 < (RADIUS - 5) ** 2)
                       & (np.abs(y)[None, :, None] < HALF_HEIGHT - 5))
-            closed = ndimage.gaussian_filter((within & ~mold).astype(np.float32), 0.8)
+            reached = distance > ATOM_RADIUS + WATER_RADIUS       # where a water molecule's center fits
+            protein = ndimage.distance_transform_edt(~reached) > WATER_RADIUS
+            closed = ndimage.gaussian_filter((within & (protein | channel)).astype(np.float32), 0.8)
             nx, ny, nz = (n // 2 for n in closed.shape)
             cells = closed.reshape(nx, 2, ny, 2, nz, 2).mean(axis=(1, 3, 5))
             return (np.round(cells * 31) * 255 / 31).astype(np.uint8)

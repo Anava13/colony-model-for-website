@@ -46,7 +46,8 @@ pipeline/intersect_partners.py    places known partners and finds the pockets th
 pipeline/build_scene.py           turns the pockets, protein and cast into the page's 3D file
 pipeline/shared.py                functions the scripts share
 data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
-data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates)
+data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates; gaps
+                                  too narrow for a water molecule are drawn closed in the cast)
 results/pocket_summary.csv        volume, center and clash counts per pocket
 results/pocket_intersections.csv  partner atoms in each pocket
 results/partner_check.csv         pocket overlaps next to the contacts in each partner's own structure

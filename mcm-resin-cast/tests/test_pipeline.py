@@ -6,6 +6,7 @@
 import csv
 import gzip
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -80,6 +81,21 @@ class CommittedResults(unittest.TestCase):
         expected = (4 + length + sum(6 * (part["points"] + part["triangles"]) for part in header["parts"])
                     + int(np.prod(header["closed"]["shape"])))
         self.assertEqual(len(content), expected)
+
+
+    def test_wedges_on_the_page_match_the_pocket_subunits(self):
+        page = (ROOT / "animation" / "model" / "chapters.js").read_text()
+        wedges = [(int(s), float(a)) for s, a in
+                  re.findall(r"subunit: (\d), from: (-?[\d.]+)", page)]
+        self.assertEqual(sorted(s for s, _ in wedges), [2, 3, 4, 5, 6, 7])
+        stored = np.load(ROOT / "data" / "pockets.npz")
+        voxels = stored["voxels"].astype(int)
+        place = voxels[:, 2:] + stored["origin"] - np.array([139.3, 139.2, 132.3])
+        angles = np.degrees(np.arctan2(place[:, 2], place[:, 0]))
+        starts = np.array([angle for _, angle in wedges])
+        index = (np.searchsorted(starts, angles, side="right") - 1) % 6
+        found = np.array([s for s, _ in wedges])[index]
+        self.assertGreater((found == voxels[:, 0]).mean(), 0.98)
 
 
 if __name__ == "__main__":
