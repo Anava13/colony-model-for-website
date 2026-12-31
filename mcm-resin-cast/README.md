@@ -172,7 +172,7 @@ residues, 5BK4), so the score finds a site known to be conserved.
 **Linings against the surface.** The casts of 5BK4, 7P5Z and 3JC5 line 94%, 93% and 98% of the
 surface residues, so little surface is left to compare with. In 5BK4, linings and the rest differ
 by 0.5 points once exposure is held (p 0.84). The first cast shows an excess of 11.0 points
-(p 0.0016), but it stops 54 A from the axis, so the residues it leaves out are the outermost ones.
+(p 0.0016), but it stops 54 A from the axis, so the residues it leaves out are the outermost ones and those at the ends.
 
 **Occupied against the rest,** 19 pockets against 117 others of the same subunits:
 
@@ -196,7 +196,7 @@ hold many of the most conserved pockets, among them M7-023, M3-009, M5-011 and M
 
 An unoccupied pocket has no assigned partner, which does not mean it has none. Conservation also
 reflects folding and catalysis, so a conserved lining is not evidence of an interface. With the
-clustering allowed for, a difference under about 22 points would often be missed (15 with the
+clustering allowed for, a difference under about 22 points would often be missed (about 16 with the
 halves apart), so a small difference in either direction stays possible.
 
 ```
