@@ -73,6 +73,48 @@ class Matches(unittest.TestCase):
         self.assertGreater(min(route["lowest_ratio"] for route in space["routes"].values()), 0.25)
 
 
+class Fates(unittest.TestCase):
+    """What the side-by-side view says, against the tables it is built from."""
+
+    def test_size_cutoff_is_not_why_pockets_go_missing(self):
+        for row in read_table("state_fates.csv"):
+            if row["Relation"] == "no counterpart" and row["In_Below_Cutoff_Percent"]:
+                self.assertLess(float(row["In_Below_Cutoff_Percent"]), 3)
+
+    def test_places_add_up(self):
+        for row in read_table("state_fates.csv"):
+            if row["In_Pocket_Percent"]:
+                self.assertAlmostEqual(sum(float(row[name]) for name in row if name.startswith("In_")), 100, delta=0.4)
+                self.assertAlmostEqual(sum(float(row[name]) for name in row if name.startswith("Filled_By_")),
+                                       float(row["In_Protein_Percent"]), delta=0.3)
+
+    def test_the_one_pocket_that_closes(self):
+        lost = [row for row in read_table("state_fates.csv") if (row["State"], row["Other_State"]) == ("5bk4", "3jc5")
+                and row["Relation"] == "no counterpart"]
+        self.assertEqual(sorted(row["Pocket"] for row in lost), ["M4-025", "M7-020", "M7-024"])
+        self.assertEqual([row["Pocket"] for row in lost if row["In_Pocket_Percent"]], ["M7-024"])   # the others are not modeled
+        self.assertGreater(float(lost[-1]["Filled_By_Own_Walls_Percent"]), 95)
+
+    def test_groups_cover_every_row_of_the_match_table(self):
+        groups = json.loads((STATES / "fates.json").read_text())
+        for pair, records in groups.items():
+            first, second = pair.lower().split(" to ")
+            rows = {(row["Relation"], row["First_Pockets"], row["Second_Pockets"]) for row in read_table("state_matches.csv")
+                    if (row["First"], row["Second"]) == (first, second)}
+            self.assertEqual(rows, {(record["relation"], *(" ".join(names) for names in record["pockets"])) for record in records})
+
+    def test_one_residue_per_surface_point(self):
+        codes = np.frombuffer(gzip.decompress((STATES / "residues.bin.gz").read_bytes()), "<u2")
+        marks = gzip.decompress((STATES / "surface.bin.gz").read_bytes())
+        self.assertEqual(len(codes), len(marks) // 2)
+
+    def test_merges_without_a_change_of_state(self):
+        """The view warns that a single merge or split is no evidence; the counts must keep supporting that."""
+        groups = json.loads((STATES / "fates.json").read_text())
+        count = {pair: sum(record["relation"] in ("joined", "divided") for record in records) for pair, records in groups.items()}
+        self.assertEqual((count["5BK4 to 7P5Z"], count["5BK4 to 3JC5"]), (52, 57))
+
+
 class Partners(unittest.TestCase):
     def test_partners_reach_the_subunits_they_are_known_to_touch(self):
         reached = defaultdict(set)

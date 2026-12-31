@@ -1,0 +1,182 @@
+{
+ "cutoff_A3": 100,
+ "pairs": {
+  "5bk4 to 7p5z": {
+   "pockets": 165,
+   "relations": {
+    "kept": 48,
+    "joined": 69,
+    "divided": 21,
+    "partly shared": 20,
+    "no counterpart": 7
+   },
+   "same_residues": 0,
+   "no_counterpart_not_modeled": 1,
+   "median_in_pocket_percent": 60.1,
+   "filled_in": [
+    "M2-029",
+    "M4-025",
+    "M4-026",
+    "M6-019",
+    "M6-025"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 21.7,
+   "no_counterpart_highest_below_cutoff_percent": 2.3
+  },
+  "5bk4 to 7p5z-2": {
+   "pockets": 165,
+   "relations": {
+    "joined": 66,
+    "divided": 13,
+    "kept": 62,
+    "partly shared": 21,
+    "no counterpart": 3
+   },
+   "same_residues": 0,
+   "no_counterpart_not_modeled": 0,
+   "median_in_pocket_percent": 59.1,
+   "filled_in": [
+    "M4-026",
+    "M6-023",
+    "M6-025"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 5.5,
+   "no_counterpart_highest_below_cutoff_percent": 0.0
+  },
+  "5bk4 to 3jc5": {
+   "pockets": 165,
+   "relations": {
+    "divided": 25,
+    "joined": 67,
+    "kept": 45,
+    "partly shared": 25,
+    "no counterpart": 3
+   },
+   "same_residues": 1,
+   "no_counterpart_not_modeled": 2,
+   "median_in_pocket_percent": 54.6,
+   "filled_in": [
+    "M6-019",
+    "M7-024"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 8.0,
+   "no_counterpart_highest_below_cutoff_percent": 0.0
+  },
+  "7p5z to 5bk4": {
+   "pockets": 147,
+   "relations": {
+    "kept": 48,
+    "divided": 31,
+    "partly shared": 21,
+    "joined": 46,
+    "no counterpart": 1
+   },
+   "same_residues": 0,
+   "no_counterpart_not_modeled": 0,
+   "median_in_pocket_percent": 66.6,
+   "filled_in": [
+    "M2-036"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 26.2,
+   "no_counterpart_highest_below_cutoff_percent": 0.0
+  },
+  "7p5z to 3jc5": {
+   "pockets": 147,
+   "relations": {
+    "divided": 27,
+    "joined": 38,
+    "kept": 47,
+    "partly shared": 33,
+    "no counterpart": 2
+   },
+   "same_residues": 0,
+   "no_counterpart_not_modeled": 1,
+   "median_in_pocket_percent": 52.2,
+   "filled_in": [
+    "M2-034",
+    "M3-030",
+    "M3-031",
+    "M5-033",
+    "M7-033"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 16.8,
+   "no_counterpart_highest_below_cutoff_percent": 0.3
+  },
+  "7p5z-2 to 5bk4": {
+   "pockets": 143,
+   "relations": {
+    "divided": 30,
+    "joined": 28,
+    "kept": 62,
+    "partly shared": 23
+   },
+   "same_residues": 0,
+   "no_counterpart_not_modeled": 0,
+   "median_in_pocket_percent": 66.0,
+   "filled_in": [],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 12.0,
+   "no_counterpart_highest_below_cutoff_percent": null
+  },
+  "3jc5 to 5bk4": {
+   "pockets": 172,
+   "relations": {
+    "joined": 58,
+    "divided": 32,
+    "partly shared": 27,
+    "kept": 45,
+    "no counterpart": 10
+   },
+   "same_residues": 1,
+   "no_counterpart_not_modeled": 6,
+   "median_in_pocket_percent": 60.5,
+   "filled_in": [
+    "M3-009",
+    "M4-045",
+    "M4-050",
+    "M7-048"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 31.8,
+   "no_counterpart_highest_below_cutoff_percent": 0.1
+  },
+  "3jc5 to 7p5z": {
+   "pockets": 172,
+   "relations": {
+    "joined": 61,
+    "divided": 18,
+    "kept": 47,
+    "partly shared": 32,
+    "no counterpart": 14
+   },
+   "same_residues": 0,
+   "no_counterpart_not_modeled": 6,
+   "median_in_pocket_percent": 52.1,
+   "filled_in": [
+    "M4-045",
+    "M6-049",
+    "M7-048"
+   ],
+   "median_below_cutoff_percent": 0.0,
+   "highest_below_cutoff_percent": 21.7,
+   "no_counterpart_highest_below_cutoff_percent": 0.4
+  }
+ },
+ "events": {
+  "groups": 57,
+  "only_in_3jc5": 27
+ },
+ "odd_one_out": {
+  "7p5z-2 against 5bk4 7p5z": 31,
+  "3jc5 against 5bk4 7p5z": 46,
+  "7p5z against 5bk4 7p5z-2": 36,
+  "3jc5 against 5bk4 7p5z-2": 49,
+  "5bk4 against 7p5z 7p5z-2": 42,
+  "3jc5 against 7p5z 7p5z-2": 47
+ }
+}

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="../styles/lesson.css">
 <link rel="stylesheet" href="cast.css">
 <link rel="stylesheet" href="browser/browser.css">
+<link rel="stylesheet" href="browser/compare/compare.css">
 </head>
 <body>
 <header class="tool-header">
@@ -51,6 +52,10 @@
     </details>
     <p class="prose">The first three steps below explain how to read a pocket. The fourth opens the full set.</p>
     <div id="browser"></div>
+    <section id="compare">
+      <h3>The same pockets in two structures</h3>
+      <p class="prose">Choose two structures, then what became of a pocket between them. The pictures show the same place on MCM in each one.</p>
+    </section>
     <details class="point">
       <summary>With partner proteins added, the map shows which pockets each one reaches.</summary>
       <p class="prose">Two of the three structures were solved with partner proteins attached. On the active ring, Cdc45 and GINS reach eleven pockets. DDK, which is made of the proteins Cdc7 and Dbf4, reaches eight on the inactive pair. It spans both rings: Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across to Mcm2 of the other.</p>
@@ -178,6 +183,15 @@
       });
     }, { rootMargin: '600px' });
     watcher.observe(act);
+    const beside = document.getElementById('compare');
+    const later = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      later.disconnect();
+      import('./browser/compare/controller/compare-controller.js').then(module => {
+        window.pocketCompare = module.startCompare(beside, sceneFile);
+      });
+    }, { rootMargin: '300px' });
+    later.observe(beside);
   });
 </script>
 </body>
