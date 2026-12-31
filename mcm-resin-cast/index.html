@@ -31,13 +31,13 @@
     <p class="prose">Biologists often use the word for a binding pocket, the place where a partner protein sits. The method here finds hollows by shape alone. Where a partner is drawn inside a pocket, its position comes from a structure in which the partner was solved together with MCM.</p>
   </details>
   <details class="unit" id="make" name="unit" open>
-    <summary><span class="unit-label">Part 1: Make the map</span><h2>Filling the space around MCM with resin turns its hollows into shapes.</h2></summary>
+    <summary><div><span class="unit-label">Part 1: Make the map</span><h2>Filling the space around MCM with resin turns its hollows into shapes.</h2></div></summary>
     <div class="unit-body">
     <div id="animation"></div>
     </div>
   </details>
   <details class="unit" id="explore" name="unit">
-    <summary><span class="unit-label">Part 2: Explore the pockets</span><h2>One rule maps both the inactive and the active form of MCM, pocket by pocket.</h2></summary>
+    <summary><div><span class="unit-label">Part 2: Explore the pockets</span><h2>One rule maps both the inactive and the active form of MCM, pocket by pocket.</h2></div></summary>
     <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
@@ -65,7 +65,7 @@
     </div>
   </details>
   <details class="unit" id="follow" name="unit">
-    <summary><span class="unit-label">Part 3: Compare pockets across structures</span><h2>Most pockets can be traced from the inactive form to the active one.</h2></summary>
+    <summary><div><span class="unit-label">Part 3: Compare pockets across structures</span><h2>Most pockets can be traced from the inactive form to the active one.</h2></div></summary>
     <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
@@ -91,13 +91,14 @@
     </div>
   </details>
   <details class="unit" id="answer" name="unit">
-    <summary><span class="unit-label">Part 4: Return to CST</span><h2>The map gives 58 pockets to test for CST, but it cannot pick one.</h2></summary>
+    <summary><div><span class="unit-label">Part 4: Return to CST</span><h2>The map gives 58 pockets to test for CST, but it cannot pick one.</h2></div></summary>
     <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
       <summary>Nineteen pockets hold part of a partner protein, but four tests found nothing that sets them apart.</summary>
       <p class="prose">The nineteen come from the two structures solved with partner proteins attached. The other 443 pockets on those structures hold none. If pockets that hold a partner share a recognizable feature, the nineteen should stand apart from the rest.</p>
     </details>
+    <div class="sub-points">
     <details class="point sub-point">
       <summary>Chemistry: no difference was found in the amino acids lining the pocket.</summary>
       <p class="prose">Amino acids differ in how they interact with water and in the electric charge they carry. The mix lining the nineteen could not be told apart from the mix lining the other pockets.</p>
@@ -119,11 +120,13 @@
         <figcaption>Each blue dot is a pocket that a partner reaches, placed by its volume. The gray curve shows the volumes of the 443 pockets with no partner.</figcaption>
       </figure>
     </details>
+    </div>
     <details class="point">
       <summary>The nineteen pockets amount to three separate examples, too few to build a rule on.</summary>
       <p class="prose">The partner proteins sit in three places on MCM, each covering a patch of pockets that share walls: eleven under Cdc45 and GINS on the active single hexamer, five under DDK on one ring of the DDK-bound double hexamer, and three where Dbf4 reaches its other ring. Pockets in the same patch are not independent evidence, so each patch counts as one example. Counted that way, the eleven shape measurements combined do slightly better than chance, but they give no rule that could be applied to a new pocket. Counting all nineteen separately would overstate the result.</p>
     </details>
     <h3>Back to the question in part 1, step 3</h3>
+    <div class="topic">
     <details class="point">
       <summary>The map lists 58 pockets on the two subunits CST interacts with, but it cannot pick out which one, if any, CST binds.</summary>
       <p class="prose">The two-hybrid screen pointed to Mcm2 and Mcm5, which together carry 58 of the 161 pockets. A feature shared by the pockets that hold a partner would have singled out some of them. None of the four tests found one.</p>
@@ -138,16 +141,18 @@
       <summary>Finding where CST binds will take a laboratory experiment.</summary>
       <p class="prose">The shape of the complete yeast CST complex is still a prediction. The two-hybrid screen also leaves open whether CST touches MCM directly or through a third protein, such as polymerase alpha or Ctf4. Two experiments could settle that: mixing purified Stn1, one of the three CST proteins, with an Mcm subunit, or linking neighboring proteins chemically to identify which ones touch. Even a positive result would name a subunit. The mapped pockets on that subunit would be the places to test next.</p>
     </details>
+    </div>
     <p class="prose cast-last">A cast shows places where a protein could sit. Only an experiment can show where one does.</p>
     </div>
   </details>
   <details class="unit" id="detail" name="unit">
-    <summary><span class="unit-label">Advanced detail</span><h2>The settings, the errors and the limits of the method</h2></summary>
+    <summary><div><span class="unit-label">Advanced detail</span><h2>The settings, the errors and the limits of the method</h2></div></summary>
     <div class="unit-body">
   <section class="cast-notes">
     <p class="point-hint notes-hint">The lesson stands without this part. It holds the settings, the error estimates and the limits of the method.</p>
     <div>
       <h3>How the cast is made</h3>
+      <div class="topic">
       <details class="point">
         <summary>One rule casts all three structures, using three chosen radii.</summary>
         <p class="prose">The resin fills the space that a 1.4 &Aring; water molecule can reach from outside, with every protein atom treated as a sphere of 1.7 &Aring;. It ends where a sphere of 15 &Aring; radius, rolled over the protein, stops. The channel starts as the space that a sphere of 5 &Aring; radius can reach from the axis of the ring. That space is divided at its narrowings, as the pockets are, and only the pieces the axis runs through count as the channel. In the nuts, the same rule leaves six large pieces in the notches, along with small ones in the corners.</p>
@@ -176,9 +181,11 @@
         <summary>Each partner has to be placed on the structure it was solved with.</summary>
         <p class="prose">Placing all of the partners on the inactive double hexamer (5BK4) moves Cdc45 and GINS 5 to 7 &Aring; from where their own structure puts them. An earlier cast of that structure alone, with a fixed outer radius, paired partners with pockets 41 times. In 12 of those pairs, the partner touches none of the amino acids lining the pocket in its own structure. The lesson therefore draws Cdc45, PSF1, PSF2 and PSF3 on the active single hexamer (3JC5), with Cdc7 and Dbf4 on the DDK-bound double hexamer (7P5Z).</p>
       </details>
+      </div>
     </div>
     <div>
       <h3>What the method cannot do</h3>
+      <div class="topic">
       <details class="point">
         <summary>The map cannot rule out binding in a pocket that has no partner in it.</summary>
         <p class="prose">The pockets were separated by shape alone. An unoccupied pocket may bind a protein whose structure on MCM has yet to be solved. An occupied one may contribute little to holding its partner in place.</p>
@@ -199,6 +206,7 @@
         <summary>Cdt1 and CST are left out because neither has a structure that could be used here.</summary>
         <p class="prose">The structure of Cdt1 on the ring, 5XF8, has about five atoms per amino acid, with the side chains missing. Removing the side chains from the inactive double hexamer loses more pockets than activation does, so a cast of 5XF8 could not be compared with the others. CST has no solved structure with MCM, so no position is shown for it.</p>
       </details>
+      </div>
     </div>
     <p class="cast-sources">This grew out of my dissertation work: Navarro A. <a href="https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf" target="_blank" rel="noopener">QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins</a>. PhD dissertation, University of California, Riverside, 2026; the two-hybrid screen is Chapter 6. Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. Structures in the Protein Data Bank: <a href="https://www.rcsb.org/structure/5BK4" target="_blank" rel="noopener">5BK4</a>, <a href="https://www.rcsb.org/structure/7P5Z" target="_blank" rel="noopener">7P5Z</a>, <a href="https://www.rcsb.org/structure/3JC5" target="_blank" rel="noopener">3JC5</a> and <a href="https://www.rcsb.org/structure/5XF8" target="_blank" rel="noopener">5XF8</a>.</p>
   </section>

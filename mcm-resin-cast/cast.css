@@ -47,50 +47,56 @@
 
 /* One point per paragraph: the point is always on screen, the paragraph
    behind it opens on a click. */
-.point { max-width: 70ch; border-top: 1px solid var(--line); }
-.point + .point { border-top: 1px solid var(--line); }
-.point > summary { display: flex; gap: 12px; align-items: baseline; cursor: pointer;
-                   list-style: none; padding: 11px 0; font: 600 18px/1.4 var(--sans);
-                   color: var(--ink); }
+.point { max-width: 72ch; border-top: 1px solid var(--line); }
+.point > summary { display: flex; gap: var(--gap); align-items: baseline; cursor: pointer;
+                   list-style: none; padding: 11px 0; font: 600 17px/1.4 var(--sans); color: var(--ink); }
 .point > summary::-webkit-details-marker { display: none; }
-.point > summary::before { content: "+"; flex: none; width: 15px; font-weight: 700;
-                           color: var(--link); font-size: 17px; line-height: 1.35; }
-.point[open] > summary::before { content: "\2013"; }
 .point > summary:hover { color: var(--link); }
-.point > .prose { margin: 0 0 16px 27px; max-width: 64ch; }
-.point.sub-point { margin-left: 27px; max-width: calc(70ch - 27px); border-top: 0; }
-.point.sub-point > summary { padding: 7px 0; font-size: 17px; }
+.point > .prose, .point-figure { margin: 0 0 16px var(--rail); padding-left: calc(var(--step) - var(--rail) - 2px); border-left: 2px solid var(--line); }
+.point > .prose { max-width: 66ch; }
+.sub-points { margin: 0 0 14px var(--rail); padding-left: calc(var(--step) - var(--rail) - 2px); border-left: 2px solid var(--done); }
+.point.sub-point > summary { padding: 7px 0; font-size: 15.5px; font-weight: 500; }
 .point.sub-point > .prose { margin-bottom: 10px; font-size: 17px; }
-.lede-point { margin: 0 0 18px; border-bottom: 1px solid var(--line); }
+.point.sub-point:first-child { border-top: 0; }
+.topic { padding-left: var(--step); }
+.lede-point { margin: 14px 0 18px; border-bottom: 1px solid var(--line); }
 .lede-point > summary { font-size: 17px; color: var(--mut); }
 .point-plain { margin-top: 18px; }
 .cast-last { margin-top: 20px; }
 .cast-notes .point { max-width: none; }
 .cast-notes .point > summary { font-size: 16px; padding: 9px 0; }
 .cast-notes .point > .prose { margin-bottom: 12px; }
-@media (max-width: 700px) {
-  .point > summary { font-size: 17px; }
-  .point.sub-point { margin-left: 16px; }
-  .point > .prose { margin-left: 22px; }
-}
 .point-hint { font-size: 14px; color: var(--mut); margin: 0 0 6px; }
-.point-figure { margin: 0 0 14px 27px; max-width: 640px; }
+/* a figure keeps its paragraph's line */
+.point-figure { max-width: 640px; }
 .point-figure img { width: 100%; height: auto; display: block; }
 .point-figure figcaption { font-size: 14px; color: var(--mut); margin-top: 6px; }
-@media (max-width: 700px) { .point-figure { margin-left: 22px; } }
 .unit-body h3 { margin: 22px 0 6px; }
 
-/* The page's parts: one panel open at a time, and the title of every part
-   always on screen. */
-.unit { border-top: 1px solid var(--line); }
-.unit:last-of-type { border-bottom: 1px solid var(--line); }
-.unit > summary { position: relative; display: block; cursor: pointer; list-style: none; padding: 18px 44px 18px 0; }
+/* The ladder of drop-downs. Each level starts one --step to the right of the one
+   that holds it, and a line runs down from its marker beside everything inside it.
+   The type gets smaller with depth, so the level shows even while all is closed. */
+:root { --step: 30px; --rail: 7px; --gap: 14px; }
+.unit > summary::before, .point > summary::before {
+  content: ""; flex: none; width: 9px; height: 9px; margin: 0 2px 0 3px; border: solid var(--link);
+  border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+.point > summary::before { width: 7px; height: 7px; margin: 0 4px 0 3px; border-width: 0 2px 2px 0; }
+.unit[open] > summary::before, .point[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
+.unit { margin-top: 10px; }
+.unit > summary { display: flex; gap: var(--gap); align-items: center; cursor: pointer; list-style: none;
+                  padding: 14px 14px 14px 0; background: var(--soft); border-radius: 4px; }
 .unit > summary::-webkit-details-marker { display: none; }
-.unit > summary::after { content: "+"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-                         font: 400 30px/1 var(--sans); color: var(--link); }
-.unit[open] > summary::after { content: "\2013"; }
+.unit > summary::before { margin-left: 5px; }
 .unit > summary h2 { font-size: 23px; line-height: 1.3; margin: 0; }
 .unit > summary:hover h2 { color: var(--link); }
-.unit-label { display: block; margin-bottom: 3px; font: 600 14px/1.4 var(--sans); color: var(--mut); }
-.unit-body { padding: 6px 0 34px; }
-@media (max-width: 700px) { .unit > summary h2 { font-size: 20px; } }
+.unit-label { display: block; margin-bottom: 2px; font: 600 14px/1.4 var(--sans); color: var(--mut); }
+.unit-body { margin-left: 9px; padding: 18px 0 30px calc(var(--step) - 9px); border-left: 2px solid var(--done); }
+@media (max-width: 700px) {
+  :root { --step: 20px; --rail: 6px; --gap: 6px; }
+  .unit > summary h2 { font-size: 20px; }
+  .unit > summary { padding-right: 8px; }
+  .unit-body { margin-left: 6px; padding-left: 12px; }
+  .point.sub-point > summary { font-size: 15px; }
+  .point > .prose, .cast-notes .point > .prose { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .unit > summary::before, .point > summary::before { transition: none; } }
