@@ -6,7 +6,8 @@
 The structures folder needs 5bk4, 3jc5 and 7p5z as .cif files from the PDB. Writes
 
     pocket_details.json  volume, water access, edge contact, lining residues and partner atoms per pocket
-    partners.bin.gz      one surface per partner, placed on ring 1 (no atom coordinates)
+    partners.bin.gz      one surface per partner, placed on ring 1, and the Mcm ring of each
+                         partner's own structure, fitted the same way (no atom coordinates)
     pocket_surface.bin.gz  two bytes for each point of each pocket surface in scene.bin.gz: the class of
                          the nearest amino acid, and which partners reach that point
 
@@ -33,6 +34,7 @@ PARTNERS = {"Cdc45": ("3jc5", "c"), "PSF2": ("3jc5", "B"), "PSF3": ("3jc5", "C")
 CONTACT_DISTANCE = 4.0   # Angstroms, pocket surface point to a placed partner atom
 TOP_RESIDUES = 8         # lining residues named for each pocket
 PARTNER_TRIANGLES = 3000
+SCAFFOLD_TRIANGLES = 4000
 ATOM_SIZE = 1.7          # Angstroms, one radius for every atom
 WATER_RADIUS = 1.4       # Angstroms
 WATER_STEP = 0.3         # Angstroms between the places a water molecule is tried
@@ -176,19 +178,29 @@ def main():
         return mark_points(rebuild_surfaces(), *classify_residues(), reach)
 
     def build_partners(structures):
-        """SUB-CONTROLLER: Fit each partner's ring onto ring 1, then mesh the partner"""
+        """SUB-CONTROLLER: Fit each partner's own structure onto ring 1, and carry both over"""
 
-        placements = []
+        placements, scaffolds = [], {}
         for name, (entry, chain) in PARTNERS.items():
             rotation, translation = fit_rigid(*pair_ring_atoms(structures[entry], structures["5bk4"]))
-            placements.append({"name": name, "atoms": structures[entry][chain]["xyz"] @ rotation.T + translation})
-        return placements
+            placements.append({"name": name, "entry": entry,
+                               "atoms": structures[entry][chain]["xyz"] @ rotation.T + translation})
+            scaffolds.setdefault(entry, {subunit: structures[entry][subunit]["xyz"] @ rotation.T + translation
+                                         for subunit in RING_CHAINS})
+        return placements, scaffolds
 
-    def mesh_partners(placements):
-        """MODEL: One surface per placed partner (TERMINAL)"""
-        return [({"kind": "partner", "name": placement["name"]},
-                 mesh_field(*surface_chain(placement["atoms"]), -ATOM_RADIUS, PARTNER_TRIANGLES))
-                for placement in placements]
+    def mesh_partners(placements, scaffolds):
+        """MODEL: A surface per partner, and per chain of the ring each partner was solved with (TERMINAL)
+
+        The ring a partner was solved with is not the ring the cast was made from, so the page can
+        draw the partner on the surface it actually sits on.
+        """
+        parts = [({"kind": "partner", "name": placement["name"], "entry": placement["entry"].upper()},
+                  mesh_field(*surface_chain(placement["atoms"]), -ATOM_RADIUS, PARTNER_TRIANGLES))
+                 for placement in placements]
+        return parts + [({"kind": "scaffold", "entry": entry.upper(), "subunit": int(subunit)},
+                         mesh_field(*surface_chain(atoms), -ATOM_RADIUS, SCAFFOLD_TRIANGLES))
+                        for entry, chains in scaffolds.items() for subunit, atoms in chains.items()]
 
     def save(folder, details, partners, surfaces):
         """VIEW: Write the three files and report what they hold (TERMINAL)"""
@@ -199,13 +211,14 @@ def main():
         print(f"{len(details)} pockets, {sum(row['open'] < 10 for row in details)} under 10% open to outside water, "
               f"{sum(bool(row['partners']) for row in details)} with partner atoms, "
               f"{len(surfaces) // 2} surface points marked")
+        print(f"partners.bin.gz: {len(partners) // 1000} KB before gzip")
 
     arguments, owners, points, origin, structures, partner_counts = load_inputs()
     atoms = np.vstack([chain["xyz"] for chain in structures["5bk4"].values()])
     lining = count_voxels_faced(owners, points, *assign_atoms_to_residues(structures["5bk4"]))
-    placements = build_partners(structures)
+    placements, scaffolds = build_partners(structures)
     save(arguments.out, measure_pockets(owners, points, atoms, partner_counts, lining),
-         pack_scene(mesh_partners(placements)),
+         pack_scene(mesh_partners(placements, scaffolds)),
          describe_surfaces(owners, points, origin, structures["5bk4"], placements))
 
 
