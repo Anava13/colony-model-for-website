@@ -4,7 +4,10 @@ The Mcm2-7 double hexamer is a hollow cylinder, and the places where another
 protein could fit are dents in its surface. A dent is empty space, so it has no
 atoms to measure. The question behind the map is where CST, a telomere complex
 whose subunits interact with Mcm2 and Mcm5 in yeast two-hybrid assays, could
-sit on MCM. This project fills that space with a computed "resin": a cylinder
+sit on MCM. All of the proteins are from *Saccharomyces cerevisiae*, and the
+two-hybrid data are from Chapter 6 of
+[Alejandro Navarro's dissertation](https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf)
+(University of California, Riverside, 2026). This project fills that space with a computed "resin": a cylinder
 around the protein is divided into 1 A voxels, and every voxel outside the
 protein counts as resin. The central channel was mapped first and left out of
 the resin, which keeps the inner and outer surfaces apart. Trimming the resin
