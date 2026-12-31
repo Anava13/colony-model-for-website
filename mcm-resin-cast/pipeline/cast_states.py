@@ -73,11 +73,14 @@ def divide_space(space, distance):
 
 
 def keep_axis_pieces(channel, pieces, origin):
-    """MODEL: The channel without the pieces the ring's axis does not run through (TERMINAL)"""
+    """MODEL: The channel without the pieces the ring's axis does not run through (TERMINAL)
+
+    The few channel voxels that were not divided, where the rolling sphere also reaches, go with the nearest piece.
+    """
     x, z = (np.arange(channel.shape[i]) + origin[i] - CENTER[i] for i in (0, 2))
     core = (x[:, None] ** 2 + z[None, :] ** 2 < AXIS_REACH ** 2)[:, None, :] & (pieces > 0)
-    beside = (pieces > 0) & ~np.isin(pieces, np.unique(pieces[core]))
-    return channel & ~beside
+    nearest = ndimage.distance_transform_edt(pieces == 0, return_distances=False, return_indices=True)
+    return channel & np.isin(pieces[tuple(nearest)], np.unique(pieces[core]))
 
 
 def sweep_spaces(atoms, rolling_radius=ROLLING_RADIUS):
