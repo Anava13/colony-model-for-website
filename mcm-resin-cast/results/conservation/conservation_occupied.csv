@@ -1,0 +1,18 @@
+Compared,Occupied_Pockets,Other_Pockets_Same_Subunits,Occupied_Mean,Difference_Within_Subunit,Null_SD,Occupied_Higher_Share,P_Value,Clustered_Null_SD,Detectable_At_80_Percent_Power,Clustered_P_Value
+main,19,117,32.8,-15.0,4.3,0.236,0.00015,7.7,21.6,0.056
+exposure held,19,117,37.2,-15.8,4.3,0.244,0.0001,7.8,21.9,0.049
+volume held,19,117,32.2,-15.7,4.3,0.218,5e-05,7.6,21.2,0.036
+tier held,19,117,38.5,-6.8,4.0,0.378,0.086,5.5,15.5,0.22
+each residue counted once,19,117,33.8,-14.8,4.2,0.238,0.0002,7.7,21.5,0.054
+ATPase residues left out,19,117,32.8,-14.0,4.2,0.251,0.00065,7.4,20.8,0.066
+ATPase and DNA residues left out,19,117,32.7,-14.2,4.3,0.249,0.0006,7.3,20.5,0.059
+ATPase pockets left out,19,109,32.8,-14.2,4.3,0.252,0.0009,7.8,21.7,0.085
+partner touches 10% of lining,14,93,30.6,-17.8,5.0,0.195,0.00015,8.8,24.5,0.053
+CMG only (3JC5),11,71,37.5,-11.6,5.7,0.302,0.0424,10.9,30.5,0.38
+DDK only (7P5Z),8,46,26.5,-19.7,6.6,0.144,0.0023,10.7,30.0,0.041
+Dikarya,19,117,33.2,-14.9,4.3,0.222,0.0002,7.7,21.7,0.057
+Saccharomycotina,19,117,36.9,-11.5,3.9,0.267,0.0031,6.5,18.2,0.083
+Saccharomycetaceae,19,117,42.3,-8.9,3.1,0.284,0.003,4.2,11.8,0.027
+Shannon entropy,19,117,32.3,-15.1,4.4,0.238,0.0003,8.1,22.6,0.067
+"first cast, 475 pockets",39,383,41.3,-9.6,2.8,0.339,0.00025,8.2,23.1,0.29
+"first cast, volume held",39,383,42.2,-8.5,2.8,0.36,0.00145,8.1,22.8,0.35

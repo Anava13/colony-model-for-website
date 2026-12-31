@@ -57,9 +57,14 @@ pipeline/carry_linings.py         measures the resin facing the same residues in
 pipeline/states_tables.py         tables and summary for match_states.py
 pipeline/check_assignments.py     tests the partner pockets found on 5BK4 against each partner's own structure
 pipeline/measure_boundary.py      how much partner contact the resin reaches at four rolling-sphere radii
+pipeline/align_mcm.py             one fungal genome per genus, aligned to each yeast Mcm protein
+pipeline/score_conservation.py    conservation, exposure and contacts of every Mcm residue
+pipeline/compare_conservation.py  pocket linings against the surface, occupied pockets against the rest
 pipeline/build_states.py          the browser's files for the pockets of each state
 data/states/                      pockets of 5BK4, 7P5Z and 3JC5, their surfaces, and details.json
 results/states/                   pockets, linings, matches, carried space and partners for each state
+data/conservation/                the six alignments, 508 fungal genera, cut to the yeast residues
+results/conservation/             species, residue scores and the conservation comparisons
 data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
 data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates; gaps
                                   too narrow for a water molecule are drawn closed in the cast)
@@ -145,6 +150,62 @@ aromatic residues, so the lining chemistry of these 39 pockets does not mark the
 Three things limit what the comparison can find: 39 pockets against 436, pockets missing
 from the outer and end surfaces of the ring, and partner positions carried over by fitting
 one ring onto another rather than solved with Mcm2-7 from 5BK4.
+
+## Conservation of the pocket linings
+
+Are the residues lining a pocket more conserved across fungi than other surface residues, and
+are the linings of occupied pockets more conserved than the rest? Neither is supported.
+
+**Sequences.** UniProt release 2026_04, reference proteomes of Fungi, one InterPro family per
+subunit (IPR008045 to IPR008050 for Mcm2 to Mcm7). A genome counts if all six proteins are
+whole, and each genus gives one genome, which leaves 508. *S. cerevisiae* stands for its genus.
+Accessions are in `results/conservation/species.csv`. The main span is all fungi. The tests are
+repeated on Dikarya (474), Saccharomycotina (57) and Saccharomycetaceae (16), because the span
+decides how much variation there is to see.
+
+**Score.** Jensen-Shannon divergence against the BLOSUM62 background with sequence weights and a
+gap penalty (Capra and Singh, Bioinformatics 23:1875, 2007), no window. Each residue is then
+ranked among the surface residues of its own subunit, so 50 is an ordinary surface residue and
+differences between subunits drop out. The ATPase sites average 78.8 on this scale (171
+residues, 5BK4), so the score finds a site known to be conserved.
+
+**Linings against the surface.** The casts of 5BK4, 7P5Z and 3JC5 line 94%, 93% and 98% of the
+surface residues, so little surface is left to compare with. In 5BK4, linings and the rest differ
+by 0.5 points once exposure is held (p 0.84). The first cast shows an excess of 11.0 points
+(p 0.0016), but it stops 54 A from the axis, so the residues it leaves out are the outermost ones.
+
+**Occupied against the rest,** 19 pockets against 117 others of the same subunits:
+
+| | Difference, percentile points | p, pockets shuffled | p, adjacent pockets moved together |
+|---|---|---|---|
+| Main test | -15.0 | 0.00015 | 0.056 |
+| ATPase and DNA residues left out | -14.2 | 0.0006 | 0.059 |
+| N-terminal and ATPase halves ranked apart | -6.8 | 0.086 | 0.22 |
+| Saccharomycetaceae only | -8.9 | 0.003 | 0.027 |
+
+Occupied linings are less conserved, the reverse of what was asked. The first p value treats the
+19 pockets as independent, and they are not: they come from six partners in five patches of
+neighbouring pockets. The second allows for that. Seventeen of the 19 also lie mostly in the
+N-terminal half, which is the less conserved half of every subunit, and ranking the halves apart
+removes more than half of the difference. The halves and the adjacent-pocket null were added
+after the first result was seen, to find out where it came from.
+
+The ATPase sites do not carry the difference. No occupied pocket has more than 3.7% of its lining
+on ATPase residues, and leaving out the pockets that hold them changes little (-14.2). They do
+hold many of the most conserved pockets, among them M7-023, M3-009, M5-011 and M2-008.
+
+An unoccupied pocket has no assigned partner, which does not mean it has none. Conservation also
+reflects folding and catalysis, so a conserved lining is not evidence of an interface. With the
+clustering allowed for, a difference under about 22 points would often be missed (15 with the
+halves apart), so a small difference in either direction stays possible.
+
+```
+python pipeline/align_mcm.py --sequences <UniProt tables> --mafft mafft --out data/conservation --results results/conservation
+python pipeline/score_conservation.py --alignments data/conservation --structures <folder> --out results/conservation
+python pipeline/compare_conservation.py --results results --structures <folder> --out results/conservation
+```
+
+The first two need MAFFT (7.525 was used). The UniProt query is written out in `align_mcm.py`.
 
 The captions, timing and colors are in `animation/model/chapters.js`. The page
 draws the pockets on a 1 A grid and the cast on a 2 A grid. Its channel was
