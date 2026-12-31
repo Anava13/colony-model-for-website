@@ -174,8 +174,18 @@ class BrowserPages(unittest.TestCase):
         self.assertIn("Nine pockets change by more than that error", (ROOT / "index.html").read_text())
         self.assertIn("nine in all because M5-018 is on both lists",
                       (ROOT / "pockets" / "view" / "browser-view.js").read_text())
-        guide = (ROOT / "pockets" / "model" / "guide.js").read_text()
-        self.assertIn("Eight other pockets move that far", guide)
+        self.assertIn("eight other pockets move that far", (ROOT / "pockets" / "model" / "guide.js").read_text())
+
+    def test_pages_say_how_often_an_unchanged_pocket_is_marked(self):
+        """The 1.57-fold cutoff is the 95th percentile, so one unchanged pocket in twenty passes it."""
+        compared = len(json.loads((ROOT / "data" / "states" / "details.json").read_text())["7P5Z"])
+        self.assertEqual(compared, 150)
+        for text in ((ROOT / "index.html").read_text(),
+                     (ROOT / "pockets" / "view" / "browser-view.js").read_text(),
+                     (ROOT / "pockets" / "model" / "guide.js").read_text()):
+            self.assertIn("one unchanged pocket in twenty", text)
+        self.assertIn("about seven of the 150 compared",
+                      (ROOT / "pockets" / "view" / "browser-view.js").read_text())
 
     def test_page_text_matches_the_state_counts(self):
         details = self.states()

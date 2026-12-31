@@ -201,9 +201,10 @@ leaves 10% of its atoms clashing with the protein.
 
 The 475 pockets come from 5BK4, the closed double hexamer, while Cdc45 and GINS were solved on the
 active helicase (CMG, 3JC5). Laying one ring over the other leaves the protein 5 to 7 A out of place
-where those partners sit, so a partner can land in a pocket it never touches. Of the 41 pockets given
-to Cdc45, PSF2, PSF3, Cdc7 and Dbf4, 29 are lined by at least one residue that the partner touches in
-its own structure (`results/states/state_assignment_check.csv`).
+where those partners sit, so a partner can land in a pocket it never touches. Of the 41 partner and
+pocket pairs given to Cdc45, PSF2, PSF3, Cdc7 and Dbf4, which fall in 39 pockets, 29 are lined by at
+least one residue that the partner touches in its own structure
+(`results/states/state_assignment_check.csv`).
 
 Each structure therefore has its own cast here, and pockets are matched by the residues that line
 them, because a residue keeps its number while positions and shapes change.
@@ -243,6 +244,12 @@ four from 3JC5 also lie between Mcm5 and a neighbor. With one structure of CMG a
 state cannot be told apart from an error in that model. The cutoff itself lets through 5% of unchanged pockets,
 about seven in 150, so some of these pockets would be marked by chance.
 
+**One copy, two symmetric sites.** 7P5Z models one DDK, with Cdc7 on Mcm4 of one ring and Dbf4 on
+Mcm4 of that ring and Mcm2 of the other. The double hexamer is symmetric about its interface, so an
+equivalent site sits on the opposite pair of subunits; the cast carries the pockets of the modeled
+copy alone, and nothing here says that only one copy binds. The same holds for any partner on a
+double hexamer.
+
 **Partners in their own state.** Cdc45 has most of its atoms at M2-005, on Mcm5 and Mcm2, and PSF3 at
 three pockets on Mcm5 and Mcm3. The resin facing the lining of those pockets is within 1.14-fold of what
 faces it in 5BK4. DDK spans the two rings of 7P5Z: Cdc7 reaches Mcm4 on one ring, and Dbf4
@@ -250,10 +257,12 @@ reaches Mcm4 on that ring and Mcm2 on the other.
 
 **Chemistry, measured again.** Counting each partner in the structure it was solved in leaves 19
 pockets with partner atoms against 443 without, and their lining does not differ in any of the five
-measures (every p above 0.1 before correction, `results/states/state_chemistry_compare.csv`). On the
-first cast the same comparison came within p 0.02 on hydrophobic lining and p 0.03 on basic lining,
-and neither appears here, so both followed from the cut boundary and from partners laid on the wrong
-conformation rather than from the chemistry of an interface.
+measures (every p above 0.1 before correction, `results/states/state_chemistry_compare.csv`). Nineteen
+pockets is a small set, so a modest difference would go undetected. On the first cast the same
+comparison came closest on hydrophobic lining at p 0.037 and basic lining at p 0.054, neither of which
+survived correction for five tests, and neither appears in these casts. The boundary, the division and
+the partner placement all changed at once, so which of them the two near signals followed from cannot
+be told apart here.
 
 **5XF8 is left out.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
 ring. Its model has about five atoms per residue and no side chains. Removing the side chains from 5BK4

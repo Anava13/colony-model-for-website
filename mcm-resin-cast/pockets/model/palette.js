@@ -18,12 +18,12 @@ const OPEN_FACE = 4;
    on the ring it was solved with. SHOWN_PARTNERS is the order the page lists them in: the
    kinase first, as it acts first, and the three GINS subunits together. */
 const PARTNERS = [
-  { name: 'Cdc45', color: '#1f6f8b', source: '3JC5', complex: 'CMG helicase' },
-  { name: 'PSF2', color: '#7a4fa3', source: '3JC5', complex: 'GINS, in CMG' },
-  { name: 'PSF3', color: '#2f8f8f', source: '3JC5', complex: 'GINS, in CMG' },
-  { name: 'Cdc7', color: '#a8502a', source: '7P5Z', complex: 'DDK' },
-  { name: 'Dbf4', color: '#6b7a2f', source: '7P5Z', complex: 'DDK' },
-  { name: 'PSF1', color: '#8a6b2f', source: '3JC5', complex: 'GINS, in CMG' }
+  { name: 'Cdc45', color: '#1f6f8b', source: '3JC5', complex: 'the CMG helicase' },
+  { name: 'PSF2', color: '#7a4fa3', source: '3JC5', complex: 'GINS, in the CMG helicase' },
+  { name: 'PSF3', color: '#2f8f8f', source: '3JC5', complex: 'GINS, in the CMG helicase' },
+  { name: 'Cdc7', color: '#a8502a', source: '7P5Z', complex: 'the DDK kinase' },
+  { name: 'Dbf4', color: '#6b7a2f', source: '7P5Z', complex: 'the DDK kinase' },
+  { name: 'PSF1', color: '#8a6b2f', source: '3JC5', complex: 'GINS, in the CMG helicase' }
 ];
 const SHOWN_PARTNERS = ['Cdc7', 'Dbf4', 'Cdc45', 'PSF1', 'PSF2', 'PSF3']
   .map(name => PARTNERS.find(one => one.name === name));

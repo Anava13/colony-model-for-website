@@ -34,10 +34,10 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     type: 'button', text: name, onclick: () => actions.onColoring(id) }));
   const partners = SHOWN_PARTNERS.map(({ name, color, source, complex }) => el('button', {
     type: 'button', class: 'partner-toggle', style: `--mark:${color}`,
-    title: `${name}, part of the ${complex}, placed from PDB ${source}`, onclick: () => actions.onPartner(name) },
+    title: `${name}, part of ${complex}, solved with PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
   const list = el('div', { class: 'pocket-list' });
-  const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure rather than a fixed radius, and one pocket ends where the resin narrows rather than at a line drawn through it. The pale face of a pocket is where the resin ended with no protein beside it.' });
+  const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius, and one pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
 
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
@@ -55,7 +55,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
         boundaryNote,
         el('div', { class: 'control-section', text: 'Partner proteins in this structure' }),
         el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
-        el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, where the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no structure with Mcm2-7, so no position is shown for it.' })
+        el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, where the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no structure with Mcm2-7, so no position is shown for it, and a two-hybrid positive can also come from a bridge through a third protein.' })
       ])
     ]),
     facts,
@@ -124,11 +124,11 @@ function showPartnerFacts(page, partner, rows, actions) {
     return `${mine.length} on Mcm${subunit}${mine.some(row => row.showRing) ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
   });
   page.facts.replaceChildren(
-    el('div', {}, [el('h3', { text: `${partner}, part of the ${entry.complex}` }),
+    el('div', {}, [el('h3', { text: `${partner}, part of ${entry.complex}` }),
       el('p', { class: 'fact-note', text: `From PDB ${entry.source}, a structure of yeast Mcm2-7 with ${partner} bound. The pockets shown are cast from that same structure, so the surface ${partner} sits on is the surface it was solved against.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Pockets its atoms reach' }),
       el('p', { class: 'fact-value', text: String(rows.length) }),
-      el('p', { class: 'fact-note', text: `${bySubunit.join(', ')}. Shown together on the ring.` })]),
+      el('p', { class: 'fact-note', text: `${bySubunit.join(', ')}. Shown together on the ring.${places.length > 1 && new Set(rows.map(row => row.ring)).size > 1 ? ` ${partner} is modeled once here, touching both rings, and the double hexamer is symmetric, so the same contact is available on the opposite pair of subunits.` : ''}` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Atoms inside those pockets' }),
       el('p', { class: 'fact-value', text: `${atoms} of ${partner}` }),
       el('p', { class: 'fact-note', text: `A pocket here is a place ${partner} sits over in the structure both were solved in. Which part of the contact holds ${partner} on MCM is not measured, so these are not its binding sites.` })]),
@@ -202,11 +202,11 @@ function showAcross(row, places, actions) {
       text: label(place),
       onclick: () => actions.onState(place.entry, place.row ? place.row.id : row.id) }))),
     el('p', { class: 'fact-note', text: places.some(place => place.offRing)
-      ? 'Only the pockets DDK reaches were cast on the second ring, so this one was not matched to the others. A pocket of the same name on a first ring is a different pocket.'
+      ? 'Only the pockets DDK reaches were cast on the second ring, so this one was not matched to the others. A pocket of the same name on a first ring is a different pocket, and the two rings are symmetric, so the same pocket sits on the other side of the interface as well.'
       : `Matched by the residues lining it, which are the same residues in each structure. A factor is the resin facing those residues there against the resin facing them here, so 1.00 is no change.` }),
     told.length ? el('p', { class: 'fact-note', text: told.map(place =>
       `${place.entry}: ${RELATIONS[place.relation] || place.relation}${place.relation === 'no counterpart' && place.reason ? ` (${place.reason})` : ''}${place.fate.pockets && place.fate.pockets.length > 1 ? ` as ${place.fate.pockets.join(' and ')}` : ''}`).join('. ') + '.' }) : null,
-    moved.length ? el('p', { class: 'fact-note', text: `The resin facing its lining changes by more in ${moved.map(place => place.entry).join(' and ')} than the 1.57-fold within which 95% of pockets stay between two models of the same state. Five pockets of 5BK4 and five of 3JC5 are marked this way, nine in all because M5-018 is on both lists, and with one structure of CMG at 4.7 Å a change of state cannot be told apart from an error in that model.` }) : null,
+    moved.length ? el('p', { class: 'fact-note', text: `The resin facing its lining changes by more in ${moved.map(place => place.entry).join(' and ')} than the 1.57-fold within which 95% of pockets stay between two models of the same state. Five pockets of 5BK4 and five of 3JC5 are marked this way, nine in all because M5-018 is on both lists. The cutoff lets through one unchanged pocket in twenty, about seven of the 150 compared, so some of the nine are marked by chance, and with one structure of CMG at 4.7 Å a change of state cannot be told apart from an error in that model.` }) : null,
     thin.length ? el('p', { class: 'fact-note', text: `${thin.map(place => `${place.entry} models ${place.modeled}% of its lining`).join(', ')}, so part of the difference is what the model lacks.` }) : null]);
 }
 
