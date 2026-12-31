@@ -7,9 +7,9 @@ import { GUIDE } from '../model/guide.js';
 import { ORDERS, loadCatalog, listPockets, countPockets, listReached, findPocket, findById,
   acrossStates } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
-import { PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
-import { buildPage, showStep, showState, showColoring, showPartnerFacts, showFacts, showList, markCard,
-  showScale, showMessage } from '../view/browser-view.js';
+import { NEUTRAL, PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
+import { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFacts, showList,
+  markCard, showScale, showMessage } from '../view/browser-view.js';
 
 const DATA = name => new URL(`../../data/${name}`, import.meta.url);
 
@@ -26,13 +26,14 @@ async function loadMarks(url) {
 }
 const SUBUNITS = [2, 3, 4, 5, 6, 7].map(subunit => ({ subunit }));
 const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
+const RING_ITEM = { id: 'ring', label: 'the ring, as glass', color: '#9aa3b0' };
 
 async function startBrowser(root, sceneFile) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   //             sceneFile is the ring geometry the lesson above has already loaded
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { view: 'pocket', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
-    partners: [], coloring: 'subunit',
+    partners: [], coloring: 'subunit', off: new Set(),
     order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
   let stage = null, catalog = null;
   const page = buildPage(root, GUIDE, ORDERS, SUBUNITS, SUBUNIT_COLORS, {
@@ -44,7 +45,8 @@ async function startBrowser(root, sceneFile) {
     onOnly: only => { state.only = only; browse(state.subunit); },
     onColoring: coloring => { state.coloring = coloring; refreshColoring(); refresh(); },
     onPartner: name => togglePartner(name),
-    onState: entry => goToState(entry)
+    onState: entry => goToState(entry),
+    onToggle: id => togglePart(id)
   });
   showStep(page, GUIDE, 0);
   try {
@@ -71,6 +73,7 @@ async function startBrowser(root, sceneFile) {
     // SUB-CONTROLLER: Show one guided step and the pocket it describes
     if (!stage) return;
     state.step = index;
+    state.off.clear();
     showStep(page, GUIDE, index);
     const step = GUIDE[index];
     if (step.entry !== state.entry) setState(step.entry);
@@ -244,10 +247,49 @@ async function startBrowser(root, sceneFile) {
     }
   }
 
+  function togglePart(id) {
+    // SUB-CONTROLLER: Switch one element of the pictures off or back on from its caption
+    if (id === 'touch') {
+      state.coloring = state.coloring === 'contact' ? 'subunit' : 'contact';
+      refreshColoring();
+    } else if (state.off.has(id)) state.off.delete(id);
+    else state.off.add(id);
+    refresh();
+  }
+
   function refresh() {
-    // SUB-CONTROLLER: Draw both pictures, then size the scale bar to match
+    // SUB-CONTROLLER: Draw both pictures with their captions, then size the scale bar to match
     const reached = state.view === 'partner' ? listReached(catalog, state.entry, state.partner) : [];
+    showPanelKeys(page, panels(reached), state.off, id => togglePart(id));
     showScale(page, stage.draw({ ...state, reached }));
+
+    function panels(held) {
+      // MODEL: What each picture draws, named in the color it is drawn in (TERMINAL)
+      const shownPartner = state.partner;
+      const partnerColor = shownPartner ? PARTNERS.find(one => one.name === shownPartner).color : null;
+      const cast = state.coloring === 'subunit' ? SUBUNIT_COLORS[state.subunit]
+        : state.coloring === 'contact' ? NEUTRAL : null;
+      const partnerItem = shownPartner
+        ? [{ id: `partner:${shownPartner}`, label: shownPartner, color: partnerColor }] : [];
+      const touchItem = shownPartner && state.coloring === 'contact'
+        ? [{ id: 'touch', label: `where ${shownPartner} touches it`, color: partnerColor }] : [];
+      if (state.view === 'partner') {
+        const subunits = new Set(held.map(row => row.subunit));
+        const reachedItem = { id: 'pocket', color: subunits.size === 1 ? SUBUNIT_COLORS[[...subunits][0]] : null,
+          label: `the ${held.length} ${held.length === 1 ? 'pocket' : 'pockets'} it reaches${subunits.size > 1 ? ', by subunit color' : ''}` };
+        return {
+          left: { lead: 'On the ring:', items: [RING_ITEM, reachedItem, ...partnerItem] },
+          right: { lead: 'Close up, same angle:', items: [reachedItem, ...partnerItem] }
+        };
+      }
+      const pocketItem = { id: 'pocket', label: 'this pocket', color: cast };
+      return {
+        left: { lead: 'On the ring:', items: [RING_ITEM, pocketItem,
+          { id: 'neighbors', label: `the other pockets on Mcm${state.subunit}`, faint: true,
+            color: SUBUNIT_COLORS[state.subunit] }, ...touchItem, ...partnerItem] },
+        right: { lead: 'Close up, same angle:', items: [pocketItem, ...touchItem, ...partnerItem] }
+      };
+    }
   }
 
   function fitStage() {

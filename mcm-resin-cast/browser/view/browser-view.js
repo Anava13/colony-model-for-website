@@ -17,7 +17,8 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
   const scale = el('span', { class: 'scale-bar', text: '10 Å' });
-  const closeName = el('p', { class: 'panel-name' });
+  const leftName = el('p', { class: 'panel-name' });
+  const rightName = el('p', { class: 'panel-name' });
   const title = el('h2', { class: 'step-title' });
   const text = el('p', { class: 'prose' });
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
@@ -37,18 +38,13 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     title: `${name}, part of ${complex}, solved with PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
   const list = el('div', { class: 'pocket-list' });
-  const viewKey = el('div', { class: 'legend-row view-key' }, [
-    el('span', {}, [el('i', { style: 'background:#dfe4ea' }), 'on the left, the ring as glass']),
-    el('span', {}, [el('i', { class: 'cast-swatch' }), 'the pocket you chose, solid, in the color of its subunit']),
-    el('span', {}, [el('i', { class: 'cast-swatch faint' }), 'the other pockets of that subunit, pale']),
-    el('span', {}, [el('i', { style: 'background:#3f57b8' }), 'a partner protein, in blue'])]);
   const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius, and one pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
 
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'cast-stage' }, [
       el('div', { class: 'cast-view pocket-view' }, [canvas, scale,
-        el('div', { class: 'panel-names' }, [el('p', { class: 'panel-name', text: 'Where it is on the ring, seen from outside' }), closeName]), message]),
+        el('div', { class: 'panel-names' }, [leftName, rightName]), message]),
       el('div', { class: 'cast-side' }, [
         el('div', { class: 'guide-text', 'aria-live': 'polite' }, [title, text]),
         el('div', { class: 'cast-controls' }, [back, next]),
@@ -63,7 +59,6 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
         el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, where the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no structure with Mcm2-7, so no position is shown for it, and a two-hybrid positive can also come from a bridge through a third protein.' })
       ])
     ]),
-    viewKey,
     facts,
     el('div', { class: 'pocket-filters' }, [
       el('div', { role: 'group', 'aria-label': 'Subunit' }, [el('span', { class: 'filter-name', text: 'Subunit (pockets)' }), el('div', { class: 'choices' }, tabs)]),
@@ -71,7 +66,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
       el('label', { class: 'check' }, [only, 'Only pockets with partner atoms'])
     ]),
     note, list);
-  return { steps, canvas, message, scale, closeName, legend, viewKey, colorings, partners, states, stateNote,
+  return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, states, stateNote,
     stateGroup, boundaryNote, title, text, back, next, facts, tabs, subunits, only, note, list };
 }
 
@@ -86,6 +81,22 @@ function showStep(page, guide, index) {
     if (i === index) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   });
+}
+
+function showPanelKeys(page, panels, off, onToggle) {
+  // VIEW: Each panel's caption, with every element it draws named in the color it is drawn in (TERMINAL)
+  const caption = ({ lead, items }) => [el('span', { class: 'panel-lead', text: lead }),
+    ...items.flatMap((item, i) => [
+      i ? el('span', { class: 'panel-gap', text: '\u00b7' }) : null,
+      el('button', {
+        type: 'button', class: `part-word${off.has(item.id) ? ' is-off' : ''}${item.faint ? ' is-faint' : ''}`,
+        style: item.color ? `--mark:${item.color}` : null,
+        'aria-pressed': String(!off.has(item.id)),
+        title: `${off.has(item.id) ? 'Show' : 'Hide'} ${item.label}`,
+        onclick: () => onToggle(item.id), text: item.label })])
+      .filter(Boolean)];
+  page.leftName.replaceChildren(...caption(panels.left));
+  page.rightName.replaceChildren(...caption(panels.right));
 }
 
 function showState(page, entries, entry) {
@@ -142,7 +153,6 @@ function showPartnerFacts(page, partner, rows, actions) {
       el('div', { class: 'partner-row' }, rows.slice(0, 6).map(row => el('button', {
         type: 'button', text: `${row.id}: ${row.partners[partner]}`,
         onclick: () => actions.onPocket(row) })))]));
-  page.closeName.textContent = `${partner} and the pockets it reaches`;
   page.canvas.setAttribute('aria-label', `${partner} in place on the ring, with the ${rows.length} pockets its atoms reach.`);
 }
 
@@ -178,7 +188,6 @@ function showFacts(page, row, partner, places, actions) {
         : PARTNERS.some(one => one.source === row.entry)
           ? `No partner bound in ${row.entry} reaches this pocket.`
           : `No partner protein is bound in ${row.entry}, so none can reach it. Switch to another structure above to see where one sits.` })]));
-  page.closeName.textContent = partner ? `The cast of the pocket, with ${partner} over it` : 'The cast of the pocket on its own';
   page.canvas.setAttribute('aria-label', `Mcm${row.subunit} pocket ${row.pocket} on the ring, and alone.${partner ? ` ${partner} is shown in place.` : ''}`);
 }
 
@@ -262,4 +271,4 @@ function showMessage(page, text) {
   page.message.hidden = text === '';
 }
 
-export { buildPage, showStep, showState, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale, showMessage };
+export { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale, showMessage };

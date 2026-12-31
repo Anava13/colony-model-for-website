@@ -161,6 +161,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual(by_id["7P5Z", "M4-001", 1]["partners"]["Cdc7"], 17)
         self.assertEqual(by_id["7P5Z", "M2-010", 2]["partners"]["Dbf4"], 19)
         self.assertEqual(by_id["3JC5", "M2-005", 1]["partners"]["Cdc45"], 121)
+        self.assertEqual(by_id["3JC5", "M2-005", 1]["volume"], 3150)
         fate = by_id["5BK4", "M5-018", 1]["states"]["3JC5"]
         self.assertEqual((fate["kept"], fate["relation"], fate["changed"]), (1.66, "divided", "beyond error"))
 
@@ -174,18 +175,28 @@ class BrowserPages(unittest.TestCase):
         self.assertIn("Nine pockets do change beyond that error", (ROOT / "index.html").read_text())
         self.assertIn("nine in all because M5-018 is on both lists",
                       (ROOT / "browser" / "view" / "browser-view.js").read_text())
-        self.assertIn("eight other pockets move that far", (ROOT / "browser" / "model" / "guide.js").read_text())
 
     def test_pages_say_how_often_an_unchanged_pocket_is_marked(self):
         """The 1.57-fold cutoff is the 95th percentile, so one unchanged pocket in twenty passes it."""
         compared = len(json.loads((ROOT / "data" / "states" / "details.json").read_text())["7P5Z"])
         self.assertEqual(compared, 150)
         for text in ((ROOT / "index.html").read_text(),
-                     (ROOT / "browser" / "view" / "browser-view.js").read_text(),
-                     (ROOT / "browser" / "model" / "guide.js").read_text()):
+                     (ROOT / "browser" / "view" / "browser-view.js").read_text()):
             self.assertIn("one unchanged pocket in twenty", text)
         self.assertIn("about seven of the 150 compared",
                       (ROOT / "browser" / "view" / "browser-view.js").read_text())
+
+    def test_the_worked_example_is_the_largest_contact_measured(self):
+        """The guide's one partner example is the largest partner and pocket contact in the tables."""
+        rows = read_table("states/state_partners.csv")
+        largest = max(rows, key=lambda row: int(row["Partner_Atoms_Within_2A"]))
+        self.assertEqual((largest["Partner"], largest["Pocket"], largest["Partner_Atoms_Within_2A"]),
+                         ("Cdc45", "M2-005", "121"))
+        self.assertEqual(round(float(largest["Lining_Touched_Percent"])), 53)
+        guide = (ROOT / "browser" / "model" / "guide.js").read_text()
+        self.assertIn("121 of its atoms fall inside M2-005", guide)
+        self.assertIn("53% of the residues lining it", guide)
+        self.assertIn("No other placed partner reaches as far", guide)
 
     def test_page_text_matches_the_state_counts(self):
         details = self.states()

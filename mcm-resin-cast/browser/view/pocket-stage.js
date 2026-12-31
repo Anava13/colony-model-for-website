@@ -8,7 +8,7 @@ import { CLASSES, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
 const THUMB_SPAN = 54, THUMB_PIXELS = 168;      // Angstroms across every thumbnail, so sizes compare
-const GRAY = '#c9d0db', PARTNER = '#3f57b8';   // the ring drawn as glass, and a partner protein
+const GRAY = '#c9d0db';                         // the ring, drawn as glass behind everything else
 
 const VERTEX = `
 in float lining; in float touched;
@@ -73,7 +73,7 @@ function createPocketStage(canvas, files, colors) {
   const middle = new THREE.Vector3(0, firstRing.reduce((sum, chain) => sum + chain.center.y, 0) / firstRing.length, 0);
   return { draw, resize, pick, faceOn, drawThumbnail };
 
-  function draw({ view, entry, ring, subunit, pocket, partner, partners: shown, reached, coloring, yaw, pitch }) {
+  function draw({ view, entry, ring, subunit, pocket, partner, partners: shown, reached, coloring, yaw, pitch, off }) {
     // SUB-CONTROLLER: The ring on the left, one pocket or one partner on the right;
     // returns the length of 10 Angstroms on the page
     const half = Math.floor(size.width / 2);
@@ -92,6 +92,11 @@ function createPocketStage(canvas, files, colors) {
     drawPanel(half, close);
     return half * 10 / span;
 
+    function hidden(id) {
+      // MODEL: Whether the reader has switched this element off in a caption (TERMINAL)
+      return Boolean(off && off.has(id));
+    }
+
     function setColoring() {
       // VIEW: Which scheme every pocket's surface follows, and which partners it may show (TERMINAL)
       pockets.forEach(part => {
@@ -105,22 +110,23 @@ function createPocketStage(canvas, files, colors) {
       // VIEW: Glass ring, the subunit's pockets, the chosen one solid (TERMINAL)
       pockets.forEach(part => inFront(part, false));
       chains.forEach(chain => {
-        chain.group.visible = chain.entry === entry;
+        chain.group.visible = chain.entry === entry && !hidden('ring');
         paint(chain, GRAY, 0.08, 0.5);          // one glass for the whole ring, so the only color is the pocket
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
       pockets.forEach(part => {
-        part.group.visible = part.entry === entry && part.ring === ring && part.subunit === subunit;
         const isChosen = part === chosen;
+        part.group.visible = part.entry === entry && part.ring === ring && part.subunit === subunit
+          && !hidden(isChosen ? 'pocket' : 'neighbors');
         part.group.children[0].visible = true;
         part.group.children.forEach(mesh => { mesh.renderOrder = isChosen ? 0 : mesh.userData.order; });
         paint(part, colors[subunit], isChosen ? 1 : 0.16, isChosen ? 0 : 0.35);
       });
       partners.forEach(part => {
-        part.group.visible = part.name === partner;
+        part.group.visible = part.name === partner && !hidden(`partner:${part.name}`);
         part.group.children[0].visible = true;
-        paint(part, PARTNER, 0.3, 0.5);
+        paint(part, partnerColor(part.name), 0.3, 0.5);
         part.uniforms.uNearReach.value = 0;
         inFront(part, false);
       });
@@ -129,21 +135,21 @@ function createPocketStage(canvas, files, colors) {
     function showReachedOnRing() {
       // VIEW: The whole ring as glass, with the partner in place and every pocket it reaches solid (TERMINAL)
       chains.forEach(chain => {
-        chain.group.visible = chain.entry === entry;
+        chain.group.visible = chain.entry === entry && !hidden('ring');
         paint(chain, GRAY, 0.05, 0.45);
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
       pockets.forEach(part => {
-        part.group.visible = held.includes(part);
+        part.group.visible = held.includes(part) && !hidden('pocket');
         part.group.children[0].visible = true;
         part.group.children.forEach(mesh => { mesh.renderOrder = mesh.userData.order; });
         paint(part, colors[part.subunit], 1, 0);
       });
       partners.forEach(part => {
-        part.group.visible = part.name === partner;
+        part.group.visible = part.name === partner && !hidden(`partner:${part.name}`);
         part.group.children[0].visible = true;
-        paint(part, PARTNER, 0.38, 0.45);
+        paint(part, partnerColor(part.name), 0.38, 0.45);
         part.uniforms.uNearReach.value = 0;
         inFront(part, false);
       });
@@ -152,9 +158,13 @@ function createPocketStage(canvas, files, colors) {
     function showPartner() {
       // VIEW: The partner alone, with the pockets its atoms reach (TERMINAL)
       chains.forEach(chain => { chain.group.visible = false; chain.uniforms.uBehindOn.value = 0; });
-      pockets.forEach(part => { part.group.visible = held.includes(part); });
+      pockets.forEach(part => { part.group.visible = held.includes(part) && !hidden('pocket'); });
       held.forEach(part => paint(part, colors[part.subunit], 1, 0));
-      partners.filter(part => part.name === partner).forEach(part => { paint(part, PARTNER, 0.4, 0.4); inFront(part, false); });
+      partners.filter(part => part.name === partner).forEach(part => {
+        part.group.visible = !hidden(`partner:${part.name}`);
+        paint(part, partnerColor(part.name), 0.4, 0.4);
+        inFront(part, false);
+      });
     }
 
     function placeOnPartner() {
@@ -176,11 +186,12 @@ function createPocketStage(canvas, files, colors) {
     function showPocket() {
       // VIEW: The pocket against the piece of protein it sits on, so the two read apart (TERMINAL)
       chains.forEach(chain => { chain.group.visible = false; chain.uniforms.uBehindOn.value = 0; });
-      pockets.forEach(part => { part.group.visible = part === chosen; });
+      pockets.forEach(part => { part.group.visible = part === chosen && !hidden('pocket'); });
       paint(chosen, colors[subunit], 1, 0);
       inFront(chosen, true);              // the cast is the subject here: the partner's glass never hides it
       partners.filter(part => part.name === partner).forEach(part => {
-        paint(part, PARTNER, 0.38, 0.45);   // blue glass over the cast, which is drawn in front of it
+        part.group.visible = !hidden(`partner:${part.name}`);
+        paint(part, partnerColor(part.name), 0.38, 0.45);   // glass over the cast, which is drawn in front of it
         part.uniforms.uNear.value.copy(chosen.center);
         part.uniforms.uNearReach.value = chosen.reach * 1.05;
         inFront(part, false);
@@ -205,7 +216,8 @@ function createPocketStage(canvas, files, colors) {
       const across = reach * Math.max(1, aspect), up = reach * Math.max(1, 1 / aspect);
       Object.assign(close, { left: -across, right: across, top: up, bottom: -up });
       close.updateProjectionMatrix();
-      close.position.copy(chosen.center).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw + Math.PI), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw + Math.PI)).multiplyScalar(200));
+      close.position.copy(chosen.center).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch),
+        Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(200));
       close.lookAt(chosen.center);
       close.updateMatrixWorld();
       return 2 * across;
@@ -290,6 +302,12 @@ function createPocketStage(canvas, files, colors) {
   }
 
   // === SHARED FUNCTIONS ===
+
+  function partnerColor(name) {
+    // MODEL: The color one partner is drawn in, which its caption word repeats (TERMINAL)
+    const entry = PARTNERS.find(one => one.name === name);
+    return entry ? entry.color : GRAY;
+  }
 
   function createRenderer(target) {
     // VIEW: A WebGL renderer; throws when the browser has no WebGL 2 (TERMINAL)
