@@ -21,14 +21,29 @@ async function loadCatalog(url) {
   return rows;
 }
 
-function listPockets(catalog, subunit, order, onlyPartners) {
-  // MODEL: One subunit's pockets in the chosen order (TERMINAL)
+function listPockets(catalog, subunit, order, onlyPartners, shown = []) {
+  // MODEL: One subunit's pockets in the chosen order, kept to the partners switched on (TERMINAL)
   const compare = {
     volume: (a, b) => b.volume - a.volume || a.pocket - b.pocket,
     atoms: (a, b) => b.atoms - a.atoms || b.volume - a.volume,
     number: (a, b) => a.pocket - b.pocket
   }[order];
-  return catalog.filter(row => row.subunit === subunit && (!onlyPartners || row.atoms > 0)).sort(compare);
+  return catalog.filter(row => row.subunit === subunit && reaches(row, onlyPartners, shown)).sort(compare);
+}
+
+function reaches(row, onlyPartners, shown) {
+  // MODEL: Whether a pocket passes the partner filter (TERMINAL)
+  if (shown.length) return shown.some(name => name in row.partners);
+  return !onlyPartners || row.atoms > 0;
+}
+
+function countPockets(catalog, onlyPartners, shown) {
+  // MODEL: Pockets left on each subunit under the current filter (TERMINAL)
+  const counts = {};
+  catalog.forEach(row => {
+    counts[row.subunit] = (counts[row.subunit] || 0) + (reaches(row, onlyPartners, shown) ? 1 : 0);
+  });
+  return counts;
 }
 
 function findPocket(catalog, subunit, pocket) {
@@ -36,4 +51,4 @@ function findPocket(catalog, subunit, pocket) {
   return catalog.find(row => row.subunit === subunit && row.pocket === pocket);
 }
 
-export { ORDERS, loadCatalog, listPockets, findPocket };
+export { ORDERS, loadCatalog, listPockets, countPockets, findPocket };

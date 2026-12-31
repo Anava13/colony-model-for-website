@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 from scipy import ndimage
 
-from meshing import ATOM_RADIUS, CENTER, mesh_field, pack_scene, surface_chain
+from meshing import ATOM_RADIUS, CENTER, mesh_field, pack_scene, smooth_voxels, surface_chain
 from shared import RING_CHAINS, SECOND_RING_CHAINS, read_cif_atoms
 
 RADIUS, HALF_HEIGHT = 88.75, 115.8
@@ -94,15 +94,6 @@ def main():
     def build_meshes(chains, voxels, origin, channel):
         """SUB-CONTROLLER: One mesh per chain, pocket, the DNA and the channel"""
 
-        def smooth_voxels(indices):
-            """MODEL: Smoothed voxels, and the level that keeps their volume (TERMINAL)"""
-            corner = indices.min(axis=0) - 3
-            field = np.zeros(np.ptp(indices, axis=0) + 7, dtype=np.float32)
-            field[tuple((indices - corner).T)] = 1
-            field = ndimage.gaussian_filter(field, 0.8)
-            ranked = np.sort(field.ravel())[::-1]
-            return field, corner + origin, float(ranked[len(indices) - 1:len(indices) + 1].mean())
-
         parts = []
         for ring, names in ((1, {c: c for c in RING_CHAINS}), (2, SECOND_RING_CHAINS)):
             for subunit, name in names.items():
@@ -113,11 +104,11 @@ def main():
         parts.append(({"kind": "dna"}, mesh_field(field, corner, -ATOM_RADIUS, CHAIN_TRIANGLES)))
         for subunit, number in np.unique(voxels[:, :2], axis=0):
             chosen = voxels[(voxels[:, 0] == subunit) & (voxels[:, 1] == number), 2:]
-            field, corner, level = smooth_voxels(chosen)
+            field, corner, level = smooth_voxels(chosen, origin)
             budget = int(np.clip(5 * len(chosen) ** (2 / 3), 40, 1800))
             parts.append(({"kind": "pocket", "subunit": int(subunit), "pocket": int(number),
                            "volume": len(chosen)}, mesh_field(field, corner, level, budget)))
-        field, corner, level = smooth_voxels(np.argwhere(channel))
+        field, corner, level = smooth_voxels(np.argwhere(channel), origin)
         parts.append(({"kind": "channel", "volume": int(channel.sum())},
                       mesh_field(field, corner, level, 6000)))
         return parts

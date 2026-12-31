@@ -4,14 +4,18 @@
    change what is drawn. It holds no page state. */
 
 import * as THREE from '../../vendor/three.module.min.js';
+import { CLASSES, PARTNERS, TRIM, CUT_REACH, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
 const THUMB_SPAN = 54, THUMB_PIXELS = 168;      // Angstroms across every thumbnail, so sizes compare
 const GRAY = '#c9d0db', PARTNER = '#5f7088';
 
 const VERTEX = `
+in float lining; in float touched;
 out vec3 vNormal, vView, vPlace;
+out float vLining, vTouched;
 void main() {
+  vLining = lining; vTouched = touched;
   vec4 place = modelMatrix * vec4(position, 1.0);
   vPlace = place.xyz; vNormal = normal;
   vView = isOrthographic ? vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : cameraPosition - place.xyz;
@@ -21,19 +25,36 @@ void main() {
 const FRAGMENT = `
 precision highp float;
 in vec3 vNormal, vView, vPlace;
-uniform vec3 uTint, uNear; uniform float uSolid, uRim, uNearReach;
+in float vLining, vTouched;
+uniform vec3 uTint, uNear, uCutTint; uniform float uSolid, uRim, uNearReach, uMarkCut;
+uniform vec3 uClassColors[4], uPartnerColors[5];
+uniform int uColoring;                 // 0 one color, 1 amino acid class, 2 charge, 3 partner contact
+uniform float uPartnerShown[5];
+uniform vec3 uTrim; uniform float uCutReach;
 out vec4 outColor;
 void main() {
   if (uNearReach > 0.0 && distance(vPlace, uNear) > uNearReach) discard;   // close up, keep the partner near the pocket
   vec3 v = normalize(vView), n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
+  vec3 tint = uTint;
+  int lining = int(vLining + 0.5);
+  if (uColoring == 1) tint = uClassColors[lining];
+  else if (uColoring == 2) tint = lining == 2 ? uClassColors[2] : lining == 3 ? uClassColors[3] : uCutTint;
+  else if (uColoring == 3) {
+    tint = uCutTint;
+    int touched = int(vTouched + 0.5);
+    for (int i = 0; i < 5; i++) if (uPartnerShown[i] > 0.5 && (touched & (1 << i)) != 0) tint = uPartnerColors[i];
+  }
+  // The outer face of a pocket is where the cast was cut, so it carries no shape of the protein
+  float out_of = max(max(length(vPlace.xz) - uTrim.x, uTrim.y - vPlace.y), vPlace.y - uTrim.z) + uCutReach;
+  if (uMarkCut > 0.5 && out_of > 0.0) tint = mix(tint, vec3(0.88, 0.89, 0.91), 0.75 * min(1.0, out_of / uCutReach));
   vec3 right = normalize(cross(vec3(0, 1, 0), v) + 1e-5);
   vec3 key = normalize(v * 0.7 + vec3(0, 0.9, 0) - right * 0.6);
   float light = 0.52 + 0.2 * n.y + 0.42 * max(dot(n, key), 0.0);
   float shine = pow(max(dot(n, normalize(key + v)), 0.0), 40.0) * 0.18;
-  outColor = vec4(uTint * light + shine, uSolid + uRim * pow(1.0 - max(dot(n, v), 0.0), 2.0));
+  outColor = vec4(tint * light + shine, uSolid + uRim * pow(1.0 - max(dot(n, v), 0.0), 2.0));
 }`;
 
-function createPocketStage(canvas, sceneFile, partnerFile, colors) {
+function createPocketStage(canvas, sceneFile, partnerFile, marks, colors) {
   // CONTROLLER: Build the scene once, then hand back the functions that draw it
   THREE.ColorManagement.enabled = false;
   const size = { width: 1, height: 1 };
@@ -49,7 +70,8 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
   const middle = new THREE.Vector3(0, chains.reduce((sum, chain) => sum + chain.center.y, 0) / chains.length, 0);
   return { draw, resize, pick, faceOn, drawThumbnail };
 
-  function draw({ subunit, pocket, partner, yaw, pitch }) {
+  function draw({ subunit, pocket, partner, partners: shown, coloring, markCut, yaw, pitch }) {
+    setColoring();
     // SUB-CONTROLLER: Ring on the left, the chosen pocket on the right; returns the length of 10 Angstroms on the page
     const half = Math.floor(size.width / 2);
     const chosen = pockets.find(part => part.subunit === subunit && part.pocket === pocket);
@@ -63,6 +85,16 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
     const span = placeClose();
     drawPanel(half, close);
     return half * 10 / span;
+
+    function setColoring() {
+      // VIEW: Which scheme every pocket's surface follows, and which partners it may show (TERMINAL)
+      pockets.forEach(part => {
+        const isChosen = part.subunit === subunit && part.pocket === pocket;
+        part.uniforms.uColoring.value = isChosen ? ['subunit', 'class', 'charge', 'contact'].indexOf(coloring) : 0;
+        part.uniforms.uMarkCut.value = isChosen && markCut ? 1 : 0;
+        PARTNERS.forEach((entry, i) => { part.uniforms.uPartnerShown.value[i] = shown.includes(entry.name) ? 1 : 0; });
+      });
+    }
 
     function showRing() {
       // VIEW: Glass ring, the subunit's pockets, the chosen one solid (TERMINAL)
@@ -89,10 +121,10 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
       // VIEW: The chosen pocket, clear enough to see a partner inside it (TERMINAL)
       chains.forEach(chain => { chain.group.visible = false; });
       pockets.forEach(part => { part.group.visible = part === chosen; });
-      paint(chosen, colors[subunit], partner ? 0.5 : 1, partner ? 0.4 : 0);
-      chosen.group.children.forEach(mesh => { mesh.renderOrder = partner ? 9 : 0; });
+      paint(chosen, colors[subunit], 1, 0);
+      chosen.group.children.forEach(mesh => { mesh.renderOrder = 0; });
       partners.filter(part => part.name === partner).forEach(part => {
-        paint(part, PARTNER, 1, 0);
+        paint(part, PARTNER, 0.28, 0.35);   // a shell over the pocket, so the surface below it stays visible
         part.uniforms.uNear.value.copy(chosen.center);
         part.uniforms.uNearReach.value = chosen.reach * 1.05;
       });
@@ -116,7 +148,7 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
       const across = reach * Math.max(1, aspect), up = reach * Math.max(1, 1 / aspect);
       Object.assign(close, { left: -across, right: across, top: up, bottom: -up });
       close.updateProjectionMatrix();
-      close.position.copy(chosen.center).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(200));
+      close.position.copy(chosen.center).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw + Math.PI), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw + Math.PI)).multiplyScalar(200));
       close.lookAt(chosen.center);
       close.updateMatrixWorld();
       return 2 * across;
@@ -134,11 +166,12 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
     // VIEW: One pocket as seen from outside the ring, at the scale every thumbnail shares (TERMINAL)
     const part = pockets.find(entry => entry.subunit === subunit && entry.pocket === pocket);
     const camera = new THREE.OrthographicCamera(-THUMB_SPAN / 2, THUMB_SPAN / 2, THUMB_SPAN / 2, -THUMB_SPAN / 2, 0, 600);
-    camera.position.copy(part.center).add(new THREE.Vector3(part.center.x, 0, part.center.z).setLength(280)).add(new THREE.Vector3(0, 60, 0));
+    camera.position.copy(part.center).add(new THREE.Vector3(part.center.x, 0, part.center.z).setLength(-280)).add(new THREE.Vector3(0, 60, 0));
     camera.lookAt(part.center);
     const material = part.group.children[1].material.clone();
-    material.uniforms = { uTint: { value: new THREE.Color(colors[subunit]) }, uSolid: { value: 1 }, uRim: { value: 0 },
-      uNear: { value: new THREE.Vector3() }, uNearReach: { value: 0 } };
+    material.uniforms = { ...part.uniforms, uTint: { value: new THREE.Color(colors[subunit]) },
+      uSolid: { value: 1 }, uRim: { value: 0 }, uNearReach: { value: 0 },
+      uColoring: { value: 0 }, uMarkCut: { value: 0 } };
     const alone = new THREE.Scene().add(new THREE.Mesh(part.geometry, material));
     thumbnails.clear();
     thumbnails.render(alone, camera);
@@ -178,8 +211,13 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
   }
 
   function collectPockets() {
-    // MODEL: Every pocket, in front of the glass (TERMINAL)
-    return sceneFile.parts.filter(part => part.kind === 'pocket').map(part => createPart(part, 3));
+    // MODEL: Every pocket, in front of the glass, with its surface marks (TERMINAL)
+    let point = 0;
+    return sceneFile.parts.filter(part => part.kind === 'pocket').map(part => {
+      const mine = marks.subarray(point * 2, (point + part.points) * 2);
+      point += part.points;
+      return createPart(part, 3, mine);
+    });
   }
 
   function collectPartners() {
@@ -198,15 +236,22 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
     return made;
   }
 
-  function createPart(part, order) {
+  function createPart(part, order, mine) {
     // MODEL: A mesh that writes depth, then one that colors only the nearest surface (TERMINAL)
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(part.positions, 3));
     geometry.setIndex(new THREE.BufferAttribute(part.indices, 1));
+    geometry.setAttribute('lining', markAttribute(part.points, mine, 0));
+    geometry.setAttribute('touched', markAttribute(part.points, mine, 1));
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const uniforms = { uTint: { value: new THREE.Color() }, uSolid: { value: 1 }, uRim: { value: 0 },
-      uNear: { value: new THREE.Vector3() }, uNearReach: { value: 0 } };
+      uNear: { value: new THREE.Vector3() }, uNearReach: { value: 0 },
+      uColoring: { value: 0 }, uMarkCut: { value: 0 }, uCutTint: { value: new THREE.Color(NEUTRAL) },
+      uClassColors: { value: CLASSES.map(entry => new THREE.Color(entry.color)) },
+      uPartnerColors: { value: PARTNERS.map(entry => new THREE.Color(entry.color)) },
+      uPartnerShown: { value: PARTNERS.map(() => 0) },
+      uTrim: { value: new THREE.Vector3(TRIM.radius, TRIM.low, TRIM.high) }, uCutReach: { value: CUT_REACH } };
     const shared = { glslVersion: THREE.GLSL3, vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, side: THREE.DoubleSide, transparent: true };
     const depth = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ ...shared, colorWrite: false }));
     const color = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ ...shared, depthFunc: THREE.LessEqualDepth }));
@@ -216,6 +261,13 @@ function createPocketStage(canvas, sceneFile, partnerFile, colors) {
     scene.add(group);
     const box = new THREE.Box3().setFromBufferAttribute(geometry.getAttribute('position'));
     return { ...part, geometry, uniforms, group, center: box.getCenter(new THREE.Vector3()), reach: box.getSize(new THREE.Vector3()).length() / 2 };
+  }
+
+  function markAttribute(points, mine, column) {
+    // MODEL: One value per surface point, zero where the file has no marks (TERMINAL)
+    const values = new Float32Array(points);
+    if (mine) for (let i = 0; i < points; i++) values[i] = mine[i * 2 + column];
+    return new THREE.BufferAttribute(values, 1);
   }
 
   function paint(part, tint, solid, rim) {

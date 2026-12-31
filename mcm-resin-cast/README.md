@@ -45,6 +45,7 @@ pipeline/correct_pockets.py       corrects the axes and counts voxels on atoms
 pipeline/intersect_partners.py    places known partners and finds the pockets they reach
 pipeline/build_scene.py           turns the pockets, protein and cast into the page's 3D file
 pipeline/build_browser.py         measures each pocket and places the partners for the pocket browser
+pipeline/line_pockets.py          the residues lining each pocket, and the chemistry comparison
 pipeline/meshing.py               surface and file functions shared by the two build scripts
 pipeline/shared.py                functions the scripts share
 data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
@@ -52,9 +53,13 @@ data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coo
                                   too narrow for a water molecule are drawn closed in the cast)
 data/pocket_details.json          volume, water access, edge contact and partner atoms per pocket
 data/partners.bin.gz              surfaces of the placed partners (no atom coordinates)
+data/pocket_surface.bin.gz        per surface point: nearest amino acid class, and partners within 4 A
 results/pocket_summary.csv        volume, center and clash counts per pocket
 results/pocket_intersections.csv  partner atoms in each pocket
 results/partner_check.csv         pocket overlaps next to the contacts in each partner's own structure
+results/pocket_residues.csv       the residues lining each pocket, with the voxels each one faces
+results/pocket_chemistry.csv      each pocket's lining as shares of four amino acid classes
+results/chemistry_compare.csv     occupied pockets against the rest
 tests/test_pipeline.py            tests of the fitting code and the result tables
 index.html, cast.css              the page
 preview.jpg                       picture of the lesson for pages that link to it
@@ -97,7 +102,36 @@ python pipeline/build_browser.py --pockets data/pockets.npz --structures <folder
 ```
 
 Its guide names pockets by number in `pockets/model/guide.js`, so a new segmentation
-needs new guide text.
+needs new guide text. The residue tables and the comparison come from:
+
+```
+python pipeline/line_pockets.py --pockets data/pockets.npz --structures <folder> --intersections results/pocket_intersections.csv --out results
+```
+
+## Chemistry of the occupied pockets
+
+Cdc45, PSF2, PSF3, Cdc7 and Dbf4 reach 41 of the 475 pockets. Those 41 are the pockets
+that a protein is known to sit in, so their lining is a sample of real interface, and the
+other 434 are a background. Each residue is weighted by the number of pocket voxels it
+faces, and the four classes are exclusive, so a pocket's shares add to 100.
+
+| | Occupied, median | Other, median | p | After Holm | Against pockets of a similar size |
+|---|---|---|---|---|---|
+| Hydrophobic | 36.0% | 44.5% | 0.020 | 0.098 | 0.055 |
+| Polar | 29.4% | 23.9% | 0.63 | 0.85 | 0.81 |
+| Acidic | 8.4% | 10.4% | 0.20 | 0.60 | 0.15 |
+| Basic | 19.8% | 14.7% | 0.035 | 0.14 | 0.051 |
+| Aromatic | 9.8% | 8.7% | 0.43 | 0.85 | 0.26 |
+
+No measure separates the two sets once the five tests are counted together. The occupied
+pockets are the larger ones (median 868 against 381 cubic Angstroms), and the two measures
+that come closest, hydrophobic and basic, weaken further against pockets of a similar size.
+Both also run against what protein interfaces usually show, which is more hydrophobic and
+aromatic residues, so the lining chemistry of these 41 pockets does not mark them out.
+
+Three things limit what the comparison can find: 41 pockets against 434, pockets missing
+from the outer and end surfaces of the ring, and partner positions carried over by fitting
+one ring onto another rather than solved with Mcm2-7 from 5BK4.
 
 The captions, timing and colors are in `animation/model/chapters.js`. The page
 draws the pockets on a 1 A grid and the cast on a 2 A grid. Its channel was

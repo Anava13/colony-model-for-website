@@ -5,7 +5,7 @@
 .pocket-view::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--line); pointer-events: none; }
 .scale-bar { position: absolute; right: 14px; top: 12px; padding-top: 3px; border-top: 3px solid var(--ink); text-align: center;
              font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
-.guide-text { min-height: 330px; }
+.guide-text { min-height: 250px; }
 .pocket-facts { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.6fr; gap: 14px 30px; }
 .pocket-facts h3 { font-size: 21px; }
 .pocket-facts p { margin: 0; }
@@ -39,3 +39,14 @@
   .pocket-view canvas { aspect-ratio: 1 / 1.1; }
   .pocket-list { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: 440px; }
 }
+
+/* Color schemes and partner switches */
+.key-row { margin-top: 10px; }
+.key-row i { width: 13px; height: 13px; border-radius: 3px; }
+.cast-side .check { display: flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px; }
+.cast-side .check input { width: 17px; height: 17px; accent-color: var(--link); }
+.partner-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; }
+.partner-toggle i { width: 11px; height: 11px; border-radius: 50%; background: var(--mark); }
+.partner-toggle[aria-pressed="true"] i { background: #fff; }
+.share-bar { display: flex; height: 13px; margin: 2px 0 5px; border-radius: 3px; overflow: hidden; }
+.share-bar i { display: block; }

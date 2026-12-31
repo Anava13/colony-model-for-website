@@ -120,6 +120,30 @@ class CommittedResults(unittest.TestCase):
         self.assertEqual(details[5, 55]["open"], 0)
         self.assertEqual(sum(row["open"] < 10 for row in rows), 9)
 
+    def test_surface_marks_cover_every_pocket_point(self):
+        content = gzip.decompress((ROOT / "data" / "scene.bin.gz").read_bytes())
+        length = int(np.frombuffer(content, "<u4", 1)[0])
+        header = json.loads(content[4:4 + length])
+        points = sum(part["points"] for part in header["parts"] if part["kind"] == "pocket")
+        marks = np.frombuffer(gzip.decompress((ROOT / "data" / "pocket_surface.bin.gz").read_bytes()), np.uint8)
+        self.assertEqual(len(marks), 2 * points)
+        self.assertEqual(set(np.unique(marks.reshape(-1, 2)[:, 0]).tolist()), {0, 1, 2, 3})
+        self.assertLess(marks.reshape(-1, 2)[:, 1].max(), 32)   # five partners, one bit each
+
+    def test_every_pocket_has_lining_and_classes(self):
+        rows = json.loads((ROOT / "data" / "pocket_details.json").read_text())
+        for row in rows:
+            self.assertTrue(row["lining"], row)
+            self.assertEqual(len(row["classes"]), 4)
+            self.assertAlmostEqual(sum(row["classes"]), 100, delta=2)
+
+    def test_chemistry_table_covers_every_pocket(self):
+        rows = read_table("pocket_chemistry.csv")
+        self.assertEqual(len(rows), 475)
+        self.assertEqual(sum(int(row["Partner_Atoms"]) > 0 for row in rows), 41)
+        for row in read_table("chemistry_compare.csv"):
+            self.assertGreater(float(row["Holm_P_Value"]), 0.05, row["Measure"])
+
 
 if __name__ == "__main__":
     unittest.main()

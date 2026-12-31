@@ -4,11 +4,24 @@
 import { SUBUNIT_COLORS } from '../../animation/model/chapters.js';
 import { loadSceneFile } from '../../animation/model/scene-file.js';
 import { GUIDE } from '../model/guide.js';
-import { ORDERS, loadCatalog, listPockets, findPocket } from '../model/catalog.js';
+import { ORDERS, loadCatalog, listPockets, countPockets, findPocket } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
-import { buildPage, showStep, showFacts, showList, markCard, showScale, showMessage } from '../view/browser-view.js';
+import { PARTNERS } from '../model/palette.js';
+import { buildPage, showStep, showColoring, showFacts, showList, markCard, showScale, showMessage } from '../view/browser-view.js';
 
 const DATA = name => new URL(`../../data/${name}`, import.meta.url);
+
+async function loadMarks(url) {
+  // MODEL: Two bytes for each point of each pocket surface (TERMINAL)
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`The surface marks did not load (${response.status}).`);
+  const packed = await response.arrayBuffer();
+  const start = new Uint8Array(packed, 0, 2);
+  const zipped = start[0] === 0x1f && start[1] === 0x8b;   // a server may have unzipped it already
+  return new Uint8Array(zipped
+    ? await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    : packed);
+}
 const SUBUNITS = [{ subunit: 2, count: 108 }, { subunit: 3, count: 97 }, { subunit: 4, count: 40 },
   { subunit: 5, count: 114 }, { subunit: 6, count: 63 }, { subunit: 7, count: 53 }];
 const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
@@ -16,27 +29,33 @@ const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
 async function startBrowser(root) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { step: 0, subunit: 0, pocket: 0, partner: null, order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
+  const state = { step: 0, subunit: 0, pocket: 0, partner: null, partners: [], coloring: 'subunit', markCut: true,
+    order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
   const page = buildPage(root, GUIDE, ORDERS, SUBUNITS, SUBUNIT_COLORS, {
     onStep: goToStep,
     onBack: () => goToStep(state.step - 1),
     onNext: () => goToStep(state.step + 1),
     onSubunit: subunit => { state.only = false; browse(subunit); },
     onOrder: order => { state.order = order; refreshList(); },
-    onOnly: only => { state.only = only; browse(state.subunit); }
+    onOnly: only => { state.only = only; browse(state.subunit); },
+    onColoring: coloring => { state.coloring = coloring; refreshColoring(); refresh(); },
+    onCut: markCut => { state.markCut = markCut; refreshColoring(); refresh(); },
+    onPartner: name => togglePartner(name)
   });
   let stage = null, catalog = null;
   showStep(page, GUIDE, 0);
   try {
-    const [scene, partners, rows] = await Promise.all([
-      loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')), loadCatalog(DATA('pocket_details.json'))]);
+    const [scene, partners, marks, rows] = await Promise.all([
+      loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')),
+      loadMarks(DATA('pocket_surface.bin.gz')), loadCatalog(DATA('pocket_details.json'))]);
     catalog = rows;
-    stage = createPocketStage(page.canvas, scene, partners, SUBUNIT_COLORS);
+    stage = createPocketStage(page.canvas, scene, partners, marks, SUBUNIT_COLORS);
   } catch (error) {
     showMessage(page, `The 3D view could not start. ${error.message}`);
     return;
   }
   showMessage(page, '');
+  refreshColoring();
   goToStep(0);
   new ResizeObserver(fitStage).observe(page.canvas);
   watchPointer();
@@ -56,7 +75,7 @@ async function startBrowser(root) {
   function browse(subunit) {
     // SUB-CONTROLLER: Open one subunit at the first pocket of its list
     if (!stage) return;
-    const rows = listPockets(catalog, subunit, state.order, state.only);
+    const rows = chosenList(subunit);
     if (rows.length) { state.listing = 0; chooseFreely(subunit, rows[0].pocket); }
     else { state.subunit = subunit; refreshList(); }
   }
@@ -72,9 +91,11 @@ async function startBrowser(root) {
 
   function choose(subunit, pocket, partner) {
     // SUB-CONTROLLER: Bring the pictures, facts and list to one pocket
-    const listed = `${subunit} ${state.only}`;
+    const listed = `${subunit} ${state.only} ${state.partners}`;
     const moved = subunit !== state.subunit || pocket !== state.pocket;
-    Object.assign(state, { subunit, pocket, partner });
+    Object.assign(state, { subunit, pocket });
+    const inside = findPocket(catalog, subunit, pocket).partners;
+    state.partner = partner || state.partners.find(name => name in inside) || null;
     if (listed !== state.listing) { state.listing = listed; refreshList(); }
     else markCard(page, pocket);
     refreshFacts();
@@ -82,17 +103,45 @@ async function startBrowser(root) {
     else refresh();
   }
 
+  function togglePartner(name) {
+    // SUB-CONTROLLER: Switch one partner on or off, and show where it touches the surface
+    state.partners = state.partners.includes(name)
+      ? state.partners.filter(entry => entry !== name) : [...state.partners, name];
+    if (state.partners.length && state.coloring === 'subunit') state.coloring = 'contact';
+    if (!state.partners.length && state.coloring === 'contact') state.coloring = 'subunit';
+    refreshColoring();
+    browse(bestSubunit());
+    
+  }
+
+  function bestSubunit() {
+    // MODEL: The subunit to show: the one in front if the filter leaves it any, else the fullest
+    const counts = countPockets(catalog, state.only, state.partners);
+    if (counts[state.subunit]) return state.subunit;
+    return Number(Object.keys(counts).reduce((best, key) => (counts[key] > counts[best] ? key : best), '2'));
+  }
+
+  function chosenList(subunit) {
+    // MODEL: The pockets the list shows for one subunit
+    return listPockets(catalog, subunit, state.order, state.only, state.partners);
+  }
+
+  function refreshColoring() {
+    // SUB-CONTROLLER: Bring the scheme buttons and the key to the current choice
+    showColoring(page, state.coloring, state.partners, state.markCut);
+  }
+
   function refreshFacts() {
     // SUB-CONTROLLER: Facts for the chosen pocket, with its buttons
     showFacts(page, findPocket(catalog, state.subunit, state.pocket), state.partner, {
       onPrevious: () => stepThroughList(-1),
       onFollowing: () => stepThroughList(1),
-      onPartner: name => { state.partner = state.partner === name ? null : name; refreshFacts(); refresh(); }
+      onPartner: name => togglePartner(name)
     });
 
     function stepThroughList(move) {
       // SUB-CONTROLLER: The pocket before or after this one, wrapping at the ends
-      const rows = listPockets(catalog, state.subunit, state.order, state.only);
+      const rows = chosenList(state.subunit);
       const place = rows.findIndex(row => row.pocket === state.pocket);
       chooseFreely(state.subunit, rows[(place + move + rows.length) % rows.length].pocket);
     }
@@ -102,8 +151,9 @@ async function startBrowser(root) {
     // SUB-CONTROLLER: Rebuild the list, then draw its pictures a few at a time
     if (!stage) return;
     const { subunit } = state;
-    const rows = listPockets(catalog, subunit, state.order, state.only);
-    const waiting = showList(page, rows, subunit, state.only, pocket => chooseFreely(subunit, pocket));
+    const rows = chosenList(subunit);
+    const waiting = showList(page, rows, subunit, countPockets(catalog, state.only, state.partners),
+      state.only, state.partners, pocket => chooseFreely(subunit, pocket));
     const [first] = waiting;
     markCard(page, state.pocket);
     requestAnimationFrame(drawSome);

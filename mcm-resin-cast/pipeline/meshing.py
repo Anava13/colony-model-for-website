@@ -24,6 +24,16 @@ def surface_chain(atoms):
     return ndimage.gaussian_filter(-ndimage.distance_transform_edt(empty), 1.0), corner
 
 
+def smooth_voxels(indices, origin):
+    """MODEL: Smoothed voxels, and the level that keeps their volume (TERMINAL)"""
+    corner = indices.min(axis=0) - 3
+    field = np.zeros(np.ptp(indices, axis=0) + 7, dtype=np.float32)
+    field[tuple((indices - corner).T)] = 1
+    field = ndimage.gaussian_filter(field, 0.8)
+    ranked = np.sort(field.ravel())[::-1]
+    return field, corner + origin, float(ranked[len(indices) - 1:len(indices) + 1].mean())
+
+
 def mesh_field(field, corner, level, triangles):
     """MODEL: Surface at one level, simplified and centered (TERMINAL)"""
     points, faces, _, _ = marching_cubes(field, level)
