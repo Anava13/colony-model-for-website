@@ -8,10 +8,11 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { MESH_VERTEX, MESH_FRAGMENT, CAST_VERTEX, CAST_FRAGMENT } from './shaders.js';
 
 const POCKET_SPREAD = 34, NUT_SPREAD = 20;   // Angstroms the pieces move out at the end
+const CAN_RADIUS = 88.75, MCM_HULL = 79, NUT_HULL = 66;   // Angstroms from the axis
 const DNA_TRAVEL = 330;                      // Angstroms the DNA slides out of the channel
 const HALF_HEIGHT = 130, HALF_WIDTH = 104, FIELD_OF_VIEW = 26;
 
-function createStage(canvas, sceneFile, colors, wedges) {
+function createStage(canvas, sceneFile, colors) {
   // CONTROLLER: Build the scene, then hand back the functions that draw it
   THREE.ColorManagement.enabled = false;
   const renderer = createRenderer();
@@ -23,7 +24,7 @@ function createStage(canvas, sceneFile, colors, wedges) {
   pockets.material.uniforms.uPocketLayer.value = 1;
   pockets.material.side = THREE.DoubleSide;
   const centers = collectCenters();
-  const cast = createCast(closed, collectWedges());
+  const cast = createCast(closed, createNutMap());
   return { draw, resize };
 
   function draw(scene, turn) {
@@ -37,7 +38,7 @@ function createStage(canvas, sceneFile, colors, wedges) {
     if (scene.mcm.object > 0 || scene.mcm.ghost > 0) drawLayer(protein, mcm, scene.mcm.dna * DNA_TRAVEL);
     if (scene.core > -116) drawLayer(pockets, mcm, scene.mcm.spread * POCKET_SPREAD);
     drawCast(mcm, scene.mcm, true);
-    const places = scene.onWedges ? locateWedges(mcm) : locateSubunits(mcm);
+    const places = locateSubunits(mcm);
     const callouts = locateCallouts(mcm, 'mcm');
     if (scene.nuts.object > 0 || scene.nuts.resin > 0) {
       const half = Math.round(width / 2);
@@ -53,12 +54,12 @@ function createStage(canvas, sceneFile, colors, wedges) {
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       camera.aspect = panel.width / panel.height;
       camera.updateProjectionMatrix();
-      const distance = Math.max(HALF_HEIGHT / slope, HALF_WIDTH / (slope * camera.aspect)) * scene.zoom + 70;
+      const distance = Math.max(HALF_HEIGHT / slope, HALF_WIDTH / (slope * camera.aspect)) + 70;
       const yaw = scene.yaw + turn.yaw;
       const pitch = Math.max(-1.5, Math.min(1.5, scene.pitch + turn.pitch));
-      camera.position.set(distance * Math.cos(pitch) * Math.cos(yaw), scene.aim + distance * Math.sin(pitch),
+      camera.position.set(distance * Math.cos(pitch) * Math.cos(yaw), distance * Math.sin(pitch),
         distance * Math.cos(pitch) * Math.sin(yaw));
-      camera.lookAt(0, scene.aim, 0);
+      camera.lookAt(0, 0, 0);
       camera.updateMatrixWorld();
     }
 
@@ -93,16 +94,26 @@ function createStage(canvas, sceneFile, colors, wedges) {
       u.uStream.value = scene.stream;
       u.uCut.value = scene.cut;
       u.uWall.value = scene.wall;
-      u.uDivide.value = scene.divide;
+      u.uTrim.value = scene.trim;
+      placeBall(u, sceneFile.rolling[showsProtein ? 'mcm' : 'nuts']);
       u.uResin.value = state.resin;
       u.uLevel.value = state.level;
-      u.uFloor.value = state.floor;
-      u.uRadius.value = state.radius;
-      u.uSectors.value = state.sectors;
+      u.uFloor.value = -115.8;
+      u.uRadius.value = Math.min(CAN_RADIUS, (showsProtein ? MCM_HULL : NUT_HULL) + scene.trim);   // march no wider than the resin left
+      u.uSectors.value = showsProtein ? 0 : state.sectors;
       renderer.setRenderTarget(null);
       renderer.setViewport(panel.x, 0, panel.width, panel.height);
       renderer.render(cast.scene, camera);
       renderer.setViewport(0, 0, canvasSize.width, canvasSize.height);
+    }
+
+    function placeBall(u, { height, path }) {
+      // VIEW: Put the rolling ball where it rests on this object at the current turn (TERMINAL)
+      const turn = ((scene.roll / (2 * Math.PI)) % 1 + 1) % 1 * path.length;
+      const before = Math.floor(turn), after = (before + 1) % path.length;
+      const reach = path[before] + (path[after] - path[before]) * (turn - before);
+      u.uBallShow.value = scene.ball;
+      u.uBall.value.set(reach * Math.cos(scene.roll), height, reach * Math.sin(scene.roll), sceneFile.rolling.radius);
     }
 
     function locateCallouts(panel, picture) {
@@ -110,16 +121,6 @@ function createStage(canvas, sceneFile, colors, wedges) {
       return scene.callouts.filter(callout => callout.picture === picture).map(callout => {
         const point = new THREE.Vector3(...callout.at).project(camera);
         return { text: callout.text, x: panel.x + (point.x + 1) / 2 * panel.width, y: (1 - point.y) / 2 * panel.height };
-      });
-    }
-
-    function locateWedges(panel) {
-      // MODEL: Canvas position of each wedge's name, on top of the cut block (TERMINAL)
-      return wedges.map(({ subunit, from }, i) => {
-        const to = i === wedges.length - 1 ? wedges[0].from + 360 : wedges[i + 1].from;
-        const middle = (from + to) * Math.PI / 360;
-        const point = new THREE.Vector3(66 * Math.cos(middle), scene.mcm.level, 66 * Math.sin(middle)).project(camera);
-        return { subunit, x: panel.x + (point.x + 1) / 2 * panel.width, y: (1 - point.y) / 2 * panel.height, faces: true };
       });
     }
 
@@ -158,10 +159,12 @@ function createStage(canvas, sceneFile, colors, wedges) {
   }
 
   function createClosedMap() {
-    // MODEL: The closed-space map as a 3D texture, with its place in the scene (TERMINAL)
+    // MODEL: Closed space in red and distance past the ball's limit in green, as one 3D texture (TERMINAL)
     const { cells, shape, step, origin } = sceneFile.closed;
-    const texture = new THREE.Data3DTexture(cells, ...shape);
-    texture.format = THREE.RedFormat;
+    const pairs = new Uint8Array(cells.length * 2);
+    for (let i = 0; i < cells.length; i++) { pairs[2 * i] = cells[i]; pairs[2 * i + 1] = sceneFile.trim.cells[i]; }
+    const texture = new THREE.Data3DTexture(pairs, ...shape);
+    texture.format = THREE.RGFormat;
     texture.minFilter = texture.magFilter = THREE.LinearFilter;
     texture.unpackAlignment = 1;
     texture.needsUpdate = true;
@@ -170,6 +173,16 @@ function createStage(canvas, sceneFile, colors, wedges) {
       uClosedOrigin: { value: new THREE.Vector3(...origin.map(v => v - step / 2)) },
       uClosedSize: { value: new THREE.Vector3(...shape.map(n => n * step)) }
     };
+  }
+
+  function createNutMap() {
+    // MODEL: The ball's limit around the castle nuts, as a 3D texture (TERMINAL)
+    const texture = new THREE.Data3DTexture(sceneFile.nutTrim.cells, ...sceneFile.nutTrim.shape);
+    texture.format = THREE.RedFormat;
+    texture.minFilter = texture.magFilter = THREE.LinearFilter;
+    texture.unpackAlignment = 1;
+    texture.needsUpdate = true;
+    return texture;
   }
 
   function collectProtein() {
@@ -210,14 +223,6 @@ function createStage(canvas, sceneFile, colors, wedges) {
     }));
   }
 
-  function collectWedges() {
-    // MODEL: Color and first edge of each subunit's wedge of resin (TERMINAL)
-    return {
-      tints: wedges.map(wedge => new THREE.Color(colors[wedge.subunit])),
-      turns: wedges.map(wedge => wedge.from * Math.PI / 180)
-    };
-  }
-
   function createLayer(parts, closedMap, shade) {
     // MODEL: One merged mesh with its material and render target (TERMINAL)
     const points = parts.reduce((sum, part) => sum + part.points, 0);
@@ -255,16 +260,17 @@ function createStage(canvas, sceneFile, colors, wedges) {
     return { scene: new THREE.Scene().add(mesh), material, target };
   }
 
-  function createCast(closedMap, wedgeUniforms) {
+  function createCast(closedMap, nutMap) {
     // MODEL: The full-screen pass that marches through the resin (TERMINAL)
     const uniforms = {
       ...closedMap, uUnproject: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() },
       uProteinColor: { value: protein.target.texture }, uProteinDepth: { value: protein.target.depthTexture },
       uPocketColor: { value: pockets.target.texture }, uPocketDepth: { value: pockets.target.depthTexture },
-      uShowsProtein: { value: false }, uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: 1.25 * Math.PI }, uTints: { value: wedgeUniforms.tints }, uWedgeTurns: { value: wedgeUniforms.turns }
+      uShowsProtein: { value: false }, uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: 1.25 * Math.PI }, uNutTrim: { value: nutMap },
+      uTints: { value: [2, 6, 4, 7, 3, 5].map(subunit => new THREE.Color(colors[subunit])) }, uBall: { value: new THREE.Vector4() }
     };
     ['uNut', 'uProtein', 'uGhost', 'uResin', 'uGlass', 'uLevel', 'uFloor', 'uRadius', 'uStream', 'uCut', 'uSpread',
-      'uSectors', 'uPockets', 'uCore', 'uWall', 'uDivide'].forEach(name => { uniforms[name] = { value: 0 }; });
+      'uSectors', 'uPockets', 'uCore', 'uWall', 'uTrim', 'uBallShow'].forEach(name => { uniforms[name] = { value: 0 }; });
     const material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: CAST_VERTEX, fragmentShader: CAST_FRAGMENT,
       uniforms, depthTest: false, depthWrite: false

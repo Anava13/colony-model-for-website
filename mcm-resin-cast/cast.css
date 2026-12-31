@@ -26,6 +26,9 @@
 .cast-sense { font-size: 17px; color: var(--mut); }
 .cast-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; margin-top: 44px; padding: 30px 0 20px; border-top: 1px solid var(--line); }
 .cast-notes h2 { font-size: 21px; }
+.cast-notes h3 { margin: 0 0 8px; font-size: 18px; }
+.cast-notes .notes-title, .cast-notes .notes-hint { grid-column: 1 / -1; margin: 0; }
+.cast-notes .notes-hint { margin-bottom: 14px; }
 .cast-notes .prose { font-size: 17px; }
 .cast-sources { grid-column: 1 / -1; margin-top: 12px; font-size: 14px; color: var(--mut); }
 

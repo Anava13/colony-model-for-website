@@ -69,33 +69,54 @@ class CommittedResults(unittest.TestCase):
             self.assertGreater(int(main_row["Pocket_Atoms_Hex1"]), 0, protein)
             self.assertGreater(int(main_row["Contact_Atoms_In_Source"]), 0, protein)
 
-    def test_scene_file_holds_every_pocket(self):
+    def read_scene(self):
+        """MODEL: Header and raw bytes of the page's 3D file (TERMINAL)"""
         content = gzip.decompress((ROOT / "data" / "scene.bin.gz").read_bytes())
         length = int(np.frombuffer(content, "<u4", 1)[0])
-        header = json.loads(content[4:4 + length])
+        return json.loads(content[4:4 + length]), length, content
+
+    def test_scene_file_holds_the_ring_1_pockets_of_5bk4(self):
+        """The animation draws the same cast the browser and every number on the page come from."""
+        header, length, content = self.read_scene()
         volumes = {(part["subunit"], part["pocket"]): part["volume"]
                    for part in header["parts"] if part["kind"] == "pocket"}
-        voxels = np.load(ROOT / "data" / "pockets.npz")["voxels"]
-        keys, counts = np.unique(voxels[:, :2], axis=0, return_counts=True)
-        self.assertEqual(volumes, {tuple(key.tolist()): int(n) for key, n in zip(keys, counts)})
+        details = json.loads((ROOT / "data" / "states" / "details.json").read_text())["5BK4"]
+        self.assertEqual(volumes, {(row["subunit"], row["pocket"]): row["volume"] for row in details if row["ring"] == 1})
         expected = (4 + length + sum(6 * (part["points"] + part["triangles"]) for part in header["parts"])
-                    + int(np.prod(header["closed"]["shape"])))
+                    + sum(int(np.prod(header[name]["shape"])) for name in ("closed", "trim", "nutTrim")))
         self.assertEqual(len(content), expected)
+        self.assertEqual(header["rolling"]["radius"], 15.0)
 
+    def test_animation_counts_match_the_cast(self):
+        captions = (ROOT / "animation" / "model" / "chapters.js").read_text()
+        details = json.loads((ROOT / "data" / "states" / "details.json").read_text())["5BK4"]
+        on = {subunit: sum(row["subunit"] == subunit for row in details) for subunit in (2, 5)}
+        self.assertEqual((len(details), on[2], on[5]), (165, 30, 29))
+        self.assertIn("165 pockets", captions)
+        self.assertIn("The 30 pockets on Mcm2 and the 29 on Mcm5", captions)
 
-    def test_wedges_on_the_page_match_the_pocket_subunits(self):
-        page = (ROOT / "animation" / "model" / "chapters.js").read_text()
-        wedges = [(int(s), float(a)) for s, a in
-                  re.findall(r"subunit: (\d), from: (-?[\d.]+)", page)]
-        self.assertEqual(sorted(s for s, _ in wedges), [2, 3, 4, 5, 6, 7])
-        stored = np.load(ROOT / "data" / "pockets.npz")
-        voxels = stored["voxels"].astype(int)
-        place = voxels[:, 2:] + stored["origin"] - np.array([139.3, 139.2, 132.3])
-        angles = np.degrees(np.arctan2(place[:, 2], place[:, 0]))
-        starts = np.array([angle for _, angle in wedges])
-        index = (np.searchsorted(starts, angles, side="right") - 1) % 6
-        found = np.array([s for s, _ in wedges])[index]
-        self.assertGreater((found == voxels[:, 0]).mean(), 0.98)
+    def test_reach_of_the_resin_matches_the_boundary_table(self):
+        rows = [row for row in read_table("states/state_boundary.csv")
+                if float(row["Rolling_Radius_A"]) == 15 and int(row["Atoms_Touching_MCM"])]
+        touching, reached = (sum(int(row[name]) for row in rows) for name in ("Atoms_Touching_MCM", "Atoms_Reached"))
+        shares = {row["Partner"]: int(row["Percent_Reached"]) for row in rows}
+        self.assertEqual((round(100 * reached / touching), min(shares.values()), max(shares.values())), (63, 32, 81))
+        self.assertIn("63% of the partner atoms that touch MCM", (ROOT / "index.html").read_text())
+
+    def test_pockets_reached_per_structure(self):
+        reached = {}
+        for row in read_table("states/state_partners.csv"):
+            reached.setdefault(row["State"], set()).add(row["Pocket"])
+        self.assertEqual({state: len(found) for state, found in reached.items()}, {"3jc5": 11, "7p5z": 5, "7p5z-2": 3})
+
+    def test_earlier_cast_stays_in_the_advanced_section(self):
+        """The lesson moves forward only: a comparison with the earlier cast never enters the story."""
+        story, advanced = (ROOT / "index.html").read_text().split('<section class="cast-notes">')
+        for phrase in ("first cast", "first map", "earlier cast", "475"):
+            self.assertNotIn(phrase, story)
+        rows = read_table("states/state_assignment_check.csv")
+        self.assertEqual(len(rows), 41)
+        self.assertIn("41 times. In 12 of those pairs", advanced)
 
     def test_browser_details_match_the_result_tables(self):
         details = json.loads((ROOT / "data" / "pocket_details.json").read_text())
@@ -119,16 +140,6 @@ class CommittedResults(unittest.TestCase):
         self.assertEqual(sum(row["edge"] > 0 for row in rows), 461)
         self.assertEqual(details[5, 55]["open"], 0)
         self.assertEqual(sum(row["open"] < 10 for row in rows), 9)
-
-    def test_surface_marks_cover_every_pocket_point(self):
-        content = gzip.decompress((ROOT / "data" / "scene.bin.gz").read_bytes())
-        length = int(np.frombuffer(content, "<u4", 1)[0])
-        header = json.loads(content[4:4 + length])
-        points = sum(part["points"] for part in header["parts"] if part["kind"] == "pocket")
-        marks = np.frombuffer(gzip.decompress((ROOT / "data" / "pocket_surface.bin.gz").read_bytes()), np.uint8)
-        self.assertEqual(len(marks), 2 * points)
-        self.assertEqual(set(np.unique(marks.reshape(-1, 2)[:, 0]).tolist()), {0, 1, 2, 3})
-        self.assertLess(marks.reshape(-1, 2)[:, 1].max(), 32)   # five partners, one bit each
 
     def test_every_pocket_has_lining_and_classes(self):
         rows = json.loads((ROOT / "data" / "pocket_details.json").read_text())
@@ -237,7 +248,8 @@ class BrowserPages(unittest.TestCase):
         # the address CST is left with
         floor = shape["volume_floors"][0]
         self.assertEqual(floor["mcm2_mcm5_5bk4_all"], 59)
-        self.assertIn("59 pockets on Mcm2 and Mcm5", page)
+        self.assertIn("59 pockets on the two subunits", page)
+        self.assertIn("which together carry 59 of the 165 pockets", page)
 
         # stability: occupied pockets move less, and it is their size
         rows = read_table("states/state_stability_compare.csv")

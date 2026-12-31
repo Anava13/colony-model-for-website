@@ -52,13 +52,15 @@ uniform mat4 uUnproject; uniform vec3 uEye;
 uniform sampler2D uProteinColor, uProteinDepth, uPocketColor, uPocketDepth;
 uniform sampler3D uClosed; uniform vec3 uClosedOrigin, uClosedSize;
 uniform bool uShowsProtein;
-uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets, uCore, uWall, uDivide;
+uniform sampler3D uNutTrim; uniform vec4 uBall; uniform float uBallShow;
+uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets, uCore, uWall, uTrim;
 uniform float uSpread; uniform vec2 uScale;
-uniform vec3 uTints[6]; uniform float uWedgeTurns[6];
+uniform vec3 uTints[6];
 out vec4 outColor;
 
 const float CAN = 88.75, HALF = 115.8, FAR = 1e5;
 const vec3 AMBER = vec3(0.93, 0.60, 0.16), CORE = vec3(0.10, 0.62, 0.63), WALL = vec3(0.80, 0.13, 0.47);
+const float TRIM_LOW = -6.0, TRIM_SPAN = 51.0, UNTRIMMED = 44.0;
 const vec2 POUR = vec2(-74.0, 20.0);
 
 float hexagon(vec2 p, float apothem) {
@@ -88,6 +90,12 @@ float closedDistance(vec3 p) {                    // negative where resin can't 
   return (0.5 - texture(uClosed, (p - uClosedOrigin) / uClosedSize).r) * 5.0;
 }
 
+float nutPastLimit(vec3 p) {                      // how far past the rolling ball's limit, from the folded map
+  float turn = abs(fract(atan(p.z, p.x) / 1.0471976) - 0.5) * 2.0;
+  vec3 cell = vec3((length(p.xz) - 30.0) / 2.0, abs(p.y) / 2.0, turn * 23.0);
+  return texture(uNutTrim, (cell + 0.5) / vec3(32.0, 60.0, 24.0)).r * TRIM_SPAN + TRIM_LOW;
+}
+
 float resinDistance(vec3 p) {                     // negative inside the resin
   float r = length(p.xz);
   float block = max(max(r - uRadius, p.y - uLevel), uFloor - p.y);
@@ -102,10 +110,14 @@ float resinDistance(vec3 p) {                     // negative inside the resin
     float core = max(max(max(r - 30.4, tall), p.y - uCore), -nutDistance(p));
     float sector = max(max(reach - uRadius, -max(reach - 31.0 - 0.8 * uSectors, tall - 0.6)), uSectors > 0.0 ? 1.6 * uSectors - reach * sin(side) : -1.0);
     float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
-    return min(core, max(min(max(max(sector, ends), front), stream), -nutDistance(moved)));
+    float outer = max(max(sector, ends), front);
+    if (uTrim < UNTRIMMED) outer = max(outer, nutPastLimit(moved) + 1.5 - uTrim);   // 1.5 hides grid steps on the flat faces
+    return min(core, max(min(outer, stream), -nutDistance(moved)));
   }
   float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
-  return max(min(block, stream), -closedDistance(p));
+  vec2 room = texture(uClosed, (p - uClosedOrigin) / uClosedSize).rg;
+  if (uTrim < UNTRIMMED) block = max(block, room.g * TRIM_SPAN + TRIM_LOW - uTrim);
+  return max(min(block, stream), (room.r - 0.5) * 5.0);
 }
 
 vec3 resinNormal(vec3 p) {
@@ -115,25 +127,11 @@ vec3 resinNormal(vec3 p) {
                         resinDistance(p + e.yyx) - resinDistance(p - e.yyx)) + 1e-6);
 }
 
-float wedgeAt(vec3 p, out vec3 tint) {              // color of the wedge around p, and distance to its nearest cut
-  float around = atan(p.z, p.x), side = 10.0;
-  tint = uTints[5];
-  for (int i = 0; i < 6; i++) {
-    float from = uShowsProtein ? uWedgeTurns[i] : float(i) * 1.0471976 - 3.1415927;
-    float to = i == 5 ? uWedgeTurns[0] + 6.2831853 : uWedgeTurns[i + 1];
-    if (!uShowsProtein) to = from + 1.0471976;
-    float into = mod(around - from, 6.2831853);
-    if (into < to - from) tint = uTints[i];
-    side = min(side, abs(mod(into + 3.1415927, 6.2831853) - 3.1415927));
-  }
-  return side > 1.5 ? 1e3 : length(p.xz) * sin(side);
-}
-
 vec3 resinColor(vec3 p) {
   if (!uShowsProtein && length(p.xz) < 30.7 && abs(p.y) < 100.4) return CORE;
-  if (uSectors <= 0.0 && uDivide <= 0.0) return AMBER;
-  vec3 tint; wedgeAt(p, tint);
-  return mix(AMBER, tint, max(uSectors, 0.45 * smoothstep(0.5, 1.0, uDivide)));
+  if (uShowsProtein || uSectors <= 0.0) return AMBER;
+  int piece = int(clamp(floor(atan(p.z, p.x) / 1.0471976) + 3.0, 0.0, 5.0));   // one piece per notch
+  return mix(AMBER, uTints[piece], uSectors);
 }
 
 vec3 studio(vec3 d) {                             // soft boxes for the metal to reflect
@@ -177,9 +175,9 @@ void main() {
 
   vec3 color = vec3(0.0); float clear = 1.0;      // light gathered, light still passing
 
-  // Up to three solid layers, each with its distance and opacity
-  vec3 solid[3]; float far[3]; float cover[3];
-  far[0] = far[1] = far[2] = FAR;
+  // Up to four solid layers, each with its distance and opacity
+  vec3 solid[4]; float far[4]; float cover[4];
+  far[0] = far[1] = far[2] = far[3] = FAR;
   if (uNut > 0.0) {
     vec2 span = cylinderSpan(uEye, ray, 66.0, -101.0, 101.0);
     float t = span.x;
@@ -199,6 +197,17 @@ void main() {
     far[2] = depthToDistance(texture(uPocketDepth, vUv * uScale).r, screen);
     vec4 texel = texture(uPocketColor, vUv * uScale);
     solid[2] = texel.rgb; cover[2] = texel.a;
+  }
+
+  if (uBallShow > 0.0) {                          // the ball that sets where the resin ends
+    vec3 o = uEye - uBall.xyz;
+    float b = dot(o, ray), h = b * b - dot(o, o) + uBall.w * uBall.w;
+    if (h > 0.0) {
+      far[3] = -b - sqrt(h);
+      vec3 n = normalize(o + ray * far[3]);
+      solid[3] = vec3(0.24, 0.45, 0.78) * (0.55 + 0.25 * n.y + 0.35 * max(dot(n, -ray), 0.0)) + 0.35 * pow(max(dot(n, normalize(vec3(0.0, 0.8, 0.0) - ray)), 0.0), 40.0);
+      cover[3] = 0.88 * uBallShow;
+    }
   }
 
   vec2 can = cylinderSpan(uEye, ray, CAN, -HALF, HALF);
@@ -230,7 +239,7 @@ void main() {
       reach = 0.5 * (a + b);
     }
     // Solid surfaces crossed since the last step
-    for (int k = 0; k < 3; k++) if (far[k] >= t && far[k] < reach) {
+    for (int k = 0; k < 4; k++) if (far[k] >= t && far[k] < reach) {
       if (inside) { float pass = exp(-0.011 * uResin * (far[k] - since)); color += clear * (1.0 - pass) * resinColor(uEye + ray * since); clear *= pass; since = far[k]; }
       color += clear * cover[k] * solid[k]; clear *= 1.0 - cover[k]; far[k] = FAR;
     }
@@ -248,13 +257,10 @@ void main() {
         faces *= uResin;
         vec3 paint = resinColor(p + (nowInside ? ray : -ray)) * hollow;
         bool core = !uShowsProtein && length(p.xz) < 30.7;
-        if (uWall > 0.0 && !core) {                  // the wall of the cavity, then the six cuts across the resin
-          vec3 tint; float side = wedgeAt(p, tint);
+        if (uWall > 0.0 && !core) {                  // the wall of the cavity
           float wall = uWall * smoothstep(0.7, 0.2, abs(closedDistance(p)));
-          paint = mix(paint, mix(WALL, tint, smoothstep(0.5, 1.0, uDivide)), wall);
+          paint = mix(paint, WALL, wall);
           faces = mix(faces, nowInside ? 0.95 : 0.5, wall * uResin);
-          float line = smoothstep(1.5, 0.9, side) * step(95.0 * (1.0 - min(1.0, uDivide * 2.0)), length(p.xz)) * step(0.001, uDivide) * uWall;
-          paint = mix(paint, vec3(0.13, 0.09, 0.10), line); faces = mix(faces, 0.95, line);
         }
         color += clear * faces * (paint * light + shine); clear *= 1.0 - faces;
       }
@@ -265,10 +271,11 @@ void main() {
     march = !nowInside && nowInside == inside ? clamp(d * 0.7, stepSize, 8.0) : stepSize;
   }
   // Solid surfaces the march did not reach, nearest first
-  for (int pass = 0; pass < 3; pass++) {
+  for (int pass = 0; pass < 4; pass++) {
     int k = 0;
     if (far[1] < far[k]) k = 1;
     if (far[2] < far[k]) k = 2;
+    if (far[3] < far[k]) k = 3;
     if (far[k] < FAR) { color += clear * cover[k] * solid[k]; clear *= 1.0 - cover[k]; far[k] = FAR; }
   }
   outColor = vec4(color + clear, 1.0);

@@ -60,8 +60,8 @@ def collect_mcm(chains, rotation, translation, backbone=False):
     return np.vstack(atoms), np.vstack(owners)
 
 
-def cast_resin(atoms, rolling_radius=ROLLING_RADIUS):
-    """SUB-CONTROLLER: The resin, and its distance to the protein"""
+def sweep_spaces(atoms, rolling_radius=ROLLING_RADIUS):
+    """SUB-CONTROLLER: What the water, the rolling sphere and the channel sphere can each cover"""
 
     def measure_distance():
         """MODEL: Distance from each voxel to the nearest atom, exact near the protein (TERMINAL)"""
@@ -96,6 +96,12 @@ def cast_resin(atoms, rolling_radius=ROLLING_RADIUS):
     watered = sweep_sphere(find_from_outside(distance >= ATOM_SIZE + WATER_RADIUS), WATER_RADIUS)
     channel = sweep_sphere(find_from_axis((distance >= ATOM_SIZE + CHANNEL_RADIUS) & ~outside, origin),
                            CHANNEL_RADIUS)
+    return watered, outside, channel, distance, origin
+
+
+def cast_resin(atoms, rolling_radius=ROLLING_RADIUS):
+    """CONTROLLER: The resin, and its distance to the protein"""
+    watered, outside, channel, distance, origin = sweep_spaces(atoms, rolling_radius)
     return watered & ~outside & ~channel & (distance > ATOM_SIZE), distance, origin
 
 

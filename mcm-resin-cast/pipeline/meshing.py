@@ -48,18 +48,20 @@ def mesh_field(field, corner, level, triangles):
     return points + corner - CENTER, faces if signed > 0 else faces[:, ::-1]
 
 
-def pack_scene(parts, closed=None, origin=None):
-    """MODEL: JSON header, then positions, indices and, if given, the closed-space map (TERMINAL)"""
-    header, points, faces = {"unit": UNIT, "parts": []}, [], []
+def pack_scene(parts, maps=None, extra=None):
+    """MODEL: JSON header, then positions, indices and, if given, byte maps with their placement (TERMINAL)
+
+    maps is {name: (cells in x, y, z order, step, origin)}; extra goes into the header as it is.
+    """
+    header, points, faces = {"unit": UNIT, "parts": [], **(extra or {})}, [], []
     for info, (xyz, triangles) in parts:
         header["parts"].append({**info, "points": len(xyz), "triangles": len(triangles)})
         points.append(np.round(xyz / UNIT).astype("<i2"))
         faces.append(triangles.astype("<u2"))
     cells = b""
-    if closed is not None:
-        header["closed"] = {"shape": list(closed.shape), "step": 2,
-                            "origin": [round(float(v), 3) for v in origin + 0.5 - CENTER]}
-        cells = closed.transpose(2, 1, 0).tobytes()
+    for name, (field, step, origin) in (maps or {}).items():
+        header[name] = {"shape": list(field.shape), "step": step, "origin": [round(float(v), 3) for v in origin]}
+        cells += field.transpose(2, 1, 0).tobytes()
     text = json.dumps(header, separators=(",", ":")).encode()
     text += b" " * (-(4 + len(text)) % 4)
     return b"".join([np.array([len(text)], "<u4").tobytes(), text,

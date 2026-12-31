@@ -22,7 +22,7 @@ function sceneAt(time) {
     return values;
   });
   const labels = LABELS.find(group => time >= group.start && time < group.end);
-  return { ...shared, nuts, mcm, labels: labels ? labels.subunits : [], onWedges: Boolean(labels && labels.onWedges),
+  return { ...shared, nuts, mcm, labels: labels ? labels.subunits : [],
     callouts: CALLOUTS.filter(callout => time >= callout.start && time < callout.end) };
 }
 

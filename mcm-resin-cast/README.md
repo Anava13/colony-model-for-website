@@ -11,7 +11,10 @@ two-hybrid data are from Chapter 6 of
 around the protein is divided into 1 A voxels, and every voxel outside the
 protein counts as resin. The central channel was mapped first and left out of
 the resin, which keeps the inner and outer surfaces apart. Trimming the resin
-close to one ring and separating what is left gives 475 pockets.
+to what a 15 A ball rolled over the protein cannot reach, and dividing it where it
+narrows, gives 165 pockets on one ring of 5BK4. An earlier cast of the same structure used
+a fixed outer radius and six wedges, which gave 475 pockets. It is kept here
+(`data/pockets.npz`) for the comparison described under "The same pockets in other states".
 
 [HOLLOW](https://doi.org/10.1186/1472-6807-8-49) and
 [3V](https://doi.org/10.1093/nar/gkq395) also map the empty space in and around
@@ -65,12 +68,12 @@ data/states/                      pockets of 5BK4, 7P5Z and 3JC5, their surfaces
 results/states/                   pockets, linings, matches, carried space and partners for each state
 data/conservation/                the six alignments, 508 fungal genera, cut to the yeast residues
 results/conservation/             species, residue scores and the conservation comparisons
-data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
+data/pockets.npz                  the earlier cast, 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
 data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates; gaps
                                   too narrow for a water molecule are drawn closed in the cast)
 data/pocket_details.json          volume, water access, edge contact and partner atoms per pocket
 data/partners.bin.gz              surfaces of the placed partners (no atom coordinates)
-data/pocket_surface.bin.gz        per surface point: nearest amino acid class, and partners within 4 A
+data/pocket_surface.bin.gz        earlier cast, per surface point; the page does not read it
 results/pocket_summary.csv        volume, center and clash counts per pocket
 results/pocket_intersections.csv  partner atoms in each pocket
 results/partner_check.csv         pocket overlaps next to the contacts in each partner's own structure
@@ -105,12 +108,11 @@ To see the page, run `python -m http.server` in the repository root and open
 `/mcm-resin-cast/`. The page uses the site's styles from `../styles` and needs
 a browser with WebGL 2.
 
-Rebuilding the page's 3D file also takes scipy, scikit-image,
-fast-simplification and the external cast (`mcm_external_mold_spheres.mrc`,
-40 MB, not included).
+Rebuilding the page's 3D file also takes scipy, scikit-image and
+fast-simplification.
 
 ```
-python pipeline/build_scene.py --structure <folder>/5bk4.cif --mold <cast.mrc> --pockets data/pockets.npz --out data/scene.bin.gz
+python pipeline/build_scene.py --structures <folder> --states data/states --out data/scene.bin.gz
 ```
 
 The pocket act, further down the same page, adds two small files, built with:
@@ -208,9 +210,9 @@ python pipeline/compare_conservation.py --results results --structures <folder> 
 The first two need MAFFT (7.525 was used). The UniProt query is written out in `align_mcm.py`.
 
 The captions, timing and colors are in `animation/model/chapters.js`. The page
-draws the pockets on a 1 A grid and the cast on a 2 A grid. Its channel was
-recomputed as the space inside the cylinder that is neither protein nor
-external cast.
+draws the pockets on a 1 A grid and the cast on a 2 A grid. Resin, channel and pockets
+all come from `cast_states.py`, the one rule used for every structure. The castle nuts are
+trimmed by the same rolling ball.
 
 ## Embedding in the Showit site
 
@@ -389,7 +391,7 @@ These also need scipy, scikit-image and fast-simplification.
 
 ## What the map leaves open
 
-The trimmed cast covers one ring, out to 54 A from the axis and over 80 A of
+The earlier cast covers one ring, out to 54 A from the axis and over 80 A of
 its height. That cylinder leaves out 36% of the ring's atoms, so the pockets on
 the outermost and end surfaces are missing. The second ring was not segmented,
 and its overlaps in the result tables come from the symmetry between the rings.
@@ -400,7 +402,3 @@ Fitting a rigid partner surface into a pocket would not settle that, because
 proteins change shape when they bind. Testing a pocket would take docking that
 lets both proteins move, followed by binding measurements on versions of MCM
 with the pocket's residues changed.
-
-The pockets have no chemistry attached yet. The planned next steps are to
-identify the residues that line each pocket, classify them as charged, polar or
-hydrophobic, and build a browser that shows the pockets one at a time.

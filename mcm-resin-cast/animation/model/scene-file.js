@@ -1,7 +1,7 @@
 /* Animation model: reads data/scene.bin.gz (written by pipeline/build_scene.py). */
 
 async function loadSceneFile(url) {
-  // MODEL: Fetch, unzip and unpack the meshes and the closed-space map (TERMINAL)
+  // MODEL: Fetch, unzip and unpack the meshes and the maps of the resin (TERMINAL)
   const response = await fetch(url);
   if (!response.ok) throw new Error(`The 3D data did not load (${response.status}).`);
   const packed = await response.arrayBuffer();
@@ -27,8 +27,14 @@ async function loadSceneFile(url) {
     point += part.points; triangle += part.triangles;
     return { ...part, positions, indices };
   });
-  const closed = { ...header.closed, cells: new Uint8Array(bytes, triangleStart + triangleTotal * 6) };
-  return { parts, closed };
+  let start3d = triangleStart + triangleTotal * 6;
+  const maps = {};
+  ['closed', 'trim', 'nutTrim'].filter(name => header[name]).forEach(name => {
+    const size = header[name].shape.reduce((product, n) => product * n, 1);
+    maps[name] = { ...header[name], cells: new Uint8Array(bytes, start3d, size) };
+    start3d += size;
+  });
+  return { parts, rolling: header.rolling, ...maps };
 }
 
 export { loadSceneFile };

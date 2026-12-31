@@ -1,7 +1,7 @@
 /* Animation controller: loads the data, runs the clock, and passes the
    reader's actions to the timeline and the stage. */
 
-import { CHAPTERS, SUBUNIT_COLORS, WEDGES } from '../model/chapters.js';
+import { CHAPTERS, SUBUNIT_COLORS } from '../model/chapters.js';
 import { DURATION, sceneAt, chapterAt, readingPause } from '../model/timeline.js';
 import { loadSceneFile } from '../model/scene-file.js';
 import { createStage } from '../view/stage-view.js';
@@ -26,7 +26,7 @@ async function startAnimation(root, sceneFile, onEnd) {
   let stage = null;
   refresh();
   try {
-    stage = createStage(player.canvas, await (sceneFile || loadSceneFile(DATA_URL)), SUBUNIT_COLORS, WEDGES);
+    stage = createStage(player.canvas, await (sceneFile || loadSceneFile(DATA_URL)), SUBUNIT_COLORS);
   } catch (error) {
     showMessage(player, `The 3D view could not start. ${error.message}`);
     return null;
