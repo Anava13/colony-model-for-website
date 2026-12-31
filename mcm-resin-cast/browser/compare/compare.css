@@ -1,6 +1,6 @@
 /* Side-by-side view of pockets in two or three structures. */
 
-.pocket-act #compare { margin: 40px 0 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+#compare { min-height: 820px; margin: 34px 0 0; padding-top: 26px; border-top: 1px solid var(--line); }
 #compare h3 { font-size: 21px; margin: 0 0 8px; }
 #compare > .prose { max-width: 70ch; margin: 0 0 16px; }
 .compare-pairs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }

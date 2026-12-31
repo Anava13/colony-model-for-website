@@ -14,7 +14,7 @@ const CHAPTERS = [
     text: 'Two castle nuts pose the same problem in a simpler form. Like MCM, they are six-sided rings stacked around a hole, with notches in the outside. A ruler can\u2019t follow the thread in the hole or reach the back of a notch. Resin can: poured into a hollow, it hardens into a solid copy that can be measured.' },
   { start: 37, end: 47, label: 'Inside', title: 'Fill the inside first',
     why: 'Resin poured over everything at once would set as a single piece, joining the hole to the outside. Filling the center first keeps the two surfaces apart.',
-    text: 'In the nuts, resin fills the threaded hole. In MCM, the filling is a calculation. A ball 10 Å across (an ångström, Å, is a ten-billionth of a meter) moves outward from the center of the ring until the protein stops it. The space it can reach is the cast of the channel, shown in teal. It branches where the two rings meet.' },
+    text: 'In the nuts, resin fills the threaded hole. In MCM, the filling is a calculation. A ball 10 Å across (an ångström, Å, is a ten-billionth of a meter) moves outward from the center of the ring until the protein stops it. The space it fills along the center is the cast of the channel, shown in teal. The ball also slips out sideways through a gap between the two rings. That gap opens to the outside, so it is cast with the outer surface in the next step.' },
   { start: 47, end: 57, label: 'Outside', title: 'Then fill the outside',
     why: 'The hollows on the outer surface are open on one side, so the resin needs a wall to hold it against the object.',
     text: 'A cylinder around each object provides that wall, with resin filling the space between them. For MCM, the space is divided into cubes 1 Å wide. Every cube that a water molecule could reach from outside, without entering the channel, counts as resin. It is shown in amber.' },
@@ -23,7 +23,7 @@ const CHAPTERS = [
     text: 'Taking the object out leaves a cavity in the resin. The wall of that cavity, shown in magenta, is the outer surface in reverse: a notch in the metal becomes a ridge on the wall, as does a groove in MCM.' },
   { start: 66, end: 91, label: 'Pockets', title: 'Keep only the resin that sits in a hollow',
     why: 'Most of the block was never in a hollow. The surface itself can show which part was.',
-    text: 'A ball 30 Å across rolls over the object and clears away the resin it can reach. The hollows it is too wide to enter keep theirs. That resin then divides wherever it narrows. The nuts are left with one large piece per notch, whereas one ring of MCM is left with 165 pockets. Each pocket belongs to the subunit that lines most of it, which ties the map back to the two-hybrid screen. The 30 pockets on Mcm2 and the 29 on Mcm5 are the first places to look for CST.' }
+    text: 'A ball 30 Å across rolls over the object and clears away the resin it can reach. The hollows it is too wide to enter keep theirs. That resin then divides wherever it narrows. The nuts are left with one large piece per notch, whereas one ring of MCM is left with 161 pockets. Each pocket belongs to the subunit that lines most of it, which ties the map back to the two-hybrid screen. The 29 pockets on Mcm2 and the 29 on Mcm5 are the first places to look for CST.' }
 ];
 
 /* Each track is a list of [time, value]. Values ease between neighbors.

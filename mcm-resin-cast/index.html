@@ -30,46 +30,76 @@
     <summary>On this page, a pocket is the space inside a hollow, whether or not anything binds there.</summary>
     <p class="prose">Biologists often use the word for a binding pocket, the place where a partner protein sits. The method here finds hollows by shape alone. Where a partner is drawn inside a pocket, its position comes from a structure in which the partner was solved together with MCM.</p>
   </details>
-  <div id="animation"></div>
-  <section class="pocket-act">
-    <h2>Does the map hold when the machine moves?</h2>
+  <details class="unit" id="make" name="unit" open>
+    <summary><span class="unit-label">Part 1: Make the map</span><h2>Filling the space around MCM with resin turns its hollows into shapes.</h2></summary>
+    <div class="unit-body">
+    <div id="animation"></div>
+    </div>
+  </details>
+  <details class="unit" id="explore" name="unit">
+    <summary><span class="unit-label">Part 2: Explore the pockets</span><h2>One rule maps both the inactive and the active form of MCM, pocket by pocket.</h2></summary>
+    <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
-      <summary>The cast above shows the inactive form of MCM, a protein that changes shape once it becomes active.</summary>
-      <p class="prose">MCM loads onto an origin as an open ring, then closes around the DNA as two rings back to back. This pair is the inactive form. An enzyme called DDK marks it, other proteins lock on, and the two rings separate. Each ring is then active: it moves along the DNA as a helicase, opening the two strands so they can be copied. The 165 pockets above come from the inactive pair, so they may describe that form alone.</p>
+      <summary>The cast in part 1 shows the inactive form of MCM, a protein that changes shape once it becomes active.</summary>
+      <p class="prose">MCM loads onto an origin as an open ring, then closes around the DNA as two rings back to back. This pair is the inactive form. An enzyme called DDK marks it, other proteins lock on, and the two rings separate. Each ring is then active: it moves along the DNA as a helicase, opening the two strands so they can be copied. The 161 pockets come from the inactive pair, so they may describe that form alone.</p>
     </details>
     <details class="point">
       <summary>The protein itself sets where the resin ends, so the same rule works on MCM in its other shapes.</summary>
       <p class="prose">The rolling ball follows whatever surface it is given. The resin divides wherever the space narrows, with no lines drawn in advance. The rule was applied to three structures: the inactive pair of rings, the same pair with DDK bound, and a single active ring.</p>
     </details>
     <details class="point">
+      <summary>One gap between the two rings became several pockets, because the cast divides space wherever it narrows.</summary>
+      <p class="prose">In the inactive pair, the two rings are tilted against each other. They pack tightly on the side of Mcm3, Mcm5 and Mcm7, whereas a gap separates them on the side of Mcm2, Mcm4 and Mcm6 (<a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>). A biologist would count that gap as one landmark. The cast responds only to where space narrows, so it returns the gap as seven pockets. Three belong to the ring shown: M6-006, M2-031 and M5-016. The gap itself holds 36,425 cubic &aring;ngstr&ouml;ms, enough space for about 1,200 water molecules.</p>
+    </details>
+    <details class="point">
+      <summary>The gap leads toward the DNA through an opening about 11 &Aring; across.</summary>
+      <p class="prose">That is the widest ball that can travel through the gap from outside to the center of the pair. A folded protein is wider, although a flexible strand of protein could be narrower. The cast measures the opening. It does not show that anything passes through.</p>
+    </details>
+    <p class="prose">The first three steps below explain how to read a pocket. The fourth opens the full set.</p>
+    <div id="browser"></div>
+    <details class="point">
+      <summary>With partner proteins added, the map shows which pockets each one reaches.</summary>
+      <p class="prose">Two of the three structures were solved with partner proteins attached. On the active ring, Cdc45 and GINS reach eleven pockets. DDK, which is made of the proteins Cdc7 and Dbf4, reaches eight on the inactive pair. It spans both rings: Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across to Mcm2 of the other.</p>
+    </details>
+    </div>
+  </details>
+  <details class="unit" id="follow" name="unit">
+    <summary><span class="unit-label">Part 3: Follow the pockets</span><h2>Most pockets can be traced from the inactive form to the active one.</h2></summary>
+    <div class="unit-body">
+    <p class="point-hint">Each point opens to show the measurements behind it.</p>
+    <details class="point">
       <summary>Each pocket is identified by the amino acids that line it, which lets it be followed from one structure to the next.</summary>
       <p class="prose">Amino acids are the building blocks of a protein, numbered in order along its chain. A pocket can shift or change shape as the protein moves, but the amino acids around it keep their numbers. If a pocket splits in two, the same set of numbers turns up in two pieces.</p>
     </details>
     <details class="point">
       <summary>The pockets hold: a typical one changes no more between the inactive and active forms of MCM than between two structures of the inactive form.</summary>
-      <p class="prose">The inactive pair was solved twice, once alone and once with DDK bound. Comparing those two structures shows how much the measurement varies when the shape of MCM stays the same. The amount of resin facing the same amino acids typically changes 1.12-fold. From the inactive pair to the active ring, the typical change is also 1.12-fold, and no pocket disappears.</p>
+      <p class="prose">The inactive pair was solved twice, once alone and once with DDK bound. Comparing those two structures shows how much the measurement varies when the shape of MCM stays the same. The amount of resin facing the same amino acids typically changes 1.13-fold. From the inactive pair to the active ring, the typical change is 1.12-fold. Of the 161 pockets, 158 share their lining with a pocket in the active ring. Two of the other three lie on amino acids missing from that model, and one closes.</p>
     </details>
-    <p class="prose">The first three steps below explain how to read a pocket. The fourth opens the full set.</p>
-    <div id="browser"></div>
+    <details class="point">
+      <summary>Between the inactive and active forms, 50 of the 161 pockets match one to one. Most of the others merge, split or share part of their lining.</summary>
+      <p class="prose">Between the inactive pair (5BK4) and the active ring, 63 pockets merge into 30, another 22 each split into smaller ones, and 23 share only part of their lining with a pocket on the active ring. The remaining three have no counterpart. A single merge or split cannot be credited to activation, because the two structures of the inactive form differ almost as much: 50 merges and splits separate those two, compared with 52 between the inactive pair and the active ring.</p>
+    </details>
     <section id="compare">
-      <h3>What becomes of a pocket as MCM changes shape</h3>
-      <p class="prose">A pocket can stay whole, merge with a neighbor, split or close. MCM was solved twice in its inactive form and once in its active form, so each pocket can be looked for three times. The two inactive structures set the test: a change that belongs to activation should appear in the active ring alone. The first four steps show how to read the comparison. The fifth opens every pocket.</p>
+      <h3>One pocket in all three structures</h3>
+      <p class="prose">The three structures can be read together, and the two inactive ones set the test: a change that belongs to activation should appear in the active ring alone. The first four steps below show how to read the comparison. The fifth opens every pocket.</p>
     </section>
+    </div>
+  </details>
+  <details class="unit" id="answer" name="unit">
+    <summary><span class="unit-label">Part 4: Return to CST</span><h2>The map gives 58 pockets to test for CST, but it cannot pick one.</h2></summary>
+    <div class="unit-body">
+    <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
-      <summary>With partner proteins added, the map shows which pockets each one reaches.</summary>
-      <p class="prose">Two of the three structures were solved with partner proteins attached. On the active ring, Cdc45 and GINS reach eleven pockets. DDK, which is made of the proteins Cdc7 and Dbf4, reaches eight on the inactive pair. It spans both rings: Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across to Mcm2 of the other.</p>
-    </details>
-    <details class="point">
-      <summary>Those nineteen pockets make it possible to ask what sets a binding pocket apart, but four tests found nothing that does.</summary>
-      <p class="prose">Nineteen pockets across those two structures hold part of a partner protein. The other 443 hold none. If pockets that hold a partner share a recognizable feature, the nineteen should stand apart from the rest.</p>
+      <summary>Nineteen pockets hold part of a partner protein, but four tests found nothing that sets them apart.</summary>
+      <p class="prose">The nineteen come from the two structures solved with partner proteins attached. The other 443 pockets on those structures hold none. If pockets that hold a partner share a recognizable feature, the nineteen should stand apart from the rest.</p>
     </details>
     <details class="point sub-point">
       <summary>Chemistry: no difference was found in the amino acids lining the pocket.</summary>
       <p class="prose">Amino acids differ in how they interact with water and in the electric charge they carry. The mix lining the nineteen could not be told apart from the mix lining the other pockets.</p>
     </details>
     <details class="point sub-point">
-      <summary>Evolution: the lining is no better preserved across species.</summary>
+      <summary>Conservation: across 508 fungi, the pockets that hold a partner are preserved no better than the rest.</summary>
       <p class="prose">A part of a protein that matters tends to stay the same in related species. Across 508 fungi, one from each genus, the lining of the nineteen is preserved slightly less than the rest. Their location accounts for that: seventeen of them lie in the half of the protein that is less preserved everywhere.</p>
     </details>
     <details class="point sub-point">
@@ -89,47 +119,54 @@
       <summary>The nineteen pockets amount to three separate examples, too few to build a rule on.</summary>
       <p class="prose">The partner proteins sit in three places on MCM, each covering a patch of pockets that share walls: eleven under Cdc45 and GINS on the active ring, five under DDK on one ring of the inactive pair, and three where Dbf4 reaches the other ring. Pockets in the same patch are not independent evidence, so each patch counts as one example. Counted that way, the eleven shape measurements combined do slightly better than chance, but they give no rule that could be applied to a new pocket. Counting all nineteen separately would overstate the result.</p>
     </details>
-    <h3>Back to the question in step 3</h3>
+    <h3>Back to the question in part 1, step 3</h3>
     <details class="point">
-      <summary>The map lists 59 pockets on the two subunits CST interacts with, but it cannot pick out which one, if any, CST binds.</summary>
-      <p class="prose">The two-hybrid screen pointed to Mcm2 and Mcm5, which together carry 59 of the 165 pockets. A feature shared by the pockets that hold a partner would have singled out some of them. None of the four tests found one.</p>
+      <summary>The map lists 58 pockets on the two subunits CST interacts with, but it cannot pick out which one, if any, CST binds.</summary>
+      <p class="prose">The two-hybrid screen pointed to Mcm2 and Mcm5, which together carry 58 of the 161 pockets. A feature shared by the pockets that hold a partner would have singled out some of them. None of the four tests found one.</p>
     </details>
     <p class="prose point-plain"><strong>What the map gives:</strong></p>
     <ul class="prose prose-list">
-      <li><strong>A way to follow pockets through a change of shape.</strong> Each pocket can be traced across the three structures by its lining, and none disappears.</li>
+      <li><strong>A way to follow pockets through a change of shape.</strong> Each pocket can be traced across the three structures by its lining, including where pockets merge, split or close.</li>
       <li><strong>A view of contacts that span both rings.</strong> Dbf4 reaches across from one ring to the other.</li>
-      <li><strong>A starting point for the next CST experiment.</strong> The 59 pockets come with a list of the amino acids lining them, which names the positions to mutate. The list does not predict which pocket CST binds.</li>
+      <li><strong>A starting point for the next CST experiment.</strong> The 58 pockets come with a list of the amino acids lining them, which names the positions to mutate. The list does not predict which pocket CST binds.</li>
     </ul>
     <details class="point">
       <summary>Finding where CST binds will take a laboratory experiment.</summary>
       <p class="prose">The shape of the complete yeast CST complex is still a prediction. The two-hybrid screen also leaves open whether CST touches MCM directly or through a third protein, such as polymerase alpha or Ctf4. Two experiments could settle that: mixing purified Stn1, one of the three CST proteins, with an Mcm subunit, or linking neighboring proteins chemically to identify which ones touch. Even a positive result would name a subunit. The mapped pockets on that subunit would be the places to test next.</p>
     </details>
     <p class="prose cast-last">A cast shows places where a protein could sit. Only an experiment can show where one does.</p>
-  </section>
+    </div>
+  </details>
+  <details class="unit" id="detail" name="unit">
+    <summary><span class="unit-label">Advanced detail</span><h2>The settings, the errors and the limits of the method</h2></summary>
+    <div class="unit-body">
   <section class="cast-notes">
-    <h2 class="notes-title">Advanced detail</h2>
-    <p class="point-hint notes-hint">The lesson above stands without this section. It holds the settings, the error estimates and the limits of the method.</p>
+    <p class="point-hint notes-hint">The lesson stands without this part. It holds the settings, the error estimates and the limits of the method.</p>
     <div>
       <h3>How the cast is made</h3>
       <details class="point">
         <summary>One rule casts all three structures, using three chosen radii.</summary>
-        <p class="prose">The resin fills the space that a 1.4 &Aring; water molecule can reach from outside, with every protein atom treated as a sphere of 1.7 &Aring;. It ends where a sphere of 15 &Aring; radius, rolled over the protein, stops. The channel is the space that a sphere of 5 &Aring; radius can reach from the axis of the ring. In the nuts, the same rule leaves six large pieces in the notches, along with small ones in the corners.</p>
+        <p class="prose">The resin fills the space that a 1.4 &Aring; water molecule can reach from outside, with every protein atom treated as a sphere of 1.7 &Aring;. It ends where a sphere of 15 &Aring; radius, rolled over the protein, stops. The channel starts as the space that a sphere of 5 &Aring; radius can reach from the axis of the ring. That space is divided at its narrowings, as the pockets are, and only the pieces the axis runs through count as the channel. In the nuts, the same rule leaves six large pieces in the notches, along with small ones in the corners.</p>
       </details>
       <details class="point">
         <summary>A 15 &Aring; radius reaches most of the surface where partners bind.</summary>
         <p class="prose">At 15 &Aring;, the resin comes within 2 &Aring; of 63% of the partner atoms that touch MCM. The share runs from 32% for PSF1 to 81% for Cdc45. A larger sphere would reach more of them, but it would also take in more space outside the hollows.</p>
       </details>
       <details class="point">
-        <summary>The three structures give 165, 150 and 172 pockets.</summary>
-        <p class="prose">The inactive double hexamer (5BK4) gives 165 on the ring shown. The active single hexamer (3JC5) gives 172. The inactive double hexamer with DDK bound (7P5Z) gives 150: 147 on its first ring, plus the three on its second ring that Dbf4 reaches. Pockets smaller than 100 &Aring;&sup3; are left out.</p>
+        <summary>The gap between the rings is slightly wider in one structure of the inactive pair than in the other.</summary>
+        <p class="prose">The widest ball that passes has a radius of 5.6 &Aring; in 5BK4, compared with 4.7 &Aring; in 7P5Z. DNA and partner proteins were left out of both. The 5 &Aring; sphere that finds the channel therefore escapes through the gap in 5BK4 alone, where the gap makes up 23% of the space it reaches. In 7P5Z, 77% of the same space falls in pockets. The seven pockets that hold the gap total 54,866 &Aring;&sup3;, because they also include resin around it.</p>
+      </details>
+      <details class="point">
+        <summary>The three structures give 161, 150 and 172 pockets.</summary>
+        <p class="prose">The inactive double hexamer (5BK4) gives 161 on the ring shown. The active single hexamer (3JC5) gives 172. The inactive double hexamer with DDK bound (7P5Z) gives 150: 147 on its first ring, plus the three on its second ring that Dbf4 reaches. Pockets smaller than 100 &Aring;&sup3; are left out.</p>
       </details>
       <details class="point">
         <summary>Most pockets have a one-to-one match in the other structures.</summary>
-        <p class="prose">Two pockets match when each is the other&rsquo;s closest counterpart by the amino acids lining it. That holds for 71% of pockets between the two inactive structures, compared with 65% between the inactive double hexamer (5BK4) and the active ring. Pockets split or merge about as often in the first comparison as in the second, 52 groups against 57, so a split is not evidence that activation changed the pocket.</p>
+        <p class="prose">Two pockets match when each is the other&rsquo;s closest counterpart by the amino acids lining it. That holds for 72% of pockets between the two inactive structures, compared with 66% between the inactive double hexamer (5BK4) and the active ring. Pockets split or merge about as often in the first comparison as in the second, 50 groups against 52, so a split is not evidence that activation changed the pocket.</p>
       </details>
       <details class="point">
-        <summary>Nine pockets change by more than the error of the method.</summary>
-        <p class="prose">Between the two structures of the inactive double hexamer, 95% of pockets stay within 1.57-fold. Nine pockets do change beyond that error between the inactive pair and the active ring. The browser marks them, although the cutoff lets through about one unchanged pocket in twenty.</p>
+        <summary>Ten pockets change by more than the error of the method.</summary>
+        <p class="prose">Between the two structures of the inactive double hexamer, 95% of pockets stay within 1.55-fold. Ten pockets do change beyond that error between the inactive pair and the active ring. The browser marks them, although the cutoff lets through about one unchanged pocket in twenty.</p>
       </details>
       <details class="point">
         <summary>Each partner has to be placed on the structure it was solved with.</summary>
@@ -161,38 +198,12 @@
     </div>
     <p class="cast-sources">This grew out of my dissertation work: Navarro A. <a href="https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf" target="_blank" rel="noopener">QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins</a>. PhD dissertation, University of California, Riverside, 2026; the two-hybrid screen is Chapter 6. Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. Structures in the Protein Data Bank: <a href="https://www.rcsb.org/structure/5BK4" target="_blank" rel="noopener">5BK4</a>, <a href="https://www.rcsb.org/structure/7P5Z" target="_blank" rel="noopener">7P5Z</a>, <a href="https://www.rcsb.org/structure/3JC5" target="_blank" rel="noopener">3JC5</a> and <a href="https://www.rcsb.org/structure/5XF8" target="_blank" rel="noopener">5XF8</a>.</p>
   </section>
+    </div>
+  </details>
 </main>
 <script type="module">
-  import { startAnimation } from './animation/controller/animation-controller.js';
-  import { loadSceneFile } from './animation/model/scene-file.js';
-  import { reportHeight } from './animation/view/host-view.js';
-  import { scrollToElement } from '../shared/view/scroll.js';
-  reportHeight();
-  const onward = element => scrollToElement(element, 'mcm-resin-cast:scroll');
-  const sceneFile = loadSceneFile(new URL('./data/scene.bin.gz', import.meta.url));
-  const act = document.getElementById('browser');
-  window.castAnimation = startAnimation(document.getElementById('animation'), sceneFile,
-    () => onward(document.querySelector('.pocket-act h2')));
-  window.castAnimation.then(() => {        // the lesson has its geometry; the pockets can have the line now
-    const watcher = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      watcher.disconnect();
-      import('./browser/controller/browser-controller.js').then(module => {
-        window.pocketBrowser = module.startBrowser(act, sceneFile,
-          () => onward(document.querySelector('.pocket-filters')));
-      });
-    }, { rootMargin: '600px' });
-    watcher.observe(act);
-    const beside = document.getElementById('compare');
-    const later = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      later.disconnect();
-      import('./browser/compare/controller/compare-controller.js').then(module => {
-        window.pocketCompare = module.startCompare(beside, sceneFile);
-      });
-    }, { rootMargin: '300px' });
-    later.observe(beside);
-  });
+  import { startPage } from './page/controller/page-controller.js';
+  startPage();
 </script>
 </body>
 </html>

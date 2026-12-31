@@ -60,6 +60,7 @@ pipeline/carry_linings.py         measures the resin facing the same residues in
 pipeline/states_tables.py         tables and summary for match_states.py
 pipeline/check_assignments.py     tests the partner pockets found on 5BK4 against each partner's own structure
 pipeline/measure_boundary.py      how much partner contact the resin reaches at four rolling-sphere radii
+pipeline/measure_ring_gap.py      the gap between the two rings as one feature, and the pockets it was divided into
 pipeline/align_mcm.py             one fungal genome per genus, aligned to each yeast Mcm protein
 pipeline/score_conservation.py    conservation, exposure and contacts of every Mcm residue
 pipeline/compare_conservation.py  pocket linings against the surface, occupied pockets against the rest
@@ -82,7 +83,8 @@ results/pocket_chemistry.csv      each pocket's lining as shares of four amino a
 results/chemistry_compare.csv     occupied pockets against the rest
 tests/test_pipeline.py            tests of the fitting code and the result tables
 tests/test_states.py              tests of the pockets of each state and their matching
-index.html, cast.css              the page
+index.html, cast.css              the page, in five collapsible parts with one open at a time
+page/                             opens and closes the parts, and loads the browser's geometry when part 2 first opens
 preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
 browser/                          the pocket act of the lesson: one pocket at a time, same code layout
@@ -235,14 +237,13 @@ window.addEventListener('load',fit);window.addEventListener('resize',fit);setTim
 ```
 
 The heights in the style are only what the frame shows before the first message
-arrives: about 5,500 px at 1240 wide and 4,600 px at 390 wide with every point
-folded, which is how the page loads. Opening the points grows it to about 9,100
-and 11,000, and the message below carries that.
+arrives. With part 1 open, which is how the page loads, that is about 1,550 px at 1240 wide and
+2,100 px at 390 wide. Part 2 is the tallest, at about 3,550 and 5,200 with its points folded.
 
 The page posts `mcm-resin-cast:height` whenever its content height changes, and
 the script sizes the frame and the Showit containers around it to match. It also
-posts `mcm-resin-cast:scroll` when a part of the lesson has played out and the
-next part is below: the frame stands at its full height and never scrolls, so the
+posts `mcm-resin-cast:scroll` when the reader opens a part, and when one has
+played out and the next one opens: the frame stands at its full height and never scrolls, so the
 host scrolls the page. Where the site's menu stays pinned over the page, the
 script measures it and takes its height off, so the heading lands below it. The
 frame's fallback heights, for a reader whose browser runs no script, are the
@@ -295,10 +296,12 @@ comes within 2 A of 81% of the Cdc45 atoms that touch MCM and 69% of those of PS
 **The channel.** The channel is what a ball of 5 A radius reaches from the axis, divided at its
 narrowings by the same rule as the pockets. Only the pieces the axis runs through are left out. In
 5BK4 the ball also passes sideways between the two rings, where the gap admits a ball of 5.6 A. That
-space (37,000 cubic A, 23% of what the ball reached) holds no part of the axis and opens to the
+space (36,400 cubic A, 23% of what the ball reached) holds no part of the axis and opens to the
 outside, so it is resin. In 7P5Z the same passage admits 4.7 A, the ball never left the bore there, and
-76% of the same space was already in pockets. Counting it gives 5BK4 three larger pockets on ring 1:
-M6-006 (8,775 cubic A), M2-031 (5,552) and M5-016 (5,162). Both 7P5Z and 3JC5 cast the same as before.
+77% of the same space was already in pockets. Counting it gives 5BK4 three larger pockets on ring 1:
+M6-006 (8,775 cubic A), M2-031 (5,552) and M5-016 (5,162). Four more belong to ring 2. The gap is
+one feature divided at its narrowings, measured as a whole in `results/states/state_ring_gap.csv` and by
+pocket in `state_ring_gap_pockets.csv`. Both 7P5Z and 3JC5 cast the same as before.
 
 **The division.** Pockets divide where the resin narrows, and each belongs to the subunit that lines
 most of it. No wedges are cut, so one ring and two are treated alike. The original division could not
@@ -418,6 +421,7 @@ python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/sta
 python pipeline/match_states.py --states data/states --structures <folder> --names results/states --out results/states
 python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/measure_boundary.py --structures <folder> --out results/states
+python pipeline/measure_ring_gap.py --states data/states --results results/states --structures <folder> --out results/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/trace_pockets.py --states data/states --structures <folder> --results results/states
 python pipeline/build_fates.py --states data/states --structures <folder> --results results/states --out data/states

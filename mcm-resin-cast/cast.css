@@ -19,12 +19,10 @@
 .cast-controls { display: flex; gap: 8px; }
 .cast-controls .primary { min-width: 112px; }
 .cast-side input[type="range"] { width: 100%; margin: 16px 0 0; accent-color: var(--link); }
-.pocket-act { margin-top: 48px; padding-top: 30px; border-top: 1px solid var(--line); }
-.pocket-act h2 { font-size: 25px; margin: 0 0 10px; }
-.pocket-act > .prose { max-width: 70ch; }
-.pocket-act #browser { margin-top: 26px; }
+.unit-body > .prose { max-width: 70ch; }
+.unit-body #browser { margin-top: 26px; min-height: 1100px; }   /* room to bring the part up before its pictures load; not vh, which a growing frame would chase */
 .cast-sense { font-size: 17px; color: var(--mut); }
-.cast-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; margin-top: 44px; padding: 30px 0 20px; border-top: 1px solid var(--line); }
+.cast-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
 .cast-notes h2 { font-size: 21px; }
 .cast-notes h3 { margin: 0 0 8px; font-size: 18px; }
 .cast-notes .notes-title, .cast-notes .notes-hint { grid-column: 1 / -1; margin: 0; }
@@ -43,7 +41,7 @@
 }
 @media (max-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } }
 
-.pocket-act > .prose-list { max-width: 70ch; padding-left: 22px; }
+.unit-body > .prose-list { max-width: 70ch; padding-left: 22px; }
 .prose-list li { margin-bottom: 10px; }
 .prose-list li:last-child { margin-bottom: 0; }
 
@@ -80,4 +78,19 @@
 .point-figure img { width: 100%; height: auto; display: block; }
 .point-figure figcaption { font-size: 14px; color: var(--mut); margin-top: 6px; }
 @media (max-width: 700px) { .point-figure { margin-left: 22px; } }
-.pocket-act h3 { margin: 22px 0 6px; }
+.unit-body h3 { margin: 22px 0 6px; }
+
+/* The page's parts: one panel open at a time, and the title of every part
+   always on screen. */
+.unit { border-top: 1px solid var(--line); }
+.unit:last-of-type { border-bottom: 1px solid var(--line); }
+.unit > summary { position: relative; display: block; cursor: pointer; list-style: none; padding: 18px 44px 18px 0; }
+.unit > summary::-webkit-details-marker { display: none; }
+.unit > summary::after { content: "+"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+                         font: 400 30px/1 var(--sans); color: var(--link); }
+.unit[open] > summary::after { content: "\2013"; }
+.unit > summary h2 { font-size: 23px; line-height: 1.3; margin: 0; }
+.unit > summary:hover h2 { color: var(--link); }
+.unit-label { display: block; margin-bottom: 3px; font: 600 14px/1.4 var(--sans); color: var(--mut); }
+.unit-body { padding: 6px 0 34px; }
+@media (max-width: 700px) { .unit > summary h2 { font-size: 20px; } }

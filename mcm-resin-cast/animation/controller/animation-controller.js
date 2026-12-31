@@ -41,7 +41,7 @@ async function startAnimation(root, sceneFile, onEnd) {
   watchDragging();
   if (still) goToChapter(0);
   else playWhenSeen();
-  return { seek: time => { state.playing = false; stillAt(time); } };
+  return { seek: time => { state.playing = false; stillAt(time); }, pause: () => { if (state.playing) togglePlay(); } };
 
   function stillAt(time) {
     // SUB-CONTROLLER: Show one moment at the moving size, then sharpen it if the machine keeps up

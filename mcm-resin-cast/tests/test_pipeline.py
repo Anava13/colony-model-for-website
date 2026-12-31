@@ -91,9 +91,9 @@ class CommittedResults(unittest.TestCase):
         captions = (ROOT / "animation" / "model" / "chapters.js").read_text()
         details = json.loads((ROOT / "data" / "states" / "details.json").read_text())["5BK4"]
         on = {subunit: sum(row["subunit"] == subunit for row in details) for subunit in (2, 5)}
-        self.assertEqual((len(details), on[2], on[5]), (165, 30, 29))
-        self.assertIn("165 pockets", captions)
-        self.assertIn("The 30 pockets on Mcm2 and the 29 on Mcm5", captions)
+        self.assertEqual((len(details), on[2], on[5]), (161, 29, 29))
+        self.assertIn("161 pockets", captions)
+        self.assertIn("The 29 pockets on Mcm2 and the 29 on Mcm5", captions)
 
     def test_reach_of_the_resin_matches_the_boundary_table(self):
         rows = [row for row in read_table("states/state_boundary.csv")
@@ -174,27 +174,27 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual(by_id["3JC5", "M2-005", 1]["partners"]["Cdc45"], 121)
         self.assertEqual(by_id["3JC5", "M2-005", 1]["volume"], 3150)
         fate = by_id["5BK4", "M5-018", 1]["states"]["3JC5"]
-        self.assertEqual((fate["kept"], fate["relation"], fate["changed"]), (1.66, "divided", "beyond error"))
+        self.assertEqual((fate["kept"], fate["relation"], fate["changed"]), (1.63, "divided", "beyond error"))
 
     def test_marked_pockets_are_counted_right_on_both_pages(self):
         details = self.states()
         marked = {entry: sorted({row["id"] for row in details[entry] for fate in row["states"].values()
                                  if fate.get("changed") == "beyond error"}) for entry in ("5BK4", "3JC5")}
-        self.assertEqual({entry: len(ids) for entry, ids in marked.items()}, {"5BK4": 5, "3JC5": 5})
+        self.assertEqual({entry: len(ids) for entry, ids in marked.items()}, {"5BK4": 6, "3JC5": 5})
         together = set(marked["5BK4"]) | set(marked["3JC5"])
-        self.assertEqual(len(together), 9)
-        self.assertIn("Nine pockets do change beyond that error", (ROOT / "index.html").read_text())
-        self.assertIn("nine in all because M5-018 is on both lists",
+        self.assertEqual(len(together), 10)
+        self.assertIn("Ten pockets do change beyond that error", (ROOT / "index.html").read_text())
+        self.assertIn("ten in all because M5-018 is on both lists",
                       (ROOT / "browser" / "view" / "browser-view.js").read_text())
 
     def test_pages_say_how_often_an_unchanged_pocket_is_marked(self):
-        """The 1.57-fold cutoff is the 95th percentile, so one unchanged pocket in twenty passes it."""
-        compared = len(json.loads((ROOT / "data" / "states" / "details.json").read_text())["7P5Z"])
-        self.assertEqual(compared, 150)
+        """The 1.55-fold cutoff is the 95th percentile, so one unchanged pocket in twenty passes it."""
+        summary = json.loads((ROOT / "results" / "states" / "state_summary.json").read_text())
+        self.assertEqual(summary["space"]["routes"]["5bk4 to 3jc5"]["measured"], 146)
         for text in ((ROOT / "index.html").read_text(),
                      (ROOT / "browser" / "view" / "browser-view.js").read_text()):
             self.assertIn("one unchanged pocket in twenty", text)
-        self.assertIn("about seven of the 150 compared",
+        self.assertIn("about seven of the 146 compared",
                       (ROOT / "browser" / "view" / "browser-view.js").read_text())
 
     def test_the_worked_example_is_the_largest_contact_measured(self):
@@ -212,11 +212,40 @@ class BrowserPages(unittest.TestCase):
     def test_page_text_matches_the_state_counts(self):
         details = self.states()
         page = (ROOT / "index.html").read_text()
-        for entry, count in (("5BK4", 165), ("7P5Z", 150), ("3JC5", 172)):
+        for entry, count in (("5BK4", 161), ("7P5Z", 150), ("3JC5", 172)):
             self.assertEqual(len(details[entry]), count)
             self.assertRegex(page, rf"\b{count}\b")
-        self.assertEqual(details["method"]["error_factor"], 1.57)
-        self.assertIn("1.57-fold", page)
+        self.assertEqual(details["method"]["error_factor"], 1.55)
+        self.assertIn("1.55-fold", page)
+
+    def test_page_fates_match_the_table(self):
+        """What became of the 161 pockets, and the gap between the rings, as part 2 and part 3 state them."""
+        page = (ROOT / "index.html").read_text()
+        rows = [row for row in read_table("states/state_fates.csv")
+                if row["State"] == "5bk4" and row["Other_State"] == "3jc5"]
+        count = {name: sum(row["Relation"] == name for row in rows)
+                 for name in ("kept", "joined", "divided", "partly shared", "no counterpart")}
+        self.assertEqual(count, {"kept": 50, "joined": 63, "divided": 22, "partly shared": 23, "no counterpart": 3})
+        method = self.states()["method"]
+        self.assertEqual((method["closed_median"], method["cmg_median"]), (1.13, 1.12))
+        relations = method["relations"]
+        self.assertEqual(relations["5BK4 to 3JC5"]["joined"], 30)
+        self.assertEqual([relations[pair]["joined"] + relations[pair]["divided"]
+                          for pair in ("5BK4 to 7P5Z", "5BK4 to 3JC5")], [50, 52])
+        gap = {row["Item"]: row["Value"] for row in read_table("states/state_ring_gap.csv")}
+        self.assertEqual((gap["5bk4 gap between the rings"], gap["5bk4 whole volume of the pockets that hold it"]),
+                         ("36425", "54866"))
+        for text in ("50 of the 161 pockets match one to one", "63 pockets merge into 30, another 22 each split",
+                     "23 share only part", "50 merges and splits separate those two, compared with 52",
+                     "typically changes 1.13-fold", "typical change is 1.12-fold", "158 share their lining",
+                     "36,425 cubic", "54,866", "radius of 5.6 &Aring; in 5BK4, compared with 4.7", "23% of the space", "77% of the same"):
+            self.assertIn(text, page)
+
+    def test_the_page_is_in_parts_with_one_open(self):
+        page = (ROOT / "index.html").read_text()
+        self.assertEqual(re.findall(r'<details class="unit" id="(\w+)" name="unit"', page),
+                         ["make", "explore", "follow", "answer", "detail"])
+        self.assertEqual(len(re.findall(r'name="unit" open>', page)), 1)
 
     def test_page_chemistry_matches_the_state_comparison(self):
         rows = read_table("states/state_chemistry_compare.csv")
@@ -224,8 +253,8 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual({int(row["Occupied_Pockets"]) for row in rows}, {19})
         self.assertEqual({int(row["Other_Pockets"]) for row in rows}, {443})
         self.assertTrue(all(float(row["P_Value"]) > 0.1 for row in rows))
-        self.assertIn("Nineteen pockets across those two structures hold part of a partner protein", page)
-        self.assertIn("The other 443 hold none", page)
+        self.assertIn("Nineteen pockets hold part of a partner protein", page)
+        self.assertIn("The other 443 pockets on those structures hold none", page)
 
     def test_the_closing_numbers_trace_to_the_result_tables(self):
         """CONTROLLER: every figure in the lesson's close against its own table"""
@@ -247,9 +276,9 @@ class BrowserPages(unittest.TestCase):
 
         # the address CST is left with
         floor = shape["volume_floors"][0]
-        self.assertEqual(floor["mcm2_mcm5_5bk4_all"], 59)
-        self.assertIn("59 pockets on the two subunits", page)
-        self.assertIn("which together carry 59 of the 165 pockets", page)
+        self.assertEqual(floor["mcm2_mcm5_5bk4_all"], 58)
+        self.assertIn("58 pockets on the two subunits", page)
+        self.assertIn("which together carry 58 of the 161 pockets", page)
 
         # stability: occupied pockets move less, and it is their size
         rows = read_table("states/state_stability_compare.csv")
@@ -260,7 +289,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual(int(as_it_stands["Occupied"]), 11)
         self.assertEqual(int(as_it_stands["Compared_With"]), 150)
         self.assertEqual(float(as_it_stands["Occupied_Value"]), 1.068)
-        self.assertEqual(float(as_it_stands["Other_Value"]), 1.173)
+        self.assertEqual(float(as_it_stands["Other_Value"]), 1.167)
         self.assertGreater(float(matched["P"]), 0.1)
         self.assertIn("other 150, 1.07-fold against 1.17-fold", page)
 
