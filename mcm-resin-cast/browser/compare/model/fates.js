@@ -54,6 +54,20 @@ function listGroups(fates, pair, outcome) {
   return fates[pair.id].filter(listOutcomes(pair).find(one => one.id === outcome).holds);
 }
 
+function findOutcome(fates, pair, entry, id) {
+  // MODEL: The outcome whose list holds one pocket of one structure (TERMINAL)
+  const side = pair.entries.indexOf(entry), holds = group => group.pockets[side].includes(id);
+  const group = fates[pair.id].find(one => holds(one) && (one.subject === undefined || one.subject === side)) || fates[pair.id].find(holds);
+  return group && listOutcomes(pair).find(outcome => outcome.holds(group)).id;
+}
+
+function findGroup(groups, pair, entry, id) {
+  // MODEL: Where one pocket stands in a list, its own record before one that only mentions it (TERMINAL)
+  const side = pair.entries.indexOf(entry), holds = group => group.pockets[side].includes(id);
+  const own = groups.findIndex(group => holds(group) && (group.subject === undefined || group.subject === side));
+  return own >= 0 ? own : groups.findIndex(holds);
+}
+
 function chooseFirst(groups) {
   // MODEL: The group to open first: the largest seen in the active ring alone, else the largest (TERMINAL)
   return Math.max(0, groups.findIndex(group => group.only));
@@ -211,4 +225,4 @@ function compareNoise(fates) {
     apart: [0, 1, 2].map(side => fates['all three'].filter(group => group.odd === side).length) };
 }
 
-export { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, chooseFirst, countOutcomes, colorPieces, captionPanels, describeGroup, describeThree, compareNoise };
+export { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, findOutcome, findGroup, chooseFirst, countOutcomes, colorPieces, captionPanels, describeGroup, describeThree, compareNoise };

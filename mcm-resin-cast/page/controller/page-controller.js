@@ -10,7 +10,7 @@ function startPage() {
   // CONTROLLER: Start the animation, then wait for the reader to open the other parts
   const parts = findParts();
   const sceneFile = loadSceneFile(new URL('../../data/scene.bin.gz', import.meta.url));
-  const started = new Set();
+  const started = new Map();
   reportHeight();
   window.castAnimation = startAnimation(document.getElementById('animation'), sceneFile, () => moveOn('explore'));
   Object.values(parts).forEach(watchPart);
@@ -30,19 +30,17 @@ function startPage() {
     else if (part.id === 'make') window.castAnimation.then(animation => animation && animation.pause());
   }
 
-  async function startPart(id) {
+  function startPart(id) {
     // SUB-CONTROLLER: Load a part's pictures the first time it is opened, once the animation has its geometry
     const loaders = { explore: loadBrowser, follow: loadCompare };
-    if (!loaders[id] || started.has(id)) return;
-    started.add(id);
-    await window.castAnimation;
-    await loaders[id]();
+    if (loaders[id] && !started.has(id)) started.set(id, window.castAnimation.then(loaders[id]));
+    return started.get(id);
 
     async function loadBrowser() {
       // SUB-CONTROLLER: The pocket browser of part 2
       const { startBrowser } = await import('../../browser/controller/browser-controller.js');
       window.pocketBrowser = startBrowser(document.getElementById('browser'), sceneFile,
-        () => bringUp(document.querySelector('.pocket-filters'), false));
+        () => bringUp(document.querySelector('.pocket-filters'), false), comparePocket);
     }
 
     async function loadCompare() {
@@ -50,6 +48,15 @@ function startPage() {
       const { startCompare } = await import('../../browser/compare/controller/compare-controller.js');
       window.pocketCompare = startCompare(document.getElementById('compare'), sceneFile);
     }
+  }
+
+  async function comparePocket(entry, id) {
+    // SUB-CONTROLLER: Open part 3 at the pocket the reader was looking at in part 2
+    openPart(parts.follow);
+    await startPart('follow');
+    const compare = await window.pocketCompare;
+    if (compare) compare.showPocket(entry, id);
+    bringUp(document.getElementById('compare'), true);
   }
 
   function moveOn(id) {
