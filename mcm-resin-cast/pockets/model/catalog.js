@@ -34,8 +34,12 @@ async function loadCatalog(url) {
       counts[place] = (counts[place] || 0) + 1;
       row.rank = counts[place];
     });
-    const rings = new Set(rows.map(row => row.ring)).size;
-    rows.forEach(row => { row.of = counts[`${row.ring}/${row.subunit}`]; row.rings = rings; });
+    const named = {};
+    rows.forEach(row => { named[row.id] = (named[row.id] || 0) + 1; });
+    rows.forEach(row => {
+      row.of = counts[`${row.ring}/${row.subunit}`];
+      row.showRing = row.ring !== 1 || named[row.id] > 1;   // the ring matters where the ID is held twice
+    });
   }
 }
 

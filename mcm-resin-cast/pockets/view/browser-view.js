@@ -85,6 +85,7 @@ function showStep(page, guide, index) {
 function showState(page, entries, entry) {
   // VIEW: Which structure the pockets on show were cast from (TERMINAL)
   const chosen = STATES.find(state => state.entry === entry);
+  page.only.parentElement.hidden = !PARTNERS.some(one => one.source === entry);
   page.states.forEach((button, i) => {
     button.disabled = !entries.includes(STATES[i].entry);
     button.setAttribute('aria-pressed', String(STATES[i].entry === entry));
@@ -120,7 +121,7 @@ function showPartnerFacts(page, partner, rows, actions) {
   const bySubunit = places.map(place => {
     const mine = rows.filter(row => `${row.ring}/${row.subunit}` === place);
     const [ring, subunit] = place.split('/');
-    return `${mine.length} on Mcm${subunit}${mine[0].rings > 1 ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
+    return `${mine.length} on Mcm${subunit}${mine.some(row => row.showRing) ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
   });
   page.facts.replaceChildren(
     el('div', {}, [el('h3', { text: `${partner}, part of the ${entry.complex}` }),
@@ -143,16 +144,17 @@ function showFacts(page, row, partner, places, actions) {
   // VIEW: What is known about the chosen pocket, and the way to its neighbors in the list (TERMINAL)
   const fact = (name, value, note) => el('div', {}, [
     el('p', { class: 'fact-name', text: name }), el('p', { class: 'fact-value', text: value }), el('p', { class: 'fact-note', text: note })]);
+  const place = `Mcm${row.subunit}${row.showRing ? ` of ring ${row.ring}` : ''}`;
   const names = Object.entries(row.partners).sort((a, b) => b[1] - a[1]);
   const classes = CLASSES.map((entry, i) => [entry, row.classes[i]]).filter(([, share]) => share > 0);
   page.facts.replaceChildren(
-    el('div', {}, [el('h3', { text: `${row.id} on Mcm${row.subunit}${row.rings > 1 ? ` of ring ${row.ring}` : ''}` }),
+    el('div', {}, [el('h3', { text: `${row.id} on ${place}` }),
       el('div', { class: 'partner-row' }, [
         el('button', { type: 'button', text: 'Previous', onclick: actions.onPrevious }),
         el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing }),
         partner ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null])]),
     fact('Volume', `${row.volume.toLocaleString('en-US')} Å³`,
-      `Number ${row.rank} of ${row.of} on Mcm${row.subunit}${row.rings > 1 ? ` of ring ${row.ring}` : ''} by size.${row.home && row.home !== row.subunit ? ` Mcm${row.home} lines more of it here than Mcm${row.subunit}, which named it.` : ''}`),
+      `Number ${row.rank} of ${row.of} on ${place} by size.${row.home && row.home !== row.subunit ? ` Mcm${row.home} lines more of it here than Mcm${row.subunit}, which named it.` : ''}`),
     showAcross(row, places, actions),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Amino acids around it' }),
       el('div', { class: 'share-bar' }, classes.map(([entry, share]) => el('i', {
@@ -204,7 +206,7 @@ function showAcross(row, places, actions) {
       : `Matched by the residues lining it, which are the same residues in each structure. A factor is the resin facing those residues there against the resin facing them here, so 1.00 is no change.` }),
     told.length ? el('p', { class: 'fact-note', text: told.map(place =>
       `${place.entry}: ${RELATIONS[place.relation] || place.relation}${place.relation === 'no counterpart' && place.reason ? ` (${place.reason})` : ''}${place.fate.pockets && place.fate.pockets.length > 1 ? ` as ${place.fate.pockets.join(' and ')}` : ''}`).join('. ') + '.' }) : null,
-    moved.length ? el('p', { class: 'fact-note', text: `The resin facing its lining changes by more in ${moved.map(place => place.entry).join(' and ')} than the 1.57-fold within which 95% of pockets stay between two models of the same state. Ten pockets are marked this way, five from 5BK4 and five from 3JC5, and with one structure of CMG at 4.7 Å a change of state cannot be told apart from an error in that model.` }) : null,
+    moved.length ? el('p', { class: 'fact-note', text: `The resin facing its lining changes by more in ${moved.map(place => place.entry).join(' and ')} than the 1.57-fold within which 95% of pockets stay between two models of the same state. Five pockets of 5BK4 and five of 3JC5 are marked this way, nine in all because M5-018 is on both lists, and with one structure of CMG at 4.7 Å a change of state cannot be told apart from an error in that model.` }) : null,
     thin.length ? el('p', { class: 'fact-note', text: `${thin.map(place => `${place.entry} models ${place.modeled}% of its lining`).join(', ')}, so part of the difference is what the model lacks.` }) : null]);
 }
 
@@ -225,7 +227,7 @@ function showList(page, rows, subunit, counts, onlyPartners, shown, onChoose) {
   const cards = rows.map(row => ({ row, canvas: el('canvas', { 'aria-hidden': 'true' }) }));
   page.list.replaceChildren(...cards.map(({ row, canvas }) => el('button', { type: 'button', 'data-key': row.key, onclick: () => onChoose(row) }, [
     canvas, row.id,
-    el('span', { text: `${row.volume.toLocaleString('en-US')} Å³${row.rings > 1 ? ` · ring ${row.ring}` : ''}` }),
+    el('span', { text: `${row.volume.toLocaleString('en-US')} Å³${row.showRing ? ` · ring ${row.ring}` : ''}` }),
     row.atoms ? el('span', { class: 'has-partner', text: Object.keys(row.partners).join(', ') }) : null])));
   page.list.scrollTop = 0;
   page.list.hidden = rows.length === 0;

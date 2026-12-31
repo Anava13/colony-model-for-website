@@ -164,6 +164,19 @@ class BrowserPages(unittest.TestCase):
         fate = by_id["5BK4", "M5-018", 1]["states"]["3JC5"]
         self.assertEqual((fate["kept"], fate["relation"], fate["changed"]), (1.66, "divided", "beyond error"))
 
+    def test_marked_pockets_are_counted_right_on_both_pages(self):
+        details = self.states()
+        marked = {entry: sorted({row["id"] for row in details[entry] for fate in row["states"].values()
+                                 if fate.get("changed") == "beyond error"}) for entry in ("5BK4", "3JC5")}
+        self.assertEqual({entry: len(ids) for entry, ids in marked.items()}, {"5BK4": 5, "3JC5": 5})
+        together = set(marked["5BK4"]) | set(marked["3JC5"])
+        self.assertEqual(len(together), 9)
+        self.assertIn("Nine pockets change by more than that error", (ROOT / "index.html").read_text())
+        self.assertIn("nine in all because M5-018 is on both lists",
+                      (ROOT / "pockets" / "view" / "browser-view.js").read_text())
+        guide = (ROOT / "pockets" / "model" / "guide.js").read_text()
+        self.assertIn("Eight other pockets move that far", guide)
+
     def test_page_text_matches_the_state_counts(self):
         details = self.states()
         page = (ROOT / "pockets" / "index.html").read_text()

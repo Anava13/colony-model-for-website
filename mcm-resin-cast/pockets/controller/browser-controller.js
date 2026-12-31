@@ -121,6 +121,7 @@ async function startBrowser(root) {
     // SUB-CONTROLLER: Put one structure's cast in front, keeping only the partners solved with it
     state.entry = entry;
     state.partners = state.partners.filter(name => partnerBelongs(name, entry));
+    if (!partnersHere().length) state.only = false;
     showState(page, catalog.entries, entry);
     refreshColoring();
   }
