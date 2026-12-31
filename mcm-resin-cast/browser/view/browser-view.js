@@ -40,6 +40,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
   const tabs = subunits.map(({ subunit }) => el('button', {
     type: 'button', text: `Mcm${subunit}`, style: `border-bottom-color:${colors[subunit]}`, onclick: () => actions.onSubunit(subunit)
   }));
+  const gapTab = el('button', { type: 'button', class: 'gap-tab', onclick: actions.onGap });
   const order = el('select', { id: 'order', onchange: () => actions.onOrder(order.value) }, orders.map(({ id, label }) => el('option', { value: id, text: label })));
   const only = el('input', { type: 'checkbox', id: 'only', onchange: () => actions.onOnly(only.checked) });
   const note = el('p', { class: 'list-note' });
@@ -75,13 +76,14 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     facts,
     el('div', { class: 'pocket-filters' }, [
       el('div', { role: 'group', 'aria-label': 'Subunit' }, [el('span', { class: 'filter-name', text: 'Subunit (pockets)' }), el('div', { class: 'choices' }, tabs)]),
+      el('div', { role: 'group', 'aria-label': 'Between the rings' }, [el('span', { class: 'filter-name', text: 'Between the rings' }), el('div', { class: 'choices' }, [gapTab])]),
       el('div', {}, [el('label', { class: 'filter-name', for: 'order', text: 'Order' }), order]),
       el('label', { class: 'check' }, [only, 'Only pockets with partner atoms'])
     ]),
     note, list);
   return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, states, stateNote,
     origin, originNote,
-    stateGroup, boundaryNote, title, text, back, next, facts, tabs, subunits, only, note, list };
+    stateGroup, boundaryNote, title, text, back, next, facts, tabs, gapTab, subunits, only, note, list };
 }
 
 function showStep(page, guide, index) {
@@ -177,6 +179,44 @@ function showPartnerFacts(page, partner, rows, actions) {
   page.canvas.setAttribute('aria-label', `${partner} in place on the ring, with the ${rows.length} pockets its atoms reach.`);
 }
 
+function showGapFacts(page, gap, entries, colors, actions) {
+  // VIEW: The gap between the two rings as one thing, with a way into each of its pockets (TERMINAL)
+  const fact = (name, value, notes) => el('div', {}, [el('p', { class: 'fact-name', text: name }),
+    value ? el('p', { class: 'fact-value', text: value }) : null,
+    ...notes.map(text => el('p', { class: 'fact-note', text }))]);
+  const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][gap.pockets.length];
+  const classes = gap.whole ? CLASSES.map((entry, i) => [entry, gap.classes[i]]).filter(([, share]) => share > 0) : [];
+  const size = gap.whole
+    ? fact('Volume', `${gap.volume.toLocaleString('en-US')} Å³`, [
+      `Enough space for some ${(Math.round(gap.volume / 3000) * 100).toLocaleString('en-US')} water molecules. The ${count} pockets total ${gap.total.toLocaleString('en-US')} Å³, because they also hold resin around the gap.`])
+    : fact('Filled by pockets', `${gap.pocketed}%`, [
+      `The gap was measured in 5BK4. In ${gap.entry}, pockets fill ${gap.pocketed}% of that same space. These ${count} each hold at least 1% of it.`]);
+  page.facts.replaceChildren(...[
+    el('div', {}, [el('h3', { text: 'The gap between the two rings' }),
+      el('p', { class: 'fact-note', text: `The inter-ring gap, in PDB ${gap.entry}. It lies on the side of Mcm2, Mcm4 and Mcm6, where the rings lean apart.` })]),
+    size,
+    el('div', { class: 'wide-fact' }, [el('p', { class: 'fact-name', text: 'Open one of its pockets' }),
+      el('div', { class: 'partner-row' }, gap.pockets.map(row => el('button', {
+        type: 'button', class: 'gap-pocket', style: `--mark:${colors.get(row.key)}`, 'data-key': row.key,
+        onclick: () => actions.onPocket(row) }, [el('i', {}), `${row.id}, ring ${row.ring}: ${row.share}%`]))),
+      el('p', { class: 'fact-note', text: gap.whole ? 'Each percentage is the share of the gap inside that pocket.'
+        : 'Each percentage is the share of the 5BK4 gap that the pocket fills.' }),
+      gap.pockets.some(row => row.id.startsWith('R2')) ? el('p', { class: 'fact-note', text: 'A name starting with R2 is a pocket of the second ring, with its number in the cast.' }) : null]),
+    fact('Way in from outside', `about ${Math.round(gap.radius * 2)} Å across`, [
+      'The widest ball that can travel through the gap to the center of the pair, with DNA and partner proteins left out. The cast measures the opening. It does not show that anything passes through.']),
+    classes.length ? el('div', {}, [el('p', { class: 'fact-name', text: 'Amino acids around it' }),
+      el('div', { class: 'share-bar' }, classes.map(([entry, share]) => el('i', {
+        style: `background:${entry.color};flex:${share}`, title: `${entry.name} ${share}%` }))),
+      el('p', { class: 'fact-note', text: classes.map(([entry, share]) => `${entry.name} ${share}%`).join(', ') }),
+      el('p', { class: 'fact-note', text: `Facing most of it: ${gap.lining.slice(0, 5).join(', ')}.` })]) : null,
+    el('div', {}, [el('p', { class: 'fact-name', text: 'The gap in the other structures' }),
+      el('div', { class: 'partner-row' }, entries.map(({ entry, has }) => el('button', {
+        type: 'button', disabled: has ? null : 'disabled', 'aria-pressed': String(entry === gap.entry),
+        text: entry === gap.entry ? `${entry}: shown` : has ? entry : `${entry}: one ring`, onclick: () => actions.onState(entry) }))),
+      el('p', { class: 'fact-note', text: 'The way in is about 11 Å across in 5BK4 and about 9 Å in 7P5Z. The two structures were solved separately, so the map cannot say what caused the difference. 3JC5 holds one ring, so it has no gap.' })])].filter(Boolean));
+  page.canvas.setAttribute('aria-label', `The gap between the two rings, and the ${count} pockets that hold it.`);
+}
+
 function showFacts(page, row, partner, places, actions) {
   // VIEW: What is known about the chosen pocket, and the way to its neighbors in the list (TERMINAL)
   const fact = (name, value, note) => el('div', {}, [
@@ -189,9 +229,13 @@ function showFacts(page, row, partner, places, actions) {
       el('div', { class: 'partner-row' }, [
         el('button', { type: 'button', text: 'Previous', onclick: actions.onPrevious }),
         el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing }),
-        partner ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null])]),
+        partner ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null,
+        row.share ? el('button', { type: 'button', class: 'whole-gap', text: 'The whole gap', onclick: actions.onGap }) : null]),
+      row.share ? el('p', { class: 'fact-note', text: row.entry === '5BK4'
+        ? `Part of the gap between the two rings. It holds ${row.share}% of that space.`
+        : `Part of the gap between the two rings. It fills ${row.share}% of the space the gap takes up in 5BK4.` }) : null]),
     fact('Volume', `${row.volume.toLocaleString('en-US')} Å³`,
-      `Number ${row.rank} of ${row.of} on ${place} by size.${row.home && row.home !== row.subunit ? ` The pocket is named for Mcm${row.subunit}, although Mcm${row.home} lines more of it in this structure.` : ''}`),
+      `${row.ring === 1 || row.gapOnly ? `Number ${row.rank} of ${row.of} on ${place} by size.` : ''}${row.home && row.home !== row.subunit ? ` The pocket is named for Mcm${row.subunit}, although Mcm${row.home} lines more of it in this structure.` : ''}`),
     showAcross(row, places, actions),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Amino acids around it' }),
       el('div', { class: 'share-bar' }, classes.map(([entry, share]) => el('i', {
@@ -238,7 +282,11 @@ function showAcross(row, places, actions) {
       text: label(place),
       onclick: () => actions.onState(place.entry, place.row ? place.row.id : row.id) }))),
     el('p', { class: 'fact-note', text: places.some(place => place.offRing)
-      ? 'Pockets on the second ring were not compared with the other structures. Only the ones DDK reaches are shown. The pocket of the same name on the first ring lies against the same part of Mcm2, although the two casts do not divide it identically.'
+      ? `Pockets on the second ring were not compared with the other structures. ${row.id.startsWith('R2')
+        ? `This one is named by its number in the cast. ${row.match
+          ? `Its match on the first ring is ${row.match}, which is lined by mostly the same amino acids of the other ring.`
+          : 'No pocket of the first ring is lined by mostly the same amino acids.'}`
+        : `Only the ones that DDK reaches or that hold part of the gap are shown. The pocket of the same name on the first ring lies against the same part of Mcm${row.subunit}, although the two casts do not divide it identically.`}`
       : `Pockets are matched by the amino acids lining them. Each number compares the resin facing those amino acids there with the resin facing them here, so 1.00 means no change.` }),
     row.ring === 1 ? el('button', { type: 'button', class: 'compare-link', text: `Compare ${row.id} across structures`, onclick: () => actions.onCompare(row) }) : null,
     told.length ? el('p', { class: 'fact-note', text: told.map(place =>
@@ -247,24 +295,29 @@ function showAcross(row, places, actions) {
     thin.length ? el('p', { class: 'fact-note', text: `${thin.map(place => `${place.entry} models ${place.modeled}% of its lining`).join(', ')}, so part of the difference may come from the missing pieces.` }) : null]);
 }
 
-function showList(page, rows, subunit, counts, onlyPartners, shown, onChoose) {
+function showList(page, rows, subunit, counts, onlyPartners, shown, gap, onChoose) {
   // VIEW: One card per pocket; returns each card's canvas so its picture can be drawn (TERMINAL)
   page.tabs.forEach((tab, i) => {
     const entry = page.subunits[i];
-    tab.setAttribute('aria-pressed', String(entry.subunit === subunit));
+    tab.setAttribute('aria-pressed', String(!gap.open && entry.subunit === subunit));
     tab.textContent = `Mcm${entry.subunit} (${counts[entry.subunit] || 0})`;
     tab.disabled = !counts[entry.subunit];
   });
+  page.gapTab.setAttribute('aria-pressed', String(gap.open));
+  page.gapTab.textContent = gap.count ? `The gap (${gap.count})` : 'One ring, so no gap';
+  page.gapTab.disabled = !gap.count;
   page.only.checked = onlyPartners;
   page.only.disabled = shown.length > 0;
   const kept = shown.length ? ` that ${shown.join(' or ')} reaches` : onlyPartners ? ' with partner atoms' : '';
-  page.note.textContent = rows.length
+  page.note.textContent = gap.open
+    ? `${rows.length} pockets hold the gap between the two rings, all drawn at one scale.`
+    : rows.length
     ? `${rows.length} ${rows.length === 1 ? 'pocket' : 'pockets'} on Mcm${subunit}${kept}, all drawn at one scale.`
     : `No pocket on Mcm${subunit}${kept}.`;
   const cards = rows.map(row => ({ row, canvas: el('canvas', { 'aria-hidden': 'true' }) }));
   page.list.replaceChildren(...cards.map(({ row, canvas }) => el('button', { type: 'button', 'data-key': row.key, onclick: () => onChoose(row) }, [
     canvas, row.id,
-    el('span', { text: `${row.volume.toLocaleString('en-US')} Å³${row.showRing ? ` · ring ${row.ring}` : ''}` }),
+    el('span', { text: `${row.volume.toLocaleString('en-US')} Å³${row.showRing || gap.open ? ` · ring ${row.ring}` : ''}` }),
     row.atoms ? el('span', { class: 'has-partner', text: Object.keys(row.partners).join(', ') }) : null])));
   page.list.scrollTop = 0;
   page.list.hidden = rows.length === 0;
@@ -293,4 +346,4 @@ function showMessage(page, text) {
   page.message.hidden = text === '';
 }
 
-export { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale, showMessage };
+export { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showGapFacts, showFacts, showList, markCard, showScale, showMessage };

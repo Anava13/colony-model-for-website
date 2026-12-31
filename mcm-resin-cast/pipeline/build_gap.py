@@ -72,7 +72,8 @@ def main():
             pockets.append(record if first else {
                 **record, "home": subunit, "cast": int(row["Cast_Number"]), "lining": facing[row["Pocket"]][:TOP_RESIDUES],
                 "residues": int(row["Lining_Residues"]), "classes": [round(float(row[f"{name.capitalize()}_Percent"])) for name in CLASSES],
-                "partners": {}, "states": {}, "rank": int(row["Rank_On_Subunit"]), "of": int(row["Pockets_On_Subunit"])})
+                "partners": {}, "states": {}, "rank": int(row["Rank_On_Subunit"]), "of": int(row["Pockets_On_Subunit"]),
+                "match": row["Ring_1_Match"] or None})
         value = {row["Item"]: row["Value"] for row in items}
         return {"entry": ENTRY.upper(), "volume": int(value["5bk4 gap between the rings"]),
                 "total": int(value["5bk4 whole volume of the pockets that hold it"]),

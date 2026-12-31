@@ -1,6 +1,6 @@
 /* Browser model: the pocket tables, one per state, and the questions the page asks of them. */
 
-import { STATES } from './palette.js';
+import { SHADES, STATES } from './palette.js';
 
 const ORDERS = [
   { id: 'volume', label: 'Largest first' },
@@ -8,14 +8,36 @@ const ORDERS = [
   { id: 'number', label: 'Pocket number' }
 ];
 
-async function loadCatalog(url) {
-  // MODEL: Pocket records for every state the pockets were cast from (TERMINAL)
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`The pocket table did not load (${response.status}).`);
-  const tables = await response.json();
+async function loadCatalog(url, gapUrl) {
+  // SUB-CONTROLLER: Pocket records for every state the pockets were cast from, and the gap between the rings
+  const [tables, gap] = await Promise.all([readJson(url), readJson(gapUrl)]);
   const entries = STATES.map(state => state.entry).filter(entry => Array.isArray(tables[entry]));
   entries.forEach(entry => rankWithinRing(tables[entry], entry));
-  return { tables, entries, method: tables.method || null };
+  const gaps = gatherGaps(gap);
+  return { tables, entries, gaps, method: tables.method || null };
+
+  async function readJson(address) {
+    // MODEL: One data file (TERMINAL)
+    const response = await fetch(address);
+    if (!response.ok) throw new Error(`The pocket table did not load (${response.status}).`);
+    return response.json();
+  }
+
+  function gatherGaps({ elsewhere, ...measured }) {
+    // MODEL: The gap in each structure that has one, with its pockets, largest share first. A pocket
+    // the tables already hold keeps its record there; the others are kept with the gap, so the
+    // counts on the subunits stay those of the ring shown. (TERMINAL)
+    const found = { [measured.entry]: { ...measured, whole: true } };
+    Object.entries(elsewhere).forEach(([entry, one]) => { found[entry] = { ...one, entry, whole: false }; });
+    Object.entries(found).forEach(([entry, one]) => {
+      one.pockets = one.pockets.map(row => {
+        const listed = tables[entry].find(other => other.id === row.id && other.ring === row.ring);
+        return Object.assign(listed || { ...row, entry, key: `${entry}/${row.ring}/${row.subunit}/${row.pocket}`,
+          atoms: 0, showRing: true, gapOnly: true }, { share: row.share });
+      }).sort((a, b) => b.share - a.share);
+    });
+    return found;
+  }
 
   function rankWithinRing(rows, entry) {
     // MODEL: Each pocket's address, its rank by volume on its own ring and subunit, and its
@@ -74,6 +96,26 @@ function countPockets(catalog, entry, onlyPartners, shown) {
   return counts;
 }
 
+function listGap(catalog, entry, order = 'share') {
+  // MODEL: The pockets that hold the gap between the rings in one structure, or none (TERMINAL)
+  const compare = { share: (a, b) => b.share - a.share, volume: (a, b) => b.volume - a.volume,
+    atoms: (a, b) => b.atoms - a.atoms || b.volume - a.volume,
+    number: (a, b) => a.ring - b.ring || a.subunit - b.subunit || a.pocket - b.pocket }[order];
+  return catalog.gaps[entry] ? [...catalog.gaps[entry].pockets].sort(compare) : [];
+}
+
+function shadeGap(rows, colors) {
+  // MODEL: One color per pocket of the gap: its subunit's, shifted for each further pocket of that subunit (TERMINAL)
+  const met = {};
+  return new Map(rows.map(row => {
+    const shift = SHADES[met[row.subunit] || 0];
+    met[row.subunit] = (met[row.subunit] || 0) + 1;
+    const parts = [1, 3, 5].map(at => parseInt(colors[row.subunit].slice(at, at + 2), 16));
+    const moved = parts.map(value => Math.round(shift > 0 ? value + (255 - value) * shift : value * (1 + shift)));
+    return [row.key, `#${moved.map(value => value.toString(16).padStart(2, '0')).join('')}`];
+  }));
+}
+
 function listReached(catalog, entry, partner) {
   // MODEL: Every pocket whose voxels hold atoms of one partner, most atoms first (TERMINAL)
   return tableFor(catalog, entry).filter(row => partner in row.partners)
@@ -82,7 +124,8 @@ function listReached(catalog, entry, partner) {
 
 function findPocket(catalog, key) {
   // MODEL: One record, by the address that names its state, ring, subunit and number (TERMINAL)
-  return Object.values(catalog.tables).filter(Array.isArray).flat().find(row => row.key === key);
+  return [...Object.values(catalog.tables).filter(Array.isArray), ...Object.values(catalog.gaps).map(gap => gap.pockets)]
+    .flat().find(row => row.key === key);
 }
 
 function findById(catalog, entry, id, ring = 1) {
@@ -108,4 +151,4 @@ function acrossStates(catalog, row) {
   });
 }
 
-export { ORDERS, loadCatalog, tableFor, listPockets, countPockets, listReached, findPocket, findById, acrossStates };
+export { ORDERS, loadCatalog, tableFor, listPockets, countPockets, listGap, shadeGap, listReached, findPocket, findById, acrossStates };

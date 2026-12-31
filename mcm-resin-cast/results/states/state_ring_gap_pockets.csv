@@ -1,8 +1,8 @@
-State,Cast_Number,Pocket,Home_Ring,Volume_A3,Gap_Volume_A3,Percent_Of_Gap,Lining_Residues,Subunit,Rank_On_Subunit,Pockets_On_Subunit,Hydrophobic_Percent,Polar_Percent,Acidic_Percent,Basic_Percent,Lined_By
-5bk4,5,R2-005,2,16556,11463,31.5,158,MCM6,1,22,40.8,22.2,14.4,22.7,MCM6 ring 2 50%; MCM2 ring 1 31%; MCM4 ring 2 19%; MCM2 ring 2 1%
-5bk4,16,M6-006,1,8775,5433,14.9,105,MCM6,2,24,34.8,25.0,11.8,28.4,MCM6 ring 1 76%; MCM4 ring 1 17%; MCM2 ring 2 5%; MCM2 ring 1 1%
-5bk4,19,R2-019,2,8328,6385,17.5,76,MCM2,2,28,46.6,18.8,16.4,18.2,MCM2 ring 2 70%; MCM4 ring 1 20%; MCM6 ring 1 10%
-5bk4,27,R2-027,2,6080,3916,10.8,94,MCM2,3,28,46.2,28.3,15.3,10.2,MCM2 ring 2 52%; MCM6 ring 2 34%; MCM6 ring 1 13%
-5bk4,32,M2-031,1,5552,4025,11.1,76,MCM2,3,29,43.6,27.0,16.8,12.6,MCM2 ring 1 57%; MCM6 ring 1 26%; MCM6 ring 2 17%
-5bk4,35,M5-016,1,5162,2803,7.7,72,MCM5,5,29,26.5,20.1,25.6,27.8,MCM5 ring 1 30%; MCM4 ring 2 23%; MCM2 ring 1 23%; MCM6 ring 2 15%; MCM7 ring 2 8%
-5bk4,41,R2-041,2,4413,2349,6.4,64,MCM5,5,30,25.6,19.0,29.0,26.4,MCM5 ring 2 34%; MCM4 ring 1 25%; MCM6 ring 1 18%; MCM2 ring 2 14%; MCM7 ring 1 10%
+State,Cast_Number,Pocket,Home_Ring,Volume_A3,Gap_Volume_A3,Percent_Of_Gap,Lining_Residues,Subunit,Rank_On_Subunit,Pockets_On_Subunit,Ring_1_Match,Hydrophobic_Percent,Polar_Percent,Acidic_Percent,Basic_Percent,Lined_By
+5bk4,5,R2-005,2,16556,11463,31.5,158,MCM6,1,22,M6-006,40.8,22.2,14.4,22.7,MCM6 ring 2 50%; MCM2 ring 1 31%; MCM4 ring 2 19%; MCM2 ring 2 1%
+5bk4,16,M6-006,1,8775,5433,14.9,105,MCM6,2,24,,34.8,25.0,11.8,28.4,MCM6 ring 1 76%; MCM4 ring 1 17%; MCM2 ring 2 5%; MCM2 ring 1 1%
+5bk4,19,R2-019,2,8328,6385,17.5,76,MCM2,2,28,,46.6,18.8,16.4,18.2,MCM2 ring 2 70%; MCM4 ring 1 20%; MCM6 ring 1 10%
+5bk4,27,R2-027,2,6080,3916,10.8,94,MCM2,3,28,M2-031,46.2,28.3,15.3,10.2,MCM2 ring 2 52%; MCM6 ring 2 34%; MCM6 ring 1 13%
+5bk4,32,M2-031,1,5552,4025,11.1,76,MCM2,3,29,,43.6,27.0,16.8,12.6,MCM2 ring 1 57%; MCM6 ring 1 26%; MCM6 ring 2 17%
+5bk4,35,M5-016,1,5162,2803,7.7,72,MCM5,5,29,,26.5,20.1,25.6,27.8,MCM5 ring 1 30%; MCM4 ring 2 23%; MCM2 ring 1 23%; MCM6 ring 2 15%; MCM7 ring 2 8%
+5bk4,41,R2-041,2,4413,2349,6.4,64,MCM5,5,30,M5-016,25.6,19.0,29.0,26.4,MCM5 ring 2 34%; MCM4 ring 1 25%; MCM6 ring 1 18%; MCM2 ring 2 14%; MCM7 ring 1 10%

@@ -11,7 +11,8 @@ widest sphere that travels from outside to the axis between the rings, with DNA 
 Writes four tables and one array. state_ring_gap.csv holds the measurements of the gap.
 state_ring_gap_pockets.csv holds the pockets it was divided into, with the share of the gap in each and
 the subunits that line it. Pockets on ring 2 have no persistent name, so they are called R2 and their
-number in the cast. state_ring_gap_residues.csv lists the residues lining the gap as a whole and each of
+number in the cast. Ring_1_Match names the ring 1 pocket lined by the same amino acids of the other ring,
+where each holds over half of the other's lining and is its best match. state_ring_gap_residues.csv lists the residues lining the gap as a whole and each of
 its ring 2 pockets. state_ring_gap_elsewhere.csv lists the 7P5Z pockets that fill the same space; 3JC5
 holds one ring, so it has no gap. 5bk4_gap.npz, saved beside the casts, holds the voxels of the gap for build_gap.py.
 Needs scipy as well as numpy.
@@ -157,6 +158,24 @@ def main():
             ranks[number] = (home[1], 1 + sum(volumes[other] > volumes[number] for other in peers), len(peers))
         return ranks
 
+    def match_rings(names, linings):
+        """MODEL: The ring 1 pocket in the same place as each ring 2 pocket, for mutual best matches over half (TERMINAL)"""
+        both = {tuple(place) for place in linings[:, 1:4].tolist()}
+        faced = {}
+        for number, ring, subunit, residue, faces in linings.tolist():
+            if (3 - ring, subunit, residue) in both:
+                key = (ring if number in names else 3 - ring, subunit, residue)       # ring 2 read as if it were ring 1
+                faced.setdefault(number, {})[key] = faces
+        first, second = ([number for number in faced if (number in names) == side] for side in (True, False))
+        shares = np.zeros((len(second), len(first)))
+        for i, one in enumerate(second):
+            for j, other in enumerate(first):
+                common = faced[one].keys() & faced[other].keys()
+                shares[i, j] = min(sum(faced[n][key] for key in common) / sum(faced[n].values()) for n in (one, other))
+        best = shares.argmax(axis=1)
+        return {one: names[first[best[i]]] for i, one in enumerate(second)
+                if shares[i, best[i]] > 0.5 and shares[:, best[i]].argmax() == i}
+
     def describe_lining(faced, residues):
         """MODEL: Share of a lining held by each class of amino acid and by each subunit (TERMINAL)"""
         total = faced[:, -1].sum()
@@ -211,11 +230,12 @@ def main():
     linings = np.load(arguments.states / f"{REFERENCE}.npz")["linings"]
     rows = split_by_pocket(gap, numbers[REFERENCE], names, linings)
     ranks = rank_pockets(numbers[REFERENCE], names, linings)
-    listed = []
+    twins, listed = match_rings(names, linings), []
     for row in rows:
         faced = linings[linings[:, 0] == row["Cast_Number"], 1:]
         subunit, rank, peers = ranks[row["Cast_Number"]]
         row.update({"Subunit": f"MCM{subunit}", "Rank_On_Subunit": rank, "Pockets_On_Subunit": peers,
+                    "Ring_1_Match": twins.get(row["Cast_Number"], ""),
                     **describe_lining(faced, residues)})
         if row["Home_Ring"] == 2:
             listed += list_residues(row["Pocket"], faced, residues)

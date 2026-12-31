@@ -48,4 +48,10 @@ const COLORINGS = [
 
 const NEUTRAL = '#c3c9d2';
 
-export { CLASSES, OPEN_FACE, PARTNERS, SHOWN_PARTNERS, STATES, COLORINGS, NEUTRAL };
+/* The gap between the two rings, drawn as one shape, and how far each further pocket of one
+   subunit is moved toward white or black, so that neighbors named for the same subunit
+   still read apart. */
+const GAP_COLOR = '#4b5a72';
+const SHADES = [0, 0.45, -0.38];
+
+export { GAP_COLOR, SHADES, CLASSES, OPEN_FACE, PARTNERS, SHOWN_PARTNERS, STATES, COLORINGS, NEUTRAL };
