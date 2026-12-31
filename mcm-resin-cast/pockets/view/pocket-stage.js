@@ -70,19 +70,22 @@ function createPocketStage(canvas, sceneFile, partnerFile, marks, colors) {
   const middle = new THREE.Vector3(0, chains.reduce((sum, chain) => sum + chain.center.y, 0) / chains.length, 0);
   return { draw, resize, pick, faceOn, drawThumbnail };
 
-  function draw({ subunit, pocket, partner, partners: shown, coloring, markCut, yaw, pitch }) {
+  function draw({ view, subunit, pocket, partner, partners: shown, reached, coloring, markCut, yaw, pitch }) {
     setColoring();
-    // SUB-CONTROLLER: Ring on the left, the chosen pocket on the right; returns the length of 10 Angstroms on the page
+    // SUB-CONTROLLER: The ring on the left, one pocket or one partner on the right;
+    // returns the length of 10 Angstroms on the page
     const half = Math.floor(size.width / 2);
     const chosen = pockets.find(part => part.subunit === subunit && part.pocket === pocket);
+    const held = reached.map(entry => pockets.find(part => part.subunit === entry.subunit && part.pocket === entry.pocket));
+    const partnerView = view === 'partner' && partners.some(part => part.name === partner);
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
-    showRing();
+    if (partnerView) showReachedOnRing(); else showRing();
     placeWide();
     drawPanel(0, wide);
-    showPocket();
-    const span = placeClose();
+    if (partnerView) showPartner(); else showPocket();
+    const span = partnerView ? placeOnPartner() : placeClose();
     drawPanel(half, close);
     return half * 10 / span;
 
@@ -115,6 +118,50 @@ function createPocketStage(canvas, sceneFile, partnerFile, marks, colors) {
         paint(part, PARTNER, 0.22, 0.5);
         part.uniforms.uNearReach.value = 0;
       });
+    }
+
+    function showReachedOnRing() {
+      // VIEW: The whole ring as glass, with the partner in place and every pocket it reaches solid (TERMINAL)
+      chains.forEach(chain => {
+        chain.group.visible = true;
+        paint(chain, GRAY, 0.05, 0.45);
+      });
+      pockets.forEach(part => {
+        part.group.visible = held.includes(part);
+        part.group.children[0].visible = true;
+        part.group.children.forEach(mesh => { mesh.renderOrder = mesh.userData.order; });
+        paint(part, colors[part.subunit], 1, 0);
+      });
+      partners.forEach(part => {
+        part.group.visible = part.name === partner;
+        part.group.children[0].visible = true;
+        paint(part, PARTNER, 0.3, 0.45);
+        part.uniforms.uNearReach.value = 0;
+      });
+    }
+
+    function showPartner() {
+      // VIEW: The partner alone, with the pockets its atoms reach (TERMINAL)
+      chains.forEach(chain => { chain.group.visible = false; });
+      pockets.forEach(part => { part.group.visible = held.includes(part); });
+      held.forEach(part => paint(part, colors[part.subunit], 1, 0));
+      partners.filter(part => part.name === partner).forEach(part => paint(part, PARTNER, 0.34, 0.4));
+    }
+
+    function placeOnPartner() {
+      // VIEW: Fit the partner and its pockets in the right panel; returns the panel's width in Angstroms (TERMINAL)
+      const shownPart = partners.find(part => part.name === partner);
+      const middleOf = shownPart.center.clone();
+      const reach = Math.max(shownPart.reach, ...held.map(part => part.center.distanceTo(middleOf) + part.reach)) * 0.92;
+      const aspect = half / size.height;
+      const across = reach * Math.max(1, aspect), up = reach * Math.max(1, 1 / aspect);
+      Object.assign(close, { left: -across, right: across, top: up, bottom: -up });
+      close.updateProjectionMatrix();
+      close.position.copy(middleOf).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch),
+        Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(400));
+      close.lookAt(middleOf);
+      close.updateMatrixWorld();
+      return 2 * across;
     }
 
     function showPocket() {

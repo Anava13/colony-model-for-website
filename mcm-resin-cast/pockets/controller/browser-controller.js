@@ -4,10 +4,11 @@
 import { SUBUNIT_COLORS } from '../../animation/model/chapters.js';
 import { loadSceneFile } from '../../animation/model/scene-file.js';
 import { GUIDE } from '../model/guide.js';
-import { ORDERS, loadCatalog, listPockets, countPockets, findPocket } from '../model/catalog.js';
+import { ORDERS, loadCatalog, listPockets, countPockets, listReached, findPocket } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
 import { PARTNERS } from '../model/palette.js';
-import { buildPage, showStep, showColoring, showFacts, showList, markCard, showScale, showMessage } from '../view/browser-view.js';
+import { buildPage, showStep, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale,
+  showMessage } from '../view/browser-view.js';
 
 const DATA = name => new URL(`../../data/${name}`, import.meta.url);
 
@@ -29,7 +30,7 @@ const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
 async function startBrowser(root) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { step: 0, subunit: 0, pocket: 0, partner: null, partners: [], coloring: 'subunit', markCut: true,
+  const state = { view: 'pocket', step: 0, subunit: 0, pocket: 0, partner: null, partners: [], coloring: 'subunit', markCut: true,
     order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
   const page = buildPage(root, GUIDE, ORDERS, SUBUNITS, SUBUNIT_COLORS, {
     onStep: goToStep,
@@ -93,7 +94,7 @@ async function startBrowser(root) {
     // SUB-CONTROLLER: Bring the pictures, facts and list to one pocket
     const listed = `${subunit} ${state.only} ${state.partners}`;
     const moved = subunit !== state.subunit || pocket !== state.pocket;
-    Object.assign(state, { subunit, pocket });
+    Object.assign(state, { view: 'pocket', subunit, pocket });
     const inside = findPocket(catalog, subunit, pocket).partners;
     state.partner = partner || state.partners.find(name => name in inside) || null;
     if (listed !== state.listing) { state.listing = listed; refreshList(); }
@@ -110,7 +111,7 @@ async function startBrowser(root) {
     if (state.partners.length && state.coloring === 'subunit') state.coloring = 'contact';
     if (!state.partners.length && state.coloring === 'contact') state.coloring = 'subunit';
     refreshColoring();
-    browse(bestSubunit());
+    if (state.partners.includes(name)) showWhole(name); else browse(bestSubunit());
     
   }
 
@@ -131,12 +132,24 @@ async function startBrowser(root) {
     showColoring(page, state.coloring, state.partners, state.markCut);
   }
 
+  function showWhole(partner) {
+    // SUB-CONTROLLER: One partner in place, with every pocket its atoms reach
+    const rows = listReached(catalog, partner);
+    Object.assign(state, { view: 'partner', partner, subunit: rows[0].subunit, pocket: rows[0].pocket });
+    if (state.step !== GUIDE.length - 1) { state.step = GUIDE.length - 1; showStep(page, GUIDE, state.step); }
+    showPartnerFacts(page, partner, rows, { onPocket: (subunit, pocket) => chooseFreely(subunit, pocket) });
+    state.listing = '';
+    refreshList();
+    turnTo(stage.faceOn(rows[0].subunit, rows[0].pocket));
+  }
+
   function refreshFacts() {
     // SUB-CONTROLLER: Facts for the chosen pocket, with its buttons
     showFacts(page, findPocket(catalog, state.subunit, state.pocket), state.partner, {
       onPrevious: () => stepThroughList(-1),
       onFollowing: () => stepThroughList(1),
-      onPartner: name => togglePartner(name)
+      onPartner: name => togglePartner(name),
+      onWhole: () => showWhole(state.partner)
     });
 
     function stepThroughList(move) {
@@ -185,7 +198,8 @@ async function startBrowser(root) {
 
   function refresh() {
     // SUB-CONTROLLER: Draw both pictures, then size the scale bar to match
-    showScale(page, stage.draw(state));
+    const reached = state.view === 'partner' ? listReached(catalog, state.partner) : [];
+    showScale(page, stage.draw({ ...state, reached }));
   }
 
   function fitStage() {

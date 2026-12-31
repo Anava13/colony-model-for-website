@@ -89,6 +89,31 @@ function showColoring(page, coloring, shown, markCut) {
   page.legend.replaceChildren(...keys.map(([color, text]) => el('span', {}, [el('i', { style: `background:${color}` }), text])));
 }
 
+function showPartnerFacts(page, partner, rows, actions) {
+  // VIEW: What one partner reaches, over all subunits (TERMINAL)
+  const entry = PARTNERS.find(one => one.name === partner);
+  const atoms = rows.reduce((sum, row) => sum + row.partners[partner], 0);
+  const bySubunit = [...new Set(rows.map(row => row.subunit))].sort().map(subunit => {
+    const mine = rows.filter(row => row.subunit === subunit);
+    return `${mine.length} on Mcm${subunit} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
+  });
+  page.facts.replaceChildren(
+    el('div', {}, [el('h3', { text: `${partner}, part of the ${entry.complex}` }),
+      el('p', { class: 'fact-note', text: `Carried onto this ring from PDB ${entry.source}, a structure of yeast Mcm2-7 with ${partner} bound.` })]),
+    el('div', {}, [el('p', { class: 'fact-name', text: 'Pockets its atoms reach' }),
+      el('p', { class: 'fact-value', text: String(rows.length) }),
+      el('p', { class: 'fact-note', text: `${bySubunit.join(', ')}. Shown together on the ring.` })]),
+    el('div', {}, [el('p', { class: 'fact-name', text: 'Atoms inside those pockets' }),
+      el('p', { class: 'fact-value', text: `${atoms} of ${partner}` }),
+      el('p', { class: 'fact-note', text: `A pocket here is a place ${partner} sits over in this alignment. Which part of the contact holds ${partner} on MCM is not measured, so these are not its binding sites.` })]),
+    el('div', {}, [el('p', { class: 'fact-name', text: 'Open one of them' }),
+      el('div', { class: 'partner-row' }, rows.slice(0, 6).map(row => el('button', {
+        type: 'button', text: `Mcm${row.subunit} ${row.pocket}: ${row.partners[partner]}`,
+        onclick: () => actions.onPocket(row.subunit, row.pocket) })))]));
+  page.closeName.textContent = `${partner} and the pockets it reaches`;
+  page.canvas.setAttribute('aria-label', `${partner} in place on the ring, with the ${rows.length} pockets its atoms reach.`);
+}
+
 function showFacts(page, row, partner, actions) {
   // VIEW: What is known about the chosen pocket, and the way to its neighbors in the list (TERMINAL)
   const fact = (name, value, note) => el('div', {}, [
@@ -99,7 +124,8 @@ function showFacts(page, row, partner, actions) {
     el('div', {}, [el('h3', { text: `Mcm${row.subunit} pocket ${row.pocket}` }),
       el('div', { class: 'partner-row' }, [
         el('button', { type: 'button', text: 'Previous', onclick: actions.onPrevious }),
-        el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing })])]),
+        el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing }),
+        partner ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null])]),
     fact('Volume', `${row.volume.toLocaleString('en-US')} Å³`,
       `Number ${row.rank} of ${row.of} on Mcm${row.subunit} by size. ${row.edge ? 'Touches the cut edge of the resin.' : 'Clear of the cut edge.'}`),
     fact('Open to outside water', `${row.open}%`, 'Share of the volume that water can reach.'),
@@ -164,4 +190,4 @@ function showMessage(page, text) {
   page.message.hidden = text === '';
 }
 
-export { buildPage, showStep, showColoring, showFacts, showList, markCard, showScale, showMessage };
+export { buildPage, showStep, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale, showMessage };

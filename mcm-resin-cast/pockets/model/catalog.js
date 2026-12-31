@@ -46,9 +46,14 @@ function countPockets(catalog, onlyPartners, shown) {
   return counts;
 }
 
+function listReached(catalog, partner) {
+  // MODEL: Every pocket whose voxels hold atoms of one partner, most atoms first (TERMINAL)
+  return catalog.filter(row => partner in row.partners).sort((a, b) => b.partners[partner] - a.partners[partner]);
+}
+
 function findPocket(catalog, subunit, pocket) {
   // MODEL: One record (TERMINAL)
   return catalog.find(row => row.subunit === subunit && row.pocket === pocket);
 }
 
-export { ORDERS, loadCatalog, listPockets, countPockets, findPocket };
+export { ORDERS, loadCatalog, listPockets, countPockets, listReached, findPocket };
