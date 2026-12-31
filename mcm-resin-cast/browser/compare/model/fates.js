@@ -1,7 +1,8 @@
-/* Compare model: what became of each pocket between two structures, and the sentences that say so.
+/* Compare model: what became of each pocket between two or three structures, and the sentences that say so.
    The records come from data/states/fates.json, written by pipeline/build_fates.py. */
 
 const PAIRS = [
+  { id: 'all three', entries: ['5BK4', '7P5Z', '3JC5'], label: 'All three together' },
   { id: '5BK4 to 3JC5', entries: ['5BK4', '3JC5'], label: 'Inactive to active' },
   { id: '5BK4 to 7P5Z', entries: ['5BK4', '7P5Z'], label: 'Inactive, solved twice' },
   { id: '7P5Z to 3JC5', entries: ['7P5Z', '3JC5'], label: 'Inactive with DDK to active' }
@@ -20,6 +21,14 @@ const OUTCOMES = [
   { id: 'lost', name: pair => `Only in ${pair.entries[0]}`, holds: group => group.relation === 'no counterpart' && group.subject === 0 },
   { id: 'gained', name: pair => `Only in ${pair.entries[1]}`, holds: group => group.relation === 'no counterpart' && group.subject === 1 }
 ];
+
+const THREE_OUTCOMES = [
+  { id: 'same', name: () => 'One in all three', holds: group => group.outcome === 'same' },
+  ...[0, 1, 2].map(side => ({ id: `odd ${side}`, name: pair => `Only ${pair.entries[side]} differs`, holds: group => group.odd === side })),
+  { id: 'absent', name: () => 'Missing from one or two', holds: group => group.outcome === 'absent' },
+  { id: 'unclear', name: () => 'No clear answer', holds: group => group.outcome === 'unclear' }
+];
+const listOutcomes = pair => pair.entries.length === 3 ? THREE_OUTCOMES : OUTCOMES;
 
 async function loadFates(url) {
   // MODEL: The groups of linked pockets for every pair of structures (TERMINAL)
@@ -42,7 +51,7 @@ async function loadResidues(url) {
 
 function listGroups(fates, pair, outcome) {
   // MODEL: The groups of one pair with one outcome, largest first (TERMINAL)
-  return fates[pair.id].filter(OUTCOMES.find(one => one.id === outcome).holds);
+  return fates[pair.id].filter(listOutcomes(pair).find(one => one.id === outcome).holds);
 }
 
 function chooseFirst(groups) {
@@ -52,26 +61,31 @@ function chooseFirst(groups) {
 
 function countOutcomes(fates, pair) {
   // MODEL: Groups under each outcome, with its name for this pair (TERMINAL)
-  return OUTCOMES.map(outcome => ({ id: outcome.id, name: outcome.name(pair), count: fates[pair.id].filter(outcome.holds).length }));
+  return listOutcomes(pair).map(outcome => ({ id: outcome.id, name: outcome.name(pair), count: fates[pair.id].filter(outcome.holds).length }));
 }
 
 function colorPieces(group) {
-  // MODEL: Which side holds the pockets that carry the colors, and the color of each (TERMINAL)
-  const [first, second] = group.pockets;
-  const side = group.subject !== undefined ? group.subject : second.length > first.length ? 1 : 0;
-  return { side, colors: Object.fromEntries(group.pockets[side].map((id, i) => [id, PIECES[i % PIECES.length]])) };
+  // MODEL: The color of each pocket on the sides that carry the colors; null for a side colored by those pockets' amino acids (TERMINAL)
+  const sizes = group.pockets.map(ids => ids.length);
+  const whole = side => {
+    if (group.outcome === 'same' || group.relation === 'kept') return true;
+    if (group.subject !== undefined) return side === group.subject;
+    if (group.odd !== undefined) return (side === group.odd) === (group.form === 'several');
+    return side === (sizes[1] > sizes[0] ? 1 : 0);
+  };
+  return group.pockets.map((ids, side) => whole(side)
+    ? Object.fromEntries(ids.map((id, i) => [id, PIECES[i % PIECES.length]])) : null);
 }
 
-function captionPanels(pair, group, pieces, onRing) {
+function captionPanels(pair, group, paint, onRing) {
   // MODEL: What each panel draws, each element with the color it is drawn in (TERMINAL)
-  const only = Object.values(pieces.colors)[0];
+  const subject = group.subject || 0;
   return pair.entries.map((entry, side) => {
     const missing = group.pockets[side].length === 0;
-    const colored = side === pieces.side || missing || group.relation === 'kept';
     const rings = onRing || missing ? RING_WORDS.slice(0, entry === '3JC5' ? 1 : 2) : [];
     return { lead: `${entry}, ${FORMS[entry]}:`, items: [
-      ...(missing ? group.pockets[1 - side] : group.pockets[side]).map(id => ({ id: `${side}:${id}`,
-        label: missing ? `where ${id} would be` : id, color: colored ? pieces.colors[id] || only : null })),
+      ...(missing ? group.pockets[subject] : group.pockets[side]).map(id => ({ id: `${side}:${id}`,
+        label: missing ? `where ${id} would be` : id, color: paint[missing ? subject : side]?.[id] || null })),
       ...rings.map((word, i) => ({ ...word, id: `${side}:ring ${i + 1}` }))] };
   });
 }
@@ -129,10 +143,72 @@ function describeGroup(fates, pair, group) {
   }
 }
 
-function compareNoise(fates) {
-  // MODEL: Merges and splits between two inactive structures, and between inactive and active (TERMINAL)
-  const count = id => fates[id].filter(group => group.relation === 'joined' || group.relation === 'divided').length;
-  return { same: count('5BK4 to 7P5Z'), activated: count('5BK4 to 3JC5') };
+function describeThree(fates, pair, group) {
+  // SUB-CONTROLLER: What this place shows in the three structures read together
+  const join = names => names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (group.outcome === 'same') return describeSame();
+  if (group.outcome === 'apart') return describeApart();
+  return describeLeft();
+
+  function describeSame() {
+    // MODEL: A pocket matched one to one in every pair (TERMINAL)
+    const [all, any] = group.residues;
+    return { lines: [`${group.pockets[0][0]} is one pocket in all three structures. Of the ${any} amino acids that line it in any of them, ${all} line it in all three.`], check: '' };
+  }
+
+  function describeApart() {
+    // MODEL: Two structures agree and the third does not (TERMINAL)
+    const odd = pair.entries[group.odd], sides = [0, 1, 2].filter(side => side !== group.odd);
+    const [one, two] = sides.map(side => pair.entries[side]);
+    const [ours, theirs] = sides.map(side => join(group.pockets[side]));
+    const mine = join(group.pockets[group.odd]);
+    const several = group.form === 'one', kind = several ? 'separate pockets' : 'one pocket';
+    const agree = ours === theirs ? `${one} and ${two} both have ${kind} here, ${ours}.`
+      : `${one} and ${two} both have ${kind} here: ${ours} in ${one}, ${theirs} in ${two}.`;
+    return {
+      lines: [`${agree} In ${odd} ${several ? `they form one pocket, ${mine}` : `the space is divided into ${mine}`}.`,
+      'Each color follows one set of lining amino acids across the three pictures. Gray parts are lined by none of them.'],
+      check: group.odd === 2
+        ? 'Only the active ring differs, as it would if activation caused the change. Chance can leave the same pattern.'
+        : 'The other inactive structure matches the active ring, so activation cannot explain the difference.'
+    };
+  }
+
+  function describeLeft() {
+    // SUB-CONTROLLER: One pocket and what each other structure has in its place
+    const home = pair.entries[group.subject], id = group.pockets[group.subject][0];
+    const others = [0, 1, 2].filter(side => side !== group.subject);
+    const lines = [`${id} is a pocket of ${home}.`, ...others.flatMap(readSide)];
+    return { lines, check: group.outcome === 'unclear'
+      ? 'These matches do not single out one structure, so the comparison cannot say which one changed.' : '' };
+
+    function readSide(side) {
+      // SUB-CONTROLLER: The pocket in one other structure; where it is missing, the pair's own account
+      if (group.relations[side] !== 'no counterpart') return [nameCounterpart(side)];
+      const both = PAIRS.find(one => one.entries.length === 2 && one.entries.includes(home) && one.entries.includes(pair.entries[side]));
+      const own = both.entries.indexOf(home);
+      return describeGroup(fates, both, fates[both.id].find(one => one.relation === 'no counterpart' && one.subject === own
+        && one.pockets[own][0] === id)).lines;
+    }
+
+    function nameCounterpart(side) {
+      // MODEL: What one other structure has in the pocket's place (TERMINAL)
+      const entry = pair.entries[side], names = join(group.pockets[side]);
+      return {
+        kept: `In ${entry} it is matched one to one by ${names}.`,
+        joined: `In ${entry} it is merged with a neighbor into ${names}.`,
+        divided: `In ${entry} it is divided into ${names}.`,
+        'partly shared': `In ${entry} it shares part of its lining with ${names}, which is already counted in another match.`
+      }[group.relations[side]];
+    }
+  }
 }
 
-export { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, chooseFirst, countOutcomes, colorPieces, captionPanels, describeGroup, compareNoise };
+function compareNoise(fates) {
+  // MODEL: Merges and splits in each pair, and how often each of the three structures stands apart (TERMINAL)
+  const count = id => fates[id].filter(group => group.relation === 'joined' || group.relation === 'divided').length;
+  return { same: count('5BK4 to 7P5Z'), activated: count('5BK4 to 3JC5'),
+    apart: [0, 1, 2].map(side => fates['all three'].filter(group => group.odd === side).length) };
+}
+
+export { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, chooseFirst, countOutcomes, colorPieces, captionPanels, describeGroup, describeThree, compareNoise };

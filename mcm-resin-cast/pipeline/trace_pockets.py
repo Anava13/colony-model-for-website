@@ -3,7 +3,7 @@
     python trace_pockets.py --states ../data/states --structures <folder> --results ../results/states
 
 match_states.py says whether a pocket was kept, divided, joined, partly shared or left without a counterpart.
-This script asks two further questions of the same casts.
+This script asks three further questions of the same casts.
 
     place      where the space of a pocket went. Its voxels are laid on the other structure by the residues
                that line it, and each voxel is read there as a pocket, a piece of resin under the size cutoff,
@@ -16,7 +16,13 @@ This script asks two further questions of the same casts.
                and both rings of 7P5Z) are one state, so the count when one of them is the odd one is what
                the method gives with no change of state, and 3JC5 is held against it.
 
-Writes state_fates.csv, state_events.csv, state_odd_one_out.csv and state_fate_summary.json into --results.
+    three      5BK4, 7P5Z and 3JC5 read together, from the pairs in state_matches.csv. A pocket is the same in all
+               three when it is one to one in every pair. One structure stands apart where it merges or splits
+               against both others and those two match each other piece for piece. A pocket with no counterpart
+               in some structure is absent. Everything else is unclear: no two structures agree.
+
+Writes state_fates.csv, state_events.csv, state_odd_one_out.csv, state_three_way.csv and
+state_fate_summary.json into --results.
 Needs scipy as well as numpy.
 """
 
@@ -25,6 +31,7 @@ import csv
 import json
 from collections import Counter, defaultdict
 from itertools import combinations
+from math import comb
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +43,7 @@ from shared import RING_CHAINS, SECOND_RING_CHAINS, find_structure_file, fit_rig
 STATES = ("5bk4", "7p5z", "7p5z-2", "3jc5")
 CLOSED = ("5bk4", "7p5z", "7p5z-2")
 ACTIVE = "3jc5"
+THREE = ("5bk4", "7p5z", "3jc5")
 LINK_SHARE = 0.5         # as in match_states.py
 PIECE_SHARE = 0.2
 LINK_RESIDUES = 3
@@ -253,7 +261,110 @@ def main():
                              "Lining_Now_Faces": " ".join(f"{two}:{100 * left:.0f}" for two, (left, _, _) in near)})
         return rows
 
-    def summarize(fates, events, odd):
+    def compare_three(shares, fates):
+        """SUB-CONTROLLER: What each pocket does across 5BK4, 7P5Z and 3JC5 read together"""
+
+        def read_table_merges():
+            """MODEL: For each ordered pair, the pockets of the first that are several in the second, by state_matches.csv (TERMINAL)"""
+            merged = defaultdict(dict)
+            for row in tables["matches"]:
+                first, second = row["First_Pockets"].split(), row["Second_Pockets"].split()
+                if row["Relation"] == "divided":
+                    merged[row["First"], row["Second"]][first[0]] = second
+                elif row["Relation"] == "joined":
+                    merged[row["Second"], row["First"]][second[0]] = first
+            return merged
+
+        def find_apart(merged, matched):
+            """MODEL: Places where two structures agree and the third has one pocket for several, or the reverse (TERMINAL)"""
+            found = []
+            for odd in THREE:
+                one, two = (state for state in THREE if state != odd)
+                for name in sorted(merged[odd, one].keys() & merged[odd, two].keys()):
+                    pieces = [(piece, matched[one, two].get(piece)) for piece in sorted(merged[odd, one][name])]
+                    pieces = [pair for pair in pieces if pair[1] in merged[odd, two][name]]
+                    if len(pieces) > 1:
+                        found.append({"outcome": "apart", "odd": odd, "form": "one", odd: [name], one: [pair[0] for pair in pieces],
+                                      two: [pair[1] for pair in pieces]})
+                for name in sorted(merged[one, odd]):
+                    other = matched[one, two].get(name)
+                    pieces = sorted(set(merged[one, odd][name]) & set(merged[two, odd].get(other, ())))
+                    if len(pieces) > 1:
+                        found.append({"outcome": "apart", "odd": odd, "form": "several", odd: pieces, one: [name], two: [other]})
+            # The same two pockets cannot single out two structures; such a place is left unclear.
+            blamed = defaultdict(set)
+            for row in found:
+                for state in THREE:
+                    for two_pockets in combinations(row[state], 2):
+                        blamed[state, two_pockets].add(row["odd"])
+            return [row for row in found if all(len(blamed[state, two_pockets]) == 1
+                                                for state in THREE for two_pockets in combinations(row[state], 2))]
+
+        def match_best(first, second):
+            """MODEL: Pockets of two structures that are each other's best match, over half of either lining (TERMINAL)"""
+            best = [{name: max(((left, other) for other, (left, _, _) in found.items()), default=(0, None))
+                     for name, found in shares[pair].items()} for pair in ((first, second), (second, first))]
+            return {name: other for name, (left, other) in best[0].items()
+                    if left >= LINK_SHARE and best[1][other][0] >= LINK_SHARE and best[1][other][1] == name}
+
+        def sort_rest(apart):
+            """MODEL: The pockets that are the same in all three, absent somewhere, or unclear (TERMINAL)"""
+            fate = {(row["State"], row["Pocket"], row["Other_State"]): (row["Relation"], row["Counterparts"].split())
+                    for row in fates if row["State"] in THREE and row["Other_State"] in THREE}
+            rows, shown = [], {(state, name) for row in apart for state in THREE for name in row[state]}
+            for row in tables["pockets"]:
+                if row["State"] != "5bk4":
+                    continue
+                name = row["Pocket"]
+                (to_two, two), (to_three, three) = (fate["5bk4", name, state] for state in THREE[1:])
+                if to_two == to_three == "kept" and fate["7p5z", two[0], "3jc5"] == ("kept", three):
+                    rows.append({"outcome": "same", "5bk4": [name], "7p5z": two, "3jc5": three})
+                    shown |= {("5bk4", name), ("7p5z", two[0]), ("3jc5", three[0])}
+            for outcome in ("absent", "unclear"):
+                for state in THREE:
+                    others = [other for other in THREE if other != state]
+                    for name in sorted(casts[state]["names"].values()):
+                        found = {other: fate[state, name, other] for other in others}
+                        missing = any(relation == "no counterpart" for relation, _ in found.values())
+                        if (state, name) in shown or missing != (outcome == "absent"):
+                            continue
+                        row = {"outcome": outcome, "subject": state, state: [name],
+                               **{other: names for other, (_, names) in found.items()},
+                               "relations": {other: relation for other, (relation, _) in found.items()}}
+                        rows.append(row)
+                        shown |= {(state, name)} | {(other, names[0]) for other, (relation, names) in found.items() if relation == "kept"}
+            return rows
+
+        def count_residues(row):
+            """MODEL: Residues modeled in all three that line the pocket in every structure, and in any (TERMINAL)"""
+            modeled = set.intersection(*(casts[state]["modeled"] for state in THREE))
+            linings = [{residue for name in row[state] for residue in casts[state]["linings"][name]} & modeled for state in THREE]
+            return len(set.intersection(*linings)), len(set.union(*linings))
+
+        def lay_out(rows, residues):
+            """MODEL: The rows as the table holds them (TERMINAL)"""
+            return [{"Outcome": row["outcome"], "Odd_One": row.get("odd"), "Odd_One_Has": row.get("form"), "Subject": row.get("subject"),
+                     **{f"{state}_Pockets": " ".join(row[state]) for state in THREE},
+                     **{f"Subject_In_{state}": row.get("relations", {}).get(state) for state in THREE},
+                     "Residues_In_All": both, "Residues_In_Any": either} for row, (both, either) in zip(rows, residues)]
+
+        def count_apart(apart, looser):
+            """MODEL: How often each structure stands apart, and the chance that 3JC5 does so at least that often if none is special (TERMINAL)"""
+            counts = {state: sum(row["odd"] == state for row in apart) for state in THREE}
+            total = len(apart)
+            return {"stands_apart": counts, "total": total,
+                    "chance_3jc5_at_least": round(sum(comb(total, n) * 2 ** (total - n) for n in range(counts[ACTIVE], total + 1)) / 3 ** total, 3),
+                    "stands_apart_looser_rule": {state: sum(row["odd"] == state for row in looser) for state in THREE}}
+
+        pairs = [(one, two) for one in THREE for two in THREE if one != two]
+        matched = {pair: match_best(*pair) for pair in pairs}
+        apart = find_apart(read_table_merges(), matched)
+        looser = find_apart({(one, two): list_joined(shares[two, one]) for one, two in pairs}, matched)
+        rows = apart + sort_rest(apart)
+        summary = {**count_apart(apart, looser), "outcomes": dict(Counter(row["outcome"] for row in rows))}
+        return lay_out(rows, [count_residues(row) for row in rows]), summary
+
+    def summarize(fates, events, odd, three):
         """MODEL: The figures the page and the README quote (TERMINAL)"""
         summary = {"cutoff_A3": MIN_VOLUME, "pairs": {}}
         for here, there in traced:
@@ -272,6 +383,7 @@ def main():
                     max((row["In_Below_Cutoff_Percent"] for row in alone), default=None)}
         summary["events"] = {"groups": len(events), "only_in_3jc5": sum(row["Only_In_3jc5"] for row in events)}
         summary["odd_one_out"] = {f"{row['Odd_One']} against {row['Agreeing']}": row["Only_There"] for row in odd}
+        summary["three_way"] = three
         return summary
 
     def save(folder, tables_out, summary):
@@ -291,8 +403,9 @@ def main():
               if (one, two) in compared or (two, one) in compared}
     fates = list_fates(shares, traced)
     events, odd = test_events(shares)
-    save(arguments.results, {"state_fates.csv": fates, "state_events.csv": events, "state_odd_one_out.csv": odd},
-         summarize(fates, events, odd))
+    three, three_summary = compare_three(shares, fates)
+    save(arguments.results, {"state_fates.csv": fates, "state_events.csv": events, "state_odd_one_out.csv": odd,
+                             "state_three_way.csv": three}, summarize(fates, events, odd, three_summary))
 
 
 if __name__ == "__main__":

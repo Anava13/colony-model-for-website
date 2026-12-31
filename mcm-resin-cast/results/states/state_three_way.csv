@@ -1,0 +1,268 @@
+Outcome,Odd_One,Odd_One_Has,Subject,5bk4_Pockets,7p5z_Pockets,3jc5_Pockets,Subject_In_5bk4,Subject_In_7p5z,Subject_In_3jc5,Residues_In_All,Residues_In_Any
+apart,5bk4,one,,M2-006,M2-006 M5-030,M2-006 M5-030,,,,59,121
+apart,5bk4,one,,M4-004,M4-004 M4-034,M4-004 M4-034,,,,33,70
+apart,5bk4,one,,M4-015,M4-015 M4-038,M4-015 M4-038,,,,21,46
+apart,5bk4,one,,M6-002,M4-031 M6-002,M4-031 M6-002,,,,31,120
+apart,5bk4,several,,M3-009 M3-010,M3-009,M3-010,,,,31,110
+apart,5bk4,several,,M3-014 M3-016,M3-016,M3-016,,,,25,60
+apart,5bk4,several,,M4-002 M4-008,M4-002,M4-002,,,,73,233
+apart,5bk4,several,,M4-021 M6-011,M4-021,M4-021,,,,17,49
+apart,5bk4,several,,M6-003 M6-007,M6-003,M6-003,,,,70,242
+apart,5bk4,several,,M6-009 M6-013,M6-009,M6-009,,,,31,72
+apart,5bk4,several,,M7-002 M7-003,M7-002,M7-003,,,,76,215
+apart,5bk4,several,,M7-004 M7-014,M7-026,M7-004,,,,49,146
+apart,7p5z,one,,M2-004 M2-007,M2-007,M2-004 M2-007,,,,76,210
+apart,7p5z,one,,M2-013 M2-023,M2-013,M2-013 M2-023,,,,24,48
+apart,7p5z,one,,M3-005 M3-006,M3-005,M3-005 M3-006,,,,43,123
+apart,7p5z,one,,M3-016 M5-022,M3-016,M3-016 M5-022,,,,33,71
+apart,7p5z,one,,M5-008 M5-011,M5-011,M5-008 M5-011,,,,53,114
+apart,7p5z,one,,M6-008 M6-014,M6-014,M6-008 M6-014,,,,27,55
+apart,7p5z,one,,M7-004 M7-008 M7-011,M7-026,M7-004 M7-008 M7-011,,,,86,149
+apart,7p5z,several,,M3-001,M3-001 M7-028,M3-001,,,,114,274
+apart,7p5z,several,,M7-012,M7-012 M7-030,M7-012,,,,29,39
+apart,3jc5,one,,M2-002 M2-008,M2-002 M2-008,M2-002,,,,79,162
+apart,3jc5,one,,M2-009 M6-016,M2-009 M6-016,M2-009,,,,32,74
+apart,3jc5,one,,M3-012 M3-017,M3-012 M3-017,M3-012,,,,33,67
+apart,3jc5,one,,M3-013 M3-025,M3-013 M3-025,M3-013,,,,21,35
+apart,3jc5,one,,M5-013 M5-021,M5-013 M5-021,M5-013,,,,31,68
+apart,3jc5,one,,M4-018 M7-009,M4-018 M7-009,M7-009,,,,33,70
+apart,3jc5,several,,M2-001,M2-001,M2-001 M5-038 M5-039,,,,94,206
+apart,3jc5,several,,M2-018,M2-018,M2-018 M2-042,,,,16,33
+apart,3jc5,several,,M3-002,M3-002,M3-002 M7-042,,,,56,111
+apart,3jc5,several,,M3-005,M3-005,M3-005 M7-044,,,,35,72
+apart,3jc5,several,,M4-001,M4-001,M4-001 M4-044,,,,82,152
+apart,3jc5,several,,M4-009,M4-009,M4-009 M4-051,,,,18,37
+apart,3jc5,several,,M5-016,M5-016,M5-016 M5-043,,,,21,48
+apart,3jc5,several,,M5-018,M5-018,M5-018 M5-045,,,,30,60
+apart,3jc5,several,,M6-004,M6-004,M6-004 M6-037,,,,44,83
+apart,3jc5,several,,M6-005,M6-005,M6-005 M6-047,,,,32,78
+same,,,,M2-015,M2-015,M2-015,,,,18,30
+same,,,,M2-019,M2-019,M2-019,,,,14,21
+same,,,,M2-022,M2-022,M2-022,,,,11,20
+same,,,,M3-019,M3-019,M3-019,,,,11,38
+same,,,,M4-006,M4-006,M4-006,,,,13,39
+same,,,,M4-023,M4-023,M4-023,,,,5,13
+same,,,,M5-002,M5-002,M5-002,,,,41,110
+same,,,,M5-007,M5-007,M5-007,,,,15,56
+same,,,,M5-025,M5-025,M5-025,,,,9,14
+same,,,,M6-010,M6-010,M6-010,,,,9,39
+same,,,,M6-015,M6-015,M6-015,,,,14,39
+same,,,,M6-021,M6-021,M6-021,,,,5,20
+same,,,,M6-023,M6-023,M6-023,,,,4,18
+same,,,,M7-007,M7-007,M7-007,,,,40,55
+same,,,,M7-019,M7-019,M7-019,,,,16,36
+same,,,,M7-021,M7-021,M7-021,,,,10,13
+same,,,,M7-023,M7-023,M7-023,,,,14,46
+absent,,,5bk4,M3-004,,M3-007,,no counterpart,joined,0,103
+absent,,,5bk4,M3-007,,M3-007,,no counterpart,joined,0,106
+absent,,,5bk4,M3-023,,M3-007,,no counterpart,partly shared,0,99
+absent,,,5bk4,M4-025,M4-002,,,partly shared,no counterpart,0,145
+absent,,,5bk4,M4-026,,M4-002,,no counterpart,partly shared,0,176
+absent,,,5bk4,M5-020,,M5-017,,no counterpart,joined,0,14
+absent,,,5bk4,M5-023,,M5-002,,no counterpart,partly shared,0,87
+absent,,,5bk4,M7-020,M7-020,,,kept,no counterpart,0,1
+absent,,,5bk4,M7-024,M7-002,,,partly shared,no counterpart,0,133
+absent,,,7p5z,,M2-031,M2-031,no counterpart,,kept,0,95
+absent,,,7p5z,M3-008,M3-029,,joined,,no counterpart,0,58
+absent,,,7p5z,,M3-031,M5-005,no counterpart,,partly shared,0,81
+absent,,,3jc5,,M3-009,M3-009,no counterpart,joined,,0,86
+absent,,,3jc5,M7-001,,M3-039,partly shared,no counterpart,,0,73
+absent,,,3jc5,,,M4-045,no counterpart,no counterpart,,0,46
+absent,,,3jc5,,,M4-047,no counterpart,no counterpart,,0,21
+absent,,,3jc5,,,M4-050,no counterpart,no counterpart,,0,8
+absent,,,3jc5,,,M6-039,no counterpart,no counterpart,,0,0
+absent,,,3jc5,,,M6-040,no counterpart,no counterpart,,0,0
+absent,,,3jc5,,,M6-041,no counterpart,no counterpart,,0,0
+absent,,,3jc5,,,M6-043,no counterpart,no counterpart,,0,0
+absent,,,3jc5,,,M6-050,no counterpart,no counterpart,,0,0
+absent,,,3jc5,,,M6-051,no counterpart,no counterpart,,0,0
+absent,,,3jc5,M7-010,,M7-010,kept,no counterpart,,0,20
+absent,,,3jc5,M7-001,,M7-043,joined,no counterpart,,0,86
+absent,,,3jc5,,M7-032,M7-045,no counterpart,partly shared,,0,33
+absent,,,3jc5,,,M7-046,no counterpart,no counterpart,,0,20
+absent,,,3jc5,M7-001,,M7-050,partly shared,no counterpart,,0,72
+unclear,,,5bk4,M2-003,M2-003,M6-035,,joined,kept,23,66
+unclear,,,5bk4,M2-005,M5-016,M2-005,,joined,kept,14,83
+unclear,,,5bk4,M2-010,M2-007,M2-004,,joined,joined,24,185
+unclear,,,5bk4,M2-011,M2-011,M2-011 M5-042,,joined,divided,36,88
+unclear,,,5bk4,M2-012,M2-007,M2-007,,joined,joined,18,197
+unclear,,,5bk4,M2-014,M2-014 M2-034,M2-014 M6-044,,divided,divided,21,58
+unclear,,,5bk4,M2-017,M2-001,M2-017,,partly shared,kept,10,181
+unclear,,,5bk4,M2-020,M2-011,M2-011,,joined,partly shared,24,84
+unclear,,,5bk4,M2-021,M2-007,M2-021,,partly shared,kept,13,181
+unclear,,,5bk4,M2-024,M2-024,M2-024,,kept,kept,9,29
+unclear,,,5bk4,M2-025,M2-018,M2-030,,joined,joined,4,37
+unclear,,,5bk4,M2-027,M2-032,M2-012,,partly shared,partly shared,5,60
+unclear,,,5bk4,M2-028,M2-028 M2-033,M2-028,,divided,kept,7,21
+unclear,,,5bk4,M2-029,M2-007,M2-014,,partly shared,partly shared,10,179
+unclear,,,5bk4,M2-030,M2-007,M2-030,,partly shared,joined,7,177
+unclear,,,5bk4,M2-031,M2-033,M2-031 M2-003,,partly shared,divided,6,117
+unclear,,,5bk4,M3-003,M3-003,M5-003,,kept,joined,21,149
+unclear,,,5bk4,M3-008,M3-028 M3-029 M3-008,M3-008,,divided,kept,17,90
+unclear,,,5bk4,M3-011,M3-011,M3-008,,kept,partly shared,7,55
+unclear,,,5bk4,M3-015,M3-015 M3-030,M3-015,,divided,kept,17,36
+unclear,,,5bk4,M3-018,M3-018,M3-018,,kept,kept,13,19
+unclear,,,5bk4,M3-020,M3-020,M3-038,,kept,joined,13,73
+unclear,,,5bk4,M3-021,M7-026,M3-021,,partly shared,kept,9,120
+unclear,,,5bk4,M3-022,M3-022,M5-022,,kept,joined,8,40
+unclear,,,5bk4,M3-024,M7-026,M3-024,,partly shared,kept,7,118
+unclear,,,5bk4,M3-026,M3-005,M3-026,,partly shared,kept,9,64
+unclear,,,5bk4,M4-003,M4-001,M4-003,,joined,kept,38,222
+unclear,,,5bk4,M4-005,M4-005 M4-030,M4-005,,divided,kept,22,63
+unclear,,,5bk4,M4-007,M4-007 M4-036,M4-003,,divided,partly shared,15,154
+unclear,,,5bk4,M4-010,M4-010,M4-046 M4-010,,joined,divided,10,34
+unclear,,,5bk4,M4-011,M4-011,M4-002,,kept,partly shared,21,193
+unclear,,,5bk4,M4-012,M4-032 M4-012,M4-003,,divided,partly shared,8,124
+unclear,,,5bk4,M4-013,M4-013,M3-038,,kept,joined,11,94
+unclear,,,5bk4,M4-014,M6-003,M6-003,,partly shared,partly shared,17,237
+unclear,,,5bk4,M4-017,M4-024,M4-024,,joined,joined,7,43
+unclear,,,5bk4,M4-019,M4-002,M4-049,,partly shared,partly shared,5,148
+unclear,,,5bk4,M4-020,M6-012,M4-020,,joined,kept,10,26
+unclear,,,5bk4,M4-022,M4-022 M4-037,M7-005,,divided,joined,9,41
+unclear,,,5bk4,M4-024,M4-024,M4-024,,joined,joined,12,39
+unclear,,,5bk4,M4-027,M6-002,M6-002,,partly shared,partly shared,5,37
+unclear,,,5bk4,M4-028,M4-028,M4-028,,kept,joined,5,13
+unclear,,,5bk4,M4-029,M4-001,M4-028,,partly shared,joined,4,140
+unclear,,,5bk4,M5-001,M5-001,M5-001,,kept,kept,55,107
+unclear,,,5bk4,M5-003,M5-003,M5-003,,joined,joined,72,136
+unclear,,,5bk4,M5-004,M5-004,M5-005,,joined,joined,8,102
+unclear,,,5bk4,M5-005,M5-003,M5-005,,joined,joined,17,162
+unclear,,,5bk4,M5-006,M5-004,M5-004,,joined,partly shared,8,50
+unclear,,,5bk4,M5-009,M5-010,M3-010,,joined,joined,13,95
+unclear,,,5bk4,M5-010,M5-010,M5-010,,joined,kept,16,49
+unclear,,,5bk4,M5-012,M5-012,M5-012,,kept,joined,12,45
+unclear,,,5bk4,M5-014,M5-014,M5-014,,joined,kept,19,26
+unclear,,,5bk4,M5-015,M5-011,M5-013,,joined,joined,8,102
+unclear,,,5bk4,M5-017,M5-017,M5-017,,kept,joined,5,13
+unclear,,,5bk4,M5-019,M5-019,M5-019,,kept,kept,9,16
+unclear,,,5bk4,M5-024,M5-024,M5-024,,kept,kept,9,29
+unclear,,,5bk4,M5-026,M5-018,M3-037,,joined,partly shared,12,177
+unclear,,,5bk4,M5-027,M5-013,M5-027,,joined,joined,6,54
+unclear,,,5bk4,M5-028,M3-017,M5-012,,joined,joined,2,34
+unclear,,,5bk4,M5-029,M5-014,M5-027,,joined,joined,6,40
+unclear,,,5bk4,M6-001,M6-001 M6-027 M2-032,M6-001,,divided,kept,99,193
+unclear,,,5bk4,M6-006,M6-006,M6-006,,kept,kept,67,131
+unclear,,,5bk4,M6-012,M6-012,M6-012 M6-046,,joined,divided,12,30
+unclear,,,5bk4,M6-017,M2-003,M6-006,,joined,partly shared,7,135
+unclear,,,5bk4,M6-018,M6-028 M6-018,M6-028 M6-049,,divided,divided,8,32
+unclear,,,5bk4,M6-019,M6-029,M4-031,,partly shared,partly shared,4,42
+unclear,,,5bk4,M6-020,M6-016,M6-020,,joined,kept,4,29
+unclear,,,5bk4,M6-024,M6-024,M6-001,,kept,partly shared,7,129
+unclear,,,5bk4,M6-026,M2-036 M6-026,M6-014,,divided,joined,5,35
+unclear,,,5bk4,M7-001,M7-027,M7-043 M7-001,,partly shared,divided,21,101
+unclear,,,5bk4,M7-005,M7-005 M7-029 M4-033,M7-005,,divided,joined,20,62
+unclear,,,5bk4,M7-006,M7-006,M4-003,,kept,partly shared,12,124
+unclear,,,5bk4,M7-013,M7-013,M7-003,,kept,partly shared,12,129
+unclear,,,5bk4,M7-015,M4-007,M7-002,,partly shared,partly shared,9,139
+unclear,,,5bk4,M7-016,M7-016,M7-017,,kept,joined,3,24
+unclear,,,5bk4,M7-017,M7-017,M7-017,,kept,joined,11,18
+unclear,,,5bk4,M7-018,M4-022,M7-018,,partly shared,kept,6,26
+unclear,,,5bk4,M7-022,M4-010,M4-002,,joined,partly shared,7,178
+unclear,,,5bk4,M7-025,M7-025,M3-006,,kept,partly shared,8,81
+unclear,,,7p5z,M2-003 M6-017,M2-003,M2-003,divided,,joined,21,76
+unclear,,,7p5z,M2-005,M2-005,M2-005,partly shared,,kept,32,66
+unclear,,,7p5z,M2-010,M2-010,M2-010,partly shared,,kept,16,37
+unclear,,,7p5z,M2-011 M2-020,M2-011,M2-011,divided,,kept,54,87
+unclear,,,7p5z,M2-014,M2-014,M6-044,joined,,kept,14,53
+unclear,,,7p5z,M2-028,M2-028,M2-028,joined,,kept,6,15
+unclear,,,7p5z,M6-001,M2-032,M2-012,joined,,kept,26,162
+unclear,,,7p5z,M2-028,M2-033,M2-003,joined,,joined,3,44
+unclear,,,7p5z,M2-014,M2-034,M2-014,joined,,partly shared,8,47
+unclear,,,7p5z,M2-009,M2-035,M2-009,joined,,partly shared,8,62
+unclear,,,7p5z,M6-026,M2-036,M2-009,joined,,partly shared,5,55
+unclear,,,7p5z,M3-006,M3-006,M3-006,partly shared,,partly shared,20,87
+unclear,,,7p5z,M3-008,M3-008,M3-008,joined,,partly shared,8,70
+unclear,,,7p5z,M3-015,M3-015,M3-015,joined,,kept,17,35
+unclear,,,7p5z,M3-001,M3-027,M3-037,joined,,joined,35,316
+unclear,,,7p5z,M3-008,M3-028,M3-037,joined,,joined,18,194
+unclear,,,7p5z,M3-015,M3-030,M3-018,joined,,joined,6,35
+unclear,,,7p5z,M3-002,M3-032,M7-042,partly shared,,partly shared,5,103
+unclear,,,7p5z,M4-003,M4-003,M4-003,partly shared,,kept,34,132
+unclear,,,7p5z,M4-005,M4-005,M4-002,joined,,partly shared,8,208
+unclear,,,7p5z,M4-007,M4-007,M7-001,joined,,joined,12,77
+unclear,,,7p5z,M4-010 M7-022,M4-010,M4-002,divided,,partly shared,10,186
+unclear,,,7p5z,M4-012,M4-012,M4-003,joined,,partly shared,7,124
+unclear,,,7p5z,M4-017,M4-017,M4-024,partly shared,,joined,6,37
+unclear,,,7p5z,M4-020,M4-020,M4-020,partly shared,,joined,11,23
+unclear,,,7p5z,M4-022,M4-022,M4-022 M7-018,joined,,divided,8,28
+unclear,,,7p5z,M4-017 M4-024,M4-024,M4-024,divided,,joined,15,43
+unclear,,,7p5z,M4-005,M4-030,M4-005,joined,,kept,19,57
+unclear,,,7p5z,M4-012,M4-032,M4-003,joined,,partly shared,4,122
+unclear,,,7p5z,M7-005,M4-033,M7-005,joined,,kept,11,55
+unclear,,,7p5z,M6-005,M4-035,M6-005,joined,,partly shared,9,65
+unclear,,,7p5z,M4-007,M4-036,M7-002,joined,,partly shared,14,134
+unclear,,,7p5z,M4-022,M4-037,M4-022,joined,,partly shared,4,20
+unclear,,,7p5z,M5-003 M5-005,M5-003,M5-003,divided,,kept,72,154
+unclear,,,7p5z,M5-004 M5-006,M5-004,M5-004,divided,,kept,24,53
+unclear,,,7p5z,M5-009,M5-009,M3-010,partly shared,,partly shared,25,78
+unclear,,,7p5z,M5-009 M5-010,M5-010,M5-010,divided,,kept,21,59
+unclear,,,7p5z,M5-014 M5-029,M5-014,M5-014,divided,,kept,19,26
+unclear,,,7p5z,M5-001,M5-031,M5-001,partly shared,,partly shared,10,104
+unclear,,,7p5z,M5-001,M5-032,M5-032,partly shared,,joined,6,107
+unclear,,,7p5z,M5-006,M5-033,M5-032,partly shared,,joined,2,25
+unclear,,,7p5z,M6-001,M6-001,M6-001 M6-035,joined,,divided,75,193
+unclear,,,7p5z,M6-007,M6-007,M6-003,partly shared,,partly shared,15,196
+unclear,,,7p5z,M6-008,M6-008,M6-001,partly shared,,partly shared,8,141
+unclear,,,7p5z,M6-011,M6-011,M6-006,partly shared,,joined,17,124
+unclear,,,7p5z,M6-012 M4-020,M6-012,M4-020,divided,,joined,10,30
+unclear,,,7p5z,M6-018,M6-018,M6-006,joined,,partly shared,7,122
+unclear,,,7p5z,M6-026,M6-026,M2-009,joined,,partly shared,7,54
+unclear,,,7p5z,M6-001,M6-027,M6-049,joined,,partly shared,5,146
+unclear,,,7p5z,M6-018,M6-028,M6-028 M6-049,joined,,divided,6,30
+unclear,,,7p5z,M6-019,M6-029,M6-029,partly shared,,kept,5,37
+unclear,,,7p5z,M7-005,M7-005,M5-040,joined,,partly shared,4,52
+unclear,,,7p5z,M7-014,M7-014,M7-004,partly shared,,partly shared,12,66
+unclear,,,7p5z,M7-022,M7-022,M4-002,partly shared,,partly shared,12,179
+unclear,,,7p5z,M7-001,M7-027,M7-001,partly shared,,joined,21,87
+unclear,,,7p5z,M7-005,M7-029,M7-044,joined,,partly shared,7,74
+unclear,,,7p5z,M7-003,M7-031,M7-031,partly shared,,kept,5,65
+unclear,,,7p5z,M7-009,M7-032,M7-009,joined,,partly shared,9,65
+unclear,,,7p5z,M7-006,M7-033,M7-001,partly shared,,partly shared,4,57
+unclear,,,3jc5,M2-031,M2-003 M2-033,M2-003,joined,divided,,14,88
+unclear,,,3jc5,M2-014,M2-034,M2-014,joined,partly shared,,8,47
+unclear,,,3jc5,M2-025 M2-030,M2-007,M2-030,divided,partly shared,,8,183
+unclear,,,3jc5,M2-008,M2-007,M2-041,partly shared,partly shared,,13,230
+unclear,,,3jc5,M3-003,M3-003,M3-003,partly shared,partly shared,,10,78
+unclear,,,3jc5,M3-004 M3-007,M3-012,M3-007,divided,partly shared,,17,123
+unclear,,,3jc5,M3-017,M3-017,M3-017,partly shared,partly shared,,10,20
+unclear,,,3jc5,M3-001,M3-027 M3-003 M3-028,M3-037,joined,divided,,59,345
+unclear,,,3jc5,M4-013 M3-020,M3-020,M3-038,divided,partly shared,,13,92
+unclear,,,3jc5,M3-001,M3-001,M3-040,partly shared,partly shared,,13,256
+unclear,,,3jc5,M7-002,M3-011,M3-041,partly shared,partly shared,,1,152
+unclear,,,3jc5,M3-001,M5-003,M3-042,partly shared,partly shared,,4,342
+unclear,,,3jc5,M4-010,M4-004,M4-010,joined,partly shared,,5,49
+unclear,,,3jc5,M4-013,M4-013,M4-013,partly shared,kept,,9,42
+unclear,,,3jc5,M6-006,M6-006,M4-016,partly shared,partly shared,,9,120
+unclear,,,3jc5,M4-017,M4-017,M4-017,partly shared,partly shared,,9,33
+unclear,,,3jc5,M4-022,M4-022,M4-022,partly shared,joined,,8,24
+unclear,,,3jc5,M4-017 M4-024,M4-024 M4-017,M4-024,divided,divided,,17,45
+unclear,,,3jc5,M4-028 M4-029,M4-028,M4-028,divided,kept,,5,15
+unclear,,,3jc5,M4-010,M4-034,M4-046,joined,joined,,4,39
+unclear,,,3jc5,M4-004,M4-015,M4-048,joined,joined,,16,72
+unclear,,,3jc5,M4-019,M4-002,M4-049,partly shared,partly shared,,5,148
+unclear,,,3jc5,M5-004 M5-005,M3-031,M5-005,divided,partly shared,,2,100
+unclear,,,3jc5,M5-012 M5-028,M5-012,M5-012,divided,partly shared,,12,48
+unclear,,,3jc5,M5-017 M5-020,M5-017,M5-017,divided,kept,,5,14
+unclear,,,3jc5,M5-027 M5-029,M5-001,M5-027,divided,joined,,14,93
+unclear,,,3jc5,M5-001,M5-032 M5-033,M5-032,partly shared,divided,,7,108
+unclear,,,3jc5,M2-001,M2-024,M5-037,joined,partly shared,,0,206
+unclear,,,3jc5,M3-005,M7-005,M5-040,joined,partly shared,,4,66
+unclear,,,3jc5,M6-002,M6-002,M5-041,joined,joined,,7,105
+unclear,,,3jc5,M2-011,M2-013,M5-042,joined,joined,,6,80
+unclear,,,3jc5,M5-016,M5-019,M5-044,joined,joined,,4,42
+unclear,,,3jc5,M6-012,M6-012,M6-012,joined,partly shared,,9,25
+unclear,,,3jc5,M6-018,M6-028,M6-028,joined,joined,,5,29
+unclear,,,3jc5,M6-003,M6-003,M6-036,partly shared,joined,,25,170
+unclear,,,3jc5,M6-002,M6-003,M6-038,joined,joined,,24,206
+unclear,,,3jc5,M6-004,M6-004,M6-042,joined,partly shared,,8,80
+unclear,,,3jc5,M6-002,M6-009,M6-045,partly shared,partly shared,,3,157
+unclear,,,3jc5,M6-012,M6-004,M6-046,joined,partly shared,,4,85
+unclear,,,3jc5,M6-002,M6-002,M6-048,joined,joined,,12,105
+unclear,,,3jc5,M6-018,M6-028,M6-049,joined,joined,,3,30
+unclear,,,3jc5,M7-001,M7-027 M4-007,M7-001,joined,divided,,31,104
+unclear,,,3jc5,M7-015,M4-002,M7-002,partly shared,joined,,0,203
+unclear,,,3jc5,M7-016,M7-016,M7-016,partly shared,kept,,6,14
+unclear,,,3jc5,M7-016 M7-017,M7-017,M7-017,divided,kept,,11,24
+unclear,,,3jc5,M3-001,M3-001,M7-047,partly shared,partly shared,,20,254
+unclear,,,3jc5,M7-006,M7-006,M7-048,partly shared,partly shared,,3,18
+unclear,,,3jc5,M3-001,M3-001,M7-049,partly shared,partly shared,,11,254

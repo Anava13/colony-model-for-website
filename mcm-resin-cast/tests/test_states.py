@@ -97,6 +97,7 @@ class Fates(unittest.TestCase):
 
     def test_groups_cover_every_row_of_the_match_table(self):
         groups = json.loads((STATES / "fates.json").read_text())
+        groups.pop("all three")
         for pair, records in groups.items():
             first, second = pair.lower().split(" to ")
             rows = {(row["Relation"], row["First_Pockets"], row["Second_Pockets"]) for row in read_table("state_matches.csv")
@@ -111,8 +112,42 @@ class Fates(unittest.TestCase):
     def test_merges_without_a_change_of_state(self):
         """The view warns that a single merge or split is no evidence; the counts must keep supporting that."""
         groups = json.loads((STATES / "fates.json").read_text())
+        groups.pop("all three")
         count = {pair: sum(record["relation"] in ("joined", "divided") for record in records) for pair, records in groups.items()}
         self.assertEqual((count["5BK4 to 7P5Z"], count["5BK4 to 3JC5"]), (50, 52))
+
+    def test_one_structure_standing_apart(self):
+        """The three-way view says the active ring stands apart little more often than an inactive structure."""
+        rows = [row for row in read_table("state_three_way.csv") if row["Outcome"] == "apart"]
+        self.assertEqual([sum(row["Odd_One"] == state for row in rows) for state in ("5bk4", "7p5z", "3jc5")], [12, 9, 16])
+        chance = json.loads((ROOT / "results/states/state_fate_summary.json").read_text())["three_way"]["chance_3jc5_at_least"]
+        self.assertGreater(chance, 0.05)
+        kinds = {(row["First"], row["Second"], row["Relation"], name) for row in read_table("state_matches.csv")
+                 for name in (row["First_Pockets"] + " " + row["Second_Pockets"]).split()}
+        for row in rows:                                        # every such place is a merge or split in both pairs
+            for first, second in (("5bk4", "7p5z"), ("5bk4", "3jc5"), ("7p5z", "3jc5")):
+                if row["Odd_One"] in (first, second):
+                    for name in row[f"{row['Odd_One']}_Pockets"].split():
+                        self.assertTrue({(first, second, kind, name) for kind in ("joined", "divided")} & kinds)
+
+    def test_every_pocket_is_in_the_three_way_view(self):
+        rows = read_table("state_three_way.csv")
+        for state in ("5bk4", "7p5z", "3jc5"):
+            shown = {name for row in rows for name in row[f"{state}_Pockets"].split()}
+            self.assertEqual({row["Pocket"] for row in read_table("state_pockets.csv") if row["State"] == state} - shown, set())
+
+    def test_the_lesson_steps_match_the_tables(self):
+        lesson = (ROOT / "browser/compare/model/lesson.js").read_text()
+        rows = read_table("state_three_way.csv")
+        same = next(row for row in rows if row["Outcome"] == "same" and row["5bk4_Pockets"] == "M7-007")
+        self.assertIn(f"Of the {same['Residues_In_Any']} amino acids that line it in any of them, {same['Residues_In_All']} line it in all three", lesson)
+        apart = {(row["Odd_One"], row["5bk4_Pockets"], row["7p5z_Pockets"], row["3jc5_Pockets"]) for row in rows if row["Outcome"] == "apart"}
+        self.assertIn(("3jc5", "M2-002 M2-008", "M2-002 M2-008", "M2-002"), apart)
+        self.assertIn(("5bk4", "M6-003 M6-007", "M6-003", "M6-003"), apart)
+        closed = {row["Other_State"]: row for row in read_table("state_fates.csv") if (row["State"], row["Pocket"]) == ("5bk4", "M7-024")}
+        self.assertEqual(closed["7p5z"]["Counterparts"], "M7-002")
+        self.assertEqual(round(float(closed["3jc5"]["In_Protein_Percent"])), 99)
+        self.assertEqual(float(closed["3jc5"]["In_Below_Cutoff_Percent"]), 0)
 
 
 class Partners(unittest.TestCase):

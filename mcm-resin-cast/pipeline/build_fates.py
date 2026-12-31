@@ -5,7 +5,8 @@
 Run it after match_states.py, trace_pockets.py and build_states.py, whose tables and surfaces it reads.
 
     fates.json          for each pair of structures, one record per group of linked pockets: what became of it, the
-                        pockets on each side, and what the other inactive structure shows
+                        pockets on each side, and what the other inactive structure shows; under "all three",
+                        the same for 5BK4, 7P5Z and 3JC5 read together
     residues.bin.gz     two bytes per surface point of pockets.bin.gz, in the same order: the nearest amino acid as
                         ((ring - 1) * 6 + subunit - 2) * 1100 + residue number, so the page can color a pocket by
                         the pockets of another structure that the same amino acids line
@@ -27,6 +28,7 @@ from shared import CENTER, find_structure_file, read_cif_atoms
 
 PAIRS = (("5bk4", "3jc5"), ("5bk4", "7p5z"), ("7p5z", "3jc5"))
 WITNESS = {("5bk4", "3jc5"): "7p5z", ("7p5z", "3jc5"): "5bk4"}   # the inactive structure left out of the pair
+THREE = ("5bk4", "7p5z", "3jc5")
 RESIDUE_SPAN = 1100
 
 
@@ -84,6 +86,22 @@ def main():
                 found.values(), key=lambda record: -(record["volumes"][record["subject"]] if "subject" in record else max(record["volumes"])))
         return groups
 
+    def group_three(rows, pockets):
+        """MODEL: One record per place in the three structures read together, largest first (TERMINAL)"""
+        volume = {(row["State"], row["Pocket"]): int(row["Volume_A3"]) for row in pockets}
+        records = []
+        for row in rows:
+            sides = [row[f"{state}_Pockets"].split() for state in THREE]
+            record = {"outcome": row["Outcome"], "pockets": sides,
+                      "volumes": [sum(volume[state, name] for name in names) for state, names in zip(THREE, sides)],
+                      "residues": [int(row["Residues_In_All"]), int(row["Residues_In_Any"])]}
+            if row["Odd_One"]:
+                record.update(odd=THREE.index(row["Odd_One"]), form=row["Odd_One_Has"])
+            if row["Subject"]:
+                record.update(subject=THREE.index(row["Subject"]), relations=[row[f"Subject_In_{state}"] for state in THREE])
+            records.append(record)
+        return sorted(records, key=lambda record: -(record["volumes"][record["subject"]] if "subject" in record else max(record["volumes"])))
+
     def read_surfaces(path):
         """MODEL: The points of every pocket surface with the structure each belongs to (TERMINAL)"""
         data = gzip.decompress(path.read_bytes())
@@ -115,6 +133,7 @@ def main():
 
     arguments = read_arguments()
     groups = group_pockets(read_table("state_matches.csv"), read_table("state_fates.csv"), read_table("state_events.csv"))
+    groups["all three"] = group_three(read_table("state_three_way.csv"), read_table("state_pockets.csv"))
     save(groups, name_residues(*read_surfaces(arguments.out / "pockets.bin.gz")))
 
 

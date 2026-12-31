@@ -1,4 +1,4 @@
-/* Compare view: one group of pockets in two structures, side by side at one scale and one angle.
+/* Compare view: one group of pockets in two or three structures, side by side at one scale and one angle.
 
    createCompareStage is the only entry point. It returns the functions that change what is
    drawn, and holds no page state. */
@@ -49,18 +49,16 @@ function createCompareStage(canvas, files, unclaimed) {
   let shown = null;
   return { show, draw, resize, faceOn };
 
-  function show(entries, group, pieces) {
+  function show(entries, group, paint) {
     // SUB-CONTROLLER: Color and place the parts of one group, which draw then turns
     const sides = entries.map((entry, side) => group.pockets[side].map(id => pockets.get(`${entry}/${id}`)).filter(Boolean));
-    const holders = sides[pieces.side];
-    const owners = countOwners(holders);
+    const holder = group.subject !== undefined ? group.subject : paint.findIndex(Boolean);
+    const owners = countOwners(sides[holder]);
     sides.forEach((parts, side) => parts.forEach(part => {
-      if (side === pieces.side) paintWhole(part, pieces.colors[part.id]);
-      else if (group.relation === 'kept') paintWhole(part, Object.values(pieces.colors)[0]);
-      else paintByOwner(part, owners, pieces.colors);
+      if (paint[side]) paintWhole(part, paint[side][part.id]);
+      else paintByOwner(part, owners, paint[holder]);
     }));
-    const missing = sides.findIndex(parts => parts.length === 0);
-    shown = { entries, sides: sides.map((parts, side) => (side === missing ? holders : parts)), missing };
+    shown = { entries, sides: sides.map(parts => (parts.length ? parts : sides[holder])), missing: sides.map(parts => !parts.length) };
     shown.centers = shown.sides.map(findCenter);
     shown.reach = Math.max(...shown.sides.map((parts, side) => Math.max(...parts.map(part =>
       part.center.distanceTo(shown.centers[side]) + part.reach))), 9);
@@ -104,24 +102,24 @@ function createCompareStage(canvas, files, unclaimed) {
   }
 
   function draw({ yaw, pitch, onRing, off }) {
-    // SUB-CONTROLLER: Both panels from one angle; returns the length of 10 Angstroms on the page, or 0 on the ring
+    // SUB-CONTROLLER: Every panel from one angle; returns the length of 10 Angstroms on the page, or 0 on the ring
     if (!shown) return 0;
-    const half = Math.floor(size.width / 2);
+    const panel = Math.floor(size.width / shown.sides.length);
     const turn = new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
     let across = 0;
-    [0, 1].forEach(side => {
+    shown.sides.forEach((_, side) => {
       choose(side);
       across = onRing ? placeWide() : placeClose(side);
-      drawPanel(side * half, onRing ? wide : close);
+      drawPanel(side * panel, onRing ? wide : close);
     });
-    return onRing ? 0 : half * 10 / (2 * across);
+    return onRing ? 0 : panel * 10 / (2 * across);
 
     function choose(side) {
       // VIEW: The group in one structure, with the protein where the pocket is missing or on the ring (TERMINAL)
-      const absent = side === shown.missing;
+      const absent = shown.missing[side];
       pockets.forEach(part => {
         part.group.visible = shown.sides[side].includes(part) && !off.has(`${side}:${part.id}`);
         part.uniforms.uSolid.value = absent ? 0.45 : 1;
@@ -139,7 +137,7 @@ function createCompareStage(canvas, files, unclaimed) {
 
     function placeWide() {
       // VIEW: Fit both rings in a panel, so one ring and two are drawn at one scale (TERMINAL)
-      wide.aspect = half / size.height;
+      wide.aspect = panel / size.height;
       wide.updateProjectionMatrix();
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       wide.position.copy(middle).addScaledVector(turn, PAIR_REACH / (slope * Math.min(1, wide.aspect)) + 20);
@@ -150,7 +148,7 @@ function createCompareStage(canvas, files, unclaimed) {
 
     function placeClose(side) {
       // VIEW: Fit the group in a panel at the scale both share; returns half the width in Angstroms (TERMINAL)
-      const aspect = half / size.height;
+      const aspect = panel / size.height;
       const wideReach = shown.reach * Math.max(1, aspect), up = shown.reach * Math.max(1, 1 / aspect);
       Object.assign(close, { left: -wideReach, right: wideReach, top: up, bottom: -up });
       close.updateProjectionMatrix();
@@ -161,9 +159,9 @@ function createCompareStage(canvas, files, unclaimed) {
     }
 
     function drawPanel(x, camera) {
-      // VIEW: Render the visible parts in one half of the canvas (TERMINAL)
-      renderer.setViewport(x, 0, half, size.height);
-      renderer.setScissor(x, 0, half, size.height);
+      // VIEW: Render the visible parts in one panel of the canvas (TERMINAL)
+      renderer.setViewport(x, 0, panel, size.height);
+      renderer.setScissor(x, 0, panel, size.height);
       renderer.render(scene, camera);
     }
   }

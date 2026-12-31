@@ -176,5 +176,25 @@
   "3jc5 against 5bk4 7p5z-2": 48,
   "5bk4 against 7p5z 7p5z-2": 40,
   "3jc5 against 7p5z 7p5z-2": 47
+ },
+ "three_way": {
+  "stands_apart": {
+   "5bk4": 12,
+   "7p5z": 9,
+   "3jc5": 16
+  },
+  "total": 37,
+  "chance_3jc5_at_least": 0.135,
+  "stands_apart_looser_rule": {
+   "5bk4": 18,
+   "7p5z": 20,
+   "3jc5": 23
+  },
+  "outcomes": {
+   "apart": 37,
+   "same": 17,
+   "absent": 28,
+   "unclear": 185
+  }
  }
 }

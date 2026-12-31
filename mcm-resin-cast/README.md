@@ -348,6 +348,16 @@ the odd one out of three. That gives 31, 35 and 40 joinings and divisions with n
 48 and 47 when 3JC5 is the odd one (`state_odd_one_out.csv`), so most of them are the method's own and none
 can be put down to activation on its own. The view under `browser/compare` shows every group side by side.
 
+**All three structures at once.** `state_three_way.csv` reads the three pairs together. A pocket is the same in
+all three when it matches one to one in every pair (17 pockets). One structure stands apart where it merges or
+splits against both others while those two match each other piece for piece. That happens in 37 places: 16 for
+3JC5, 12 for 5BK4 and 9 for 7P5Z. If no structure were special, 3JC5 would reach 16 or more with a probability
+of 0.135, treating the places as independent. A looser rule, which skips the one-relation-per-pocket step of
+`match_states.py`, gives 23, 18 and 20. Another 28 entries are missing from one or two structures. The remaining
+185 single out no structure. A place where the same
+two pockets would single out two structures is counted there too. The guided steps are in
+`browser/compare/model/lesson.js`.
+
 **One copy, two symmetric sites.** 7P5Z models one DDK, with Cdc7 on Mcm4 of one ring and Dbf4 on
 Mcm4 of that ring and Mcm2 of the other. The double hexamer is symmetric about its interface, so an
 equivalent site sits on the opposite pair of subunits; the cast carries the pockets of the modeled
