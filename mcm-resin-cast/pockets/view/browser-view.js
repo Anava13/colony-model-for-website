@@ -121,7 +121,7 @@ function showPartnerFacts(page, partner, rows, actions) {
   const bySubunit = places.map(place => {
     const mine = rows.filter(row => `${row.ring}/${row.subunit}` === place);
     const [ring, subunit] = place.split('/');
-    return `${mine.length} on Mcm${subunit}${mine.some(row => row.showRing) ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
+    return `${mine.length} on Mcm${subunit}${mine.some(row => row.showRing) ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} ${mine.reduce((sum, row) => sum + row.partners[partner], 0) === 1 ? 'atom' : 'atoms'}`;
   });
   page.facts.replaceChildren(
     el('div', {}, [el('h3', { text: `${partner}, part of ${entry.complex}` }),
@@ -202,7 +202,7 @@ function showAcross(row, places, actions) {
       text: label(place),
       onclick: () => actions.onState(place.entry, place.row ? place.row.id : row.id) }))),
     el('p', { class: 'fact-note', text: places.some(place => place.offRing)
-      ? 'Only the pockets DDK reaches were cast on the second ring, so this one was not matched to the others. A pocket of the same name on a first ring is a different pocket, and the two rings are symmetric, so the same pocket sits on the other side of the interface as well.'
+      ? 'Both rings were cast, and only the pockets DDK reaches are shown from the second, without a comparison. The two rings are symmetric, so the pocket of the same name on the first ring lies against the same part of Mcm2, though the two casts do not divide it identically.'
       : `Matched by the residues lining it, which are the same residues in each structure. A factor is the resin facing those residues there against the resin facing them here, so 1.00 is no change.` }),
     told.length ? el('p', { class: 'fact-note', text: told.map(place =>
       `${place.entry}: ${RELATIONS[place.relation] || place.relation}${place.relation === 'no counterpart' && place.reason ? ` (${place.reason})` : ''}${place.fate.pockets && place.fate.pockets.length > 1 ? ` as ${place.fate.pockets.join(' and ')}` : ''}`).join('. ') + '.' }) : null,
