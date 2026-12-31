@@ -194,5 +194,113 @@
    "rank": 5,
    "of": 30
   }
- ]
+ ],
+ "elsewhere": {
+  "7P5Z": {
+   "radius": 4.7,
+   "pocketed": 77.0,
+   "pockets": [
+    {
+     "id": "M6-006",
+     "ring": 2,
+     "subunit": 6,
+     "pocket": 6,
+     "volume": 12338,
+     "share": 17.4,
+     "listed": false,
+     "home": 6,
+     "cast": 8,
+     "lining": [
+      "GLU 322 of Mcm6 on ring 1",
+      "LYS 183 of Mcm6 on ring 1",
+      "ASN 320 of Mcm6 on ring 1",
+      "ASN 335 of Mcm6 on ring 1",
+      "LYS 102 of Mcm6 on ring 1",
+      "ASP 319 of Mcm6 on ring 1",
+      "PRO 179 of Mcm6 on ring 1",
+      "GLU 196 of Mcm2 on ring 2"
+     ],
+     "residues": 140,
+     "classes": [
+      29,
+      29,
+      16,
+      25
+     ],
+     "partners": {},
+     "states": {},
+     "rank": 1,
+     "of": 25
+    },
+    {
+     "id": "M6-006",
+     "ring": 1,
+     "subunit": 6,
+     "pocket": 6,
+     "volume": 12578,
+     "share": 15.9,
+     "listed": true
+    },
+    {
+     "id": "M2-037",
+     "ring": 2,
+     "subunit": 2,
+     "pocket": 37,
+     "volume": 7393,
+     "share": 14.5,
+     "listed": true
+    },
+    {
+     "id": "M2-031",
+     "ring": 1,
+     "subunit": 2,
+     "pocket": 31,
+     "volume": 6761,
+     "share": 13.3,
+     "listed": true
+    },
+    {
+     "id": "M5-016",
+     "ring": 1,
+     "subunit": 5,
+     "pocket": 16,
+     "volume": 7045,
+     "share": 7.7,
+     "listed": true
+    },
+    {
+     "id": "M5-016",
+     "ring": 2,
+     "subunit": 5,
+     "pocket": 16,
+     "volume": 5276,
+     "share": 6.6,
+     "listed": false,
+     "home": 5,
+     "cast": 36,
+     "lining": [
+      "ASP 22 of Mcm5 on ring 1",
+      "ARG 370 of Mcm4 on ring 2",
+      "GLY 425 of Mcm6 on ring 2",
+      "LYS 379 of Mcm2 on ring 1",
+      "SER 427 of Mcm6 on ring 2",
+      "ARG 424 of Mcm6 on ring 2",
+      "VAL 381 of Mcm2 on ring 1",
+      "ARG 288 of Mcm2 on ring 1"
+     ],
+     "residues": 77,
+     "classes": [
+      24,
+      27,
+      23,
+      26
+     ],
+     "partners": {},
+     "states": {},
+     "rank": 6,
+     "of": 22
+    }
+   ]
+  }
+ }
 }

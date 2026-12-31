@@ -74,7 +74,11 @@ class Casts(unittest.TestCase):
                 self.assertEqual(int(row["Rank_On_Subunit"]), 1 + sum(one["volume"] > int(row["Volume_A3"]) for one in peers))
         content = gzip.decompress((STATES / "gap.bin.gz").read_bytes())
         parts = json.loads(content[4:4 + int(np.frombuffer(content, "<u4", 1)[0])])["parts"]
-        self.assertEqual([part["kind"] for part in parts], ["gap"] + ["pocket"] * 4)
+        self.assertEqual([part["kind"] for part in parts], ["gap"] + ["pocket"] * 6)
+        other = {(row["ring"], row["id"]): row["listed"] for row in gap["elsewhere"]["7P5Z"]["pockets"]}
+        known = {(row["ring"], row["id"]) for row in json.loads((STATES / "details.json").read_text())["7P5Z"]}
+        self.assertEqual(other, {(int(row["Home_Ring"]), row["Pocket"]): (int(row["Home_Ring"]), row["Pocket"]) in known
+                                 for row in read_table("state_ring_gap_elsewhere.csv")})
         marks = gzip.decompress((STATES / "gap_surface.bin.gz").read_bytes())
         self.assertEqual(len(marks), 2 * sum(part["points"] for part in parts))
 
