@@ -3,9 +3,10 @@
 import { loadSceneFile } from '../../../animation/model/scene-file.js';
 import { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, findOutcome, findGroup, chooseFirst, countOutcomes, colorPieces, captionPanels,
   describeGroup, describeThree, compareNoise } from '../model/fates.js';
+import { headOf } from '../../model/palette.js';
 import { LESSON } from '../model/lesson.js';
 import { createCompareStage } from '../view/compare-stage.js';
-import { buildCompare, showLesson, showPair, showNames, showAccount, showGroups, markGroup, showNoise, showZoom,
+import { buildCompare, showLesson, showPair, showHeads, showNames, showAccount, showGroups, markGroup, showNoise, showZoom,
   showCompareMessage } from '../view/compare-view.js';
 
 const DATA = name => new URL(`../../../data/${name}`, import.meta.url);
@@ -65,6 +66,7 @@ async function startCompare(root, sceneFile) {
     // SUB-CONTROLLER: Compare two structures, keeping the outcome where this pair has it
     if (!fates) return;
     state.pair = pair;
+    showHeads(page, pair.entries.map(entry => ({ entry, title: headOf(entry) })));
     const counts = countOutcomes(fates, pair);
     if (!counts.some(({ id, count }) => id === state.outcome && count)) state.outcome = pair.entries.length === 3 ? 'odd 2' : 'joined';
     showNoise(page, noise, pair.entries.length === 3);
@@ -97,7 +99,8 @@ async function startCompare(root, sceneFile) {
     // SUB-CONTROLLER: Draw every panel, then size the scale bar to match
     if (!stage) return;
     const group = state.groups[state.chosen];
-    showNames(page, captionPanels(state.pair, group, colorPieces(group), state.onRing), state.off, togglePart);
+    const captions = captionPanels(state.pair, group, colorPieces(group), state.onRing);
+    showNames(page, captions, state.off, togglePart);
     showZoom(page, state.onRing, stage.draw(state));
   }
 

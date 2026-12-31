@@ -27,8 +27,8 @@ async function loadCatalog(url, gapUrl) {
     // MODEL: The gap in each structure that has one, with its pockets, largest share first. A pocket
     // the tables already hold keeps its record there; the others are kept with the gap, so the
     // counts on the subunits stay those of the ring shown. (TERMINAL)
-    const found = { [measured.entry]: { ...measured, whole: true } };
-    Object.entries(elsewhere).forEach(([entry, one]) => { found[entry] = { ...one, entry, whole: false }; });
+    const found = { [measured.entry]: { ...measured, reference: true } };
+    Object.entries(elsewhere).forEach(([entry, one]) => { found[entry] = { ...one.gap, ...one, entry, reference: false }; });
     Object.entries(found).forEach(([entry, one]) => {
       one.pockets = one.pockets.map(row => {
         const listed = tables[entry].find(other => other.id === row.id && other.ring === row.ring);

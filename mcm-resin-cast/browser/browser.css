@@ -11,6 +11,7 @@
                 grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 30px; }
 .pocket-facts h3 { font-size: 21px; }
 .pocket-facts p { margin: 0; }
+.wide-fact { grid-column: span 2; }
 .fact-name { font-weight: 600; font-size: 14px; }
 .fact-value { font-size: 24px; font-weight: 700; line-height: 1.25; }
 .fact-note { font-size: 14px; color: var(--mut); }
@@ -37,7 +38,7 @@
 @media (max-width: 860px) {
   .guide-text { min-height: 0; }
   .pocket-facts { grid-template-columns: 1fr 1fr; }
-  .pocket-facts > :first-child { grid-column: 1 / -1; }
+  .pocket-facts > :first-child, .pocket-facts > .wide-fact { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .pocket-view .panel-name { font-size: 13px; }
@@ -55,6 +56,8 @@
 .partner-toggle[aria-pressed="true"] i { background: #fff; }
 .share-bar { display: flex; height: 13px; margin: 2px 0 5px; border-radius: 3px; overflow: hidden; }
 .share-bar i { display: block; }
+.state-choices { display: grid; gap: 6px; }
+.state-choices .state-toggle { text-align: left; }
 .state-toggle { min-height: 40px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
 .state-toggle[disabled] { opacity: 0.45; }
 .beyond-error { border-color: #c0392b; color: #8e2a1f; }

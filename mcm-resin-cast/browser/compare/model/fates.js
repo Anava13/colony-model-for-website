@@ -1,13 +1,14 @@
 /* Compare model: what became of each pocket between two or three structures, and the sentences that say so.
    The records come from data/states/fates.json, written by pipeline/build_fates.py. */
 
+import { headOf, nameOf, titleOf } from '../../model/palette.js';
+
 const PAIRS = [
   { id: 'all three', entries: ['5BK4', '7P5Z', '3JC5'], label: 'All three together' },
-  { id: '5BK4 to 3JC5', entries: ['5BK4', '3JC5'], label: 'Inactive to active' },
-  { id: '5BK4 to 7P5Z', entries: ['5BK4', '7P5Z'], label: 'Inactive, solved twice' },
-  { id: '7P5Z to 3JC5', entries: ['7P5Z', '3JC5'], label: 'Inactive with DDK to active' }
+  { id: '5BK4 to 3JC5', entries: ['5BK4', '3JC5'], label: 'Inactive and active' },
+  { id: '5BK4 to 7P5Z', entries: ['5BK4', '7P5Z'], label: 'The two double hexamers' },
+  { id: '7P5Z to 3JC5', entries: ['7P5Z', '3JC5'], label: 'DDK-bound and active' }
 ];
-const FORMS = { '5BK4': 'inactive pair', '7P5Z': 'inactive pair with DDK', '3JC5': 'active ring' };
 const PIECES = ['#c4503c', '#2f7fa8', '#d39a2c', '#5a9f63', '#8a63b4', '#3d9b8f'];
 const RING_WORDS = [{ label: 'MCM ring, as glass', color: '#4a74a8' }, { label: 'second ring', color: '#9c6f28' }];
 const UNCLAIMED = '#c3c9d2';     // wall that none of the colored pockets has
@@ -18,13 +19,13 @@ const OUTCOMES = [
   { id: 'joined', name: () => 'Merged', holds: group => group.relation === 'joined' },
   { id: 'divided', name: () => 'Split', holds: group => group.relation === 'divided' },
   { id: 'shared', name: () => 'Partly shared', holds: group => group.relation === 'partly shared' },
-  { id: 'lost', name: pair => `Only in ${pair.entries[0]}`, holds: group => group.relation === 'no counterpart' && group.subject === 0 },
-  { id: 'gained', name: pair => `Only in ${pair.entries[1]}`, holds: group => group.relation === 'no counterpart' && group.subject === 1 }
+  { id: 'lost', name: pair => `Only in the ${titleOf(pair.entries[0])}`, holds: group => group.relation === 'no counterpart' && group.subject === 0 },
+  { id: 'gained', name: pair => `Only in the ${titleOf(pair.entries[1])}`, holds: group => group.relation === 'no counterpart' && group.subject === 1 }
 ];
 
 const THREE_OUTCOMES = [
   { id: 'same', name: () => 'One in all three', holds: group => group.outcome === 'same' },
-  ...[0, 1, 2].map(side => ({ id: `odd ${side}`, name: pair => `Only ${pair.entries[side]} differs`, holds: group => group.odd === side })),
+  ...[0, 1, 2].map(side => ({ id: `odd ${side}`, name: pair => `Only the ${titleOf(pair.entries[side])} differs`, holds: group => group.odd === side })),
   { id: 'absent', name: () => 'Missing from one or two', holds: group => group.outcome === 'absent' },
   { id: 'unclear', name: () => 'No clear answer', holds: group => group.outcome === 'unclear' }
 ];
@@ -69,7 +70,7 @@ function findGroup(groups, pair, entry, id) {
 }
 
 function chooseFirst(groups) {
-  // MODEL: The group to open first: the largest seen in the active ring alone, else the largest (TERMINAL)
+  // MODEL: The group to open first: the largest seen in the active single hexamer alone, else the largest (TERMINAL)
   return Math.max(0, groups.findIndex(group => group.only));
 }
 
@@ -97,7 +98,7 @@ function captionPanels(pair, group, paint, onRing) {
   return pair.entries.map((entry, side) => {
     const missing = group.pockets[side].length === 0;
     const rings = onRing || missing ? RING_WORDS.slice(0, entry === '3JC5' ? 1 : 2) : [];
-    return { lead: `${entry}, ${FORMS[entry]}:`, items: [
+    return { entry, title: headOf(entry), items: [
       ...(missing ? group.pockets[subject] : group.pockets[side]).map(id => ({ id: `${side}:${id}`,
         label: missing ? `where ${id} would be` : id, color: paint[missing ? subject : side]?.[id] || null })),
       ...rings.map((word, i) => ({ ...word, id: `${side}:ring ${i + 1}` }))] };
@@ -106,36 +107,36 @@ function captionPanels(pair, group, paint, onRing) {
 
 function describeGroup(fates, pair, group) {
   // MODEL: What happened to this group, why, and what the third structure shows (TERMINAL)
-  const [from, to] = pair.entries;
+  const [from, to] = pair.entries.map(entry => `the ${nameOf(entry)}`);
   const [first, second] = group.pockets;
   const [both, lost, gained] = group.residues;
   const percent = name => Math.round(group.places[`${name}_Percent`]);
   const join = names => names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
   const lone = group.subject !== undefined ? group.pockets[group.subject][0] : null;
   const other = lone && group.pockets[1 - group.subject][0];
-  const here = pair.entries[group.subject || 0], there = pair.entries[1 - (group.subject || 0)];
+  const [here, there] = [group.subject || 0, 1 - (group.subject || 0)].map(side => `the ${nameOf(pair.entries[side])}`);
   const lines = {
     kept: () => group.same
       ? [`${first[0]} is one pocket in both structures, lined by exactly the same ${both} amino acids.`]
       : [`${first[0] === second[0] ? `${first[0]} is one pocket in both structures` : `${first[0]} of ${from} is the same pocket as ${second[0]} of ${to}`}. Of the ${both + lost + gained} amino acids that line it in either one, ${both} line it in both.`],
-    joined: () => [`${join(first)} are separate pockets in ${from}. In ${to} the resin between them no longer narrows enough to divide, so they form one pocket, ${second[0]}.`,
+    joined: () => [`${join(first)} are separate pockets in ${from}. In ${to} the passage between them no longer narrows enough to divide, so the cast counts one pocket, ${second[0]}.`,
       'Each part of the merged pocket has the color of the pocket whose amino acids line it. Gray parts are lined by none of them.'],
-    divided: () => [`${first[0]} is one pocket in ${from}. In ${to} the resin narrows inside it, which divides it into ${join(second)}.`,
+    divided: () => [`${first[0]} is one pocket in ${from}. In ${to} a passage inside it narrows, which pinches it into ${join(second)}.`,
       'Each part of the undivided pocket has the color of the piece whose amino acids line it. Gray parts are lined by none of them.'],
-    'partly shared': () => [`${lone} of ${here} shares part of its lining with ${other} of ${there}, but the ${there} pocket is already counted in another match.`,
-      `The colored part of the ${there} pocket is lined by the amino acids of the ${here} pocket. The gray part is not.`],
+    'partly shared': () => [`${lone} of ${here} shares part of its lining with ${other} of ${there}, but that pocket is already counted in another match.`,
+      `The colored part of the pocket in ${there} is lined by the same amino acids as the pocket in ${here}. The gray part is not.`],
     'no counterpart': () => explainLone()
   }[group.relation]();
   return { lines, check: checkElsewhere() };
 
   function explainLone() {
     // MODEL: Where the space of an unmatched pocket went (TERMINAL)
-    if (!group.places) return [`Most of the amino acids lining ${lone} are missing from the ${there} model, so the pocket cannot be looked for there. It may still exist.`];
+    if (!group.places) return [`Most of the amino acids lining ${lone} are missing from the model of ${there}, so the pocket cannot be looked for there. It may still exist.`];
     const causes = [
       { share: percent('In_Pocket'), says: n => `${n}% of its space is still in pockets of ${there}, divided among its neighbors, so none of them matches it.` },
       { share: percent('Filled_By_Own_Walls') + percent('Filled_By_Other_Residues'), says: n => `Its walls sit closer together in ${there}: protein that both models include, with the gaps between its atoms, takes up ${n}% of its space.` },
       { share: percent('Filled_By_Second_Ring'), says: n => `The second ring takes up ${n}% of its space in ${there}${n >= 50 ? ', so the pocket opens where the rings are apart' : ''}.` },
-      { share: percent('Filled_By_Unmodeled_Here'), says: n => `Amino acids that the ${here} model leaves out take up ${n}% of its space in ${there}, so part of this pocket may be a gap in the model.` },
+      { share: percent('Filled_By_Unmodeled_Here'), says: n => `Amino acids that the model of ${here} leaves out take up ${n}% of its space in ${there}, so part of this pocket may be a gap in the model.` },
       { share: percent('In_Channel'), says: n => `${n}% of its space belongs to the central channel in ${there}, which is not counted as a pocket.` },
       { share: percent('In_Open_Water'), says: n => `${n}% of its space lies in open water in ${there}, past the point where the rolling ball stops.` }
     ].sort((a, b) => b.share - a.share);
@@ -143,17 +144,17 @@ function describeGroup(fates, pair, group) {
   }
 
   function checkElsewhere() {
-    // MODEL: Whether the inactive structure left out of this pair shows the same thing (TERMINAL)
+    // MODEL: Whether the double hexamer left out of this pair shows the same thing (TERMINAL)
     if (group.elsewhere) {
       const wanted = group.relation === 'joined' ? 'apart' : 'together';
-      if (group.only) return `In both rings of 7P5Z, the other inactive structure, ${wanted === 'apart' ? 'these pockets are still separate' : 'this is still one pocket'}. The change appears only in the active ring.`;
+      if (group.only) return `In both rings of the DDK-bound double hexamer (7P5Z), ${wanted === 'apart' ? 'these pockets are separate too' : 'this is one pocket too'}. Only the active single hexamer differs.`;
       if (group.elsewhere.every(reading => reading === (wanted === 'apart' ? 'together' : 'apart'))) {
-        return `7P5Z, the other inactive structure, already has ${wanted === 'apart' ? 'these pockets merged' : 'this pocket divided'} on both rings, so activation is not needed to explain it.`;
+        return `The DDK-bound double hexamer (7P5Z) also has ${wanted === 'apart' ? 'these pockets merged' : 'this pocket divided'}, on both of its rings.`;
       }
-      return 'The two rings of 7P5Z, the other inactive structure, give no clear answer about this group.';
+      return 'The two rings of the DDK-bound double hexamer (7P5Z) give no clear answer about this group.';
     }
     if (!group.witness || group.relation !== 'no counterpart' || !group.places) return '';
-    return `In ${group.witness.entry}, the other inactive structure, ${Math.round(group.witness.open)}% of its space is in a pocket.`;
+    return `In the ${titleOf(group.witness.entry)}, ${Math.round(group.witness.open)}% of its space is in a pocket.`;
   }
 }
 
@@ -172,19 +173,17 @@ function describeThree(fates, pair, group) {
 
   function describeApart() {
     // MODEL: Two structures agree and the third does not (TERMINAL)
-    const odd = pair.entries[group.odd], sides = [0, 1, 2].filter(side => side !== group.odd);
-    const [one, two] = sides.map(side => pair.entries[side]);
+    const odd = `the ${nameOf(pair.entries[group.odd])}`, sides = [0, 1, 2].filter(side => side !== group.odd);
+    const [one, two] = sides.map(side => `the ${nameOf(pair.entries[side])}`);
     const [ours, theirs] = sides.map(side => join(group.pockets[side]));
     const mine = join(group.pockets[group.odd]);
     const several = group.form === 'one', kind = several ? 'separate pockets' : 'one pocket';
-    const agree = ours === theirs ? `${one} and ${two} both have ${kind} here, ${ours}.`
-      : `${one} and ${two} both have ${kind} here: ${ours} in ${one}, ${theirs} in ${two}.`;
+    const agree = ours === theirs ? `T${one.slice(1)} and ${two} both have ${kind} here, ${ours}.`
+      : `T${one.slice(1)} and ${two} both have ${kind} here: ${ours} in ${one}, ${theirs} in ${two}.`;
     return {
-      lines: [`${agree} In ${odd} ${several ? `they form one pocket, ${mine}` : `the space is divided into ${mine}`}.`,
+      lines: [`${agree} In ${odd} ${several ? `the passage between them no longer narrows enough to divide, so the cast counts one pocket, ${mine}` : `a passage narrows, which pinches the space into ${mine}`}.`,
       'Each color follows one set of lining amino acids across the three pictures. Gray parts are lined by none of them.'],
-      check: group.odd === 2
-        ? 'Only the active ring differs, as it would if activation caused the change. Chance can leave the same pattern.'
-        : 'The other inactive structure matches the active ring, so activation cannot explain the difference.'
+      check: `Only ${odd} differs. This is a change in geometry. It says nothing about what the ${several ? 'pockets do' : 'pocket does'}.`
     };
   }
 
@@ -192,7 +191,7 @@ function describeThree(fates, pair, group) {
     // SUB-CONTROLLER: One pocket and what each other structure has in its place
     const home = pair.entries[group.subject], id = group.pockets[group.subject][0];
     const others = [0, 1, 2].filter(side => side !== group.subject);
-    const lines = [`${id} is a pocket of ${home}.`, ...others.flatMap(readSide)];
+    const lines = [`${id} is a pocket of the ${nameOf(home)}.`, ...others.flatMap(readSide)];
     return { lines, check: group.outcome === 'unclear'
       ? 'These matches do not single out one structure, so the comparison cannot say which one changed.' : '' };
 
@@ -207,7 +206,7 @@ function describeThree(fates, pair, group) {
 
     function nameCounterpart(side) {
       // MODEL: What one other structure has in the pocket's place (TERMINAL)
-      const entry = pair.entries[side], names = join(group.pockets[side]);
+      const entry = `the ${nameOf(pair.entries[side])}`, names = join(group.pockets[side]);
       return {
         kept: `In ${entry} it is matched one to one by ${names}.`,
         joined: `In ${entry} it is merged with a neighbor into ${names}.`,

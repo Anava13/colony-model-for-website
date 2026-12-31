@@ -334,12 +334,12 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
         };
       }
       if (state.view === 'gap') {
-        const { whole } = catalog.gaps[state.entry], plain = state.coloring === 'subunit';
-        const together = { id: whole ? 'gap:pockets' : 'pocket', label: `its ${gathered.length} pockets` };
+        const { reference } = catalog.gaps[state.entry], plain = state.coloring === 'subunit';
+        const together = { id: 'gap:pockets', label: reference ? `its ${gathered.length} pockets` : `the ${gathered.length} pockets there` };
         return {
           left: { lead: 'On the two rings:', items: [...rings, SUBUNIT_WORD,
-            ...(whole ? [{ id: 'gap', label: 'the gap as one shape', color: plain ? GAP_COLOR : null }] : []), together] },
-          right: { lead: 'Its pockets, same angle:', items: gathered.map(row => ({ id: `pocket:${row.key}`,
+            { id: 'gap', label: 'the gap as one shape', color: plain ? GAP_COLOR : null }, together] },
+          right: { lead: reference ? 'Its pockets, same angle:' : 'The pockets there, same angle:', items: gathered.map(row => ({ id: `pocket:${row.key}`,
             label: `${row.id}${row.id.startsWith('R2') ? '' : ` (ring ${row.ring})`}`, color: plain ? shades.get(row.key) : null })) }
         };
       }

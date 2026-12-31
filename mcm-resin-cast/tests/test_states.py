@@ -101,6 +101,26 @@ class Casts(unittest.TestCase):
         marks = gzip.decompress((STATES / "gap_surface.bin.gz").read_bytes())
         self.assertEqual(len(marks), 2 * sum(part["points"] for part in parts))
 
+    def test_the_browser_opens_the_gap_with_its_measured_figures(self):
+        gap = json.loads((STATES / "gap.json").read_text())
+        details = json.loads((STATES / "details.json").read_text())
+        other = gap["elsewhere"]["7P5Z"]
+        self.assertEqual((len(gap["pockets"]), len(other["pockets"])), (7, 6))
+        listed = {(entry, row["id"], row["ring"]) for entry in ENTRIES for row in details[entry]}
+        for entry, rows in (("5BK4", gap["pockets"]), ("7P5Z", other["pockets"])):
+            for row in rows:                                         # each one opens: in the tables, or with a record of its own
+                self.assertTrue((entry, row["id"], row["ring"]) in listed or {"lining", "classes", "rank", "of"} <= set(row))
+        self.assertEqual([row.get("match") for row in gap["pockets"] if row["ring"] == 2], ["M6-006", None, "M2-031", "M5-016"])
+        self.assertGreater(sum(sorted(row["own"] for row in other["pockets"])[-3:]), 98)        # "nearly all" in three of the six
+        view = (ROOT / "browser/view/browser-view.js").read_text()
+        text = f"{gap['volume']:,} Å³ in the inactive double hexamer and {other['gap']['volume']:,} Å³ in the DDK-bound one"
+        self.assertIn(text, view)
+        self.assertEqual((round(2 * gap["radius"]), round(2 * other["radius"])), (11, 9))
+        self.assertIn("about 9 Å against 11 Å", view)
+        rows = {(row["State"], row["Sphere_Radius_A"]): row for row in read_table("state_ring_gap_radius.csv")}
+        self.assertEqual((rows["7p5z", "4.6"]["Pockets"], rows["5bk4", "5.4"]["Pockets"]), ("24", "1"))
+        self.assertIn("At 4.6 Å the ball floods into 24 pockets", view)
+
 
 class Matches(unittest.TestCase):
     def test_every_pocket_is_accounted_for(self):

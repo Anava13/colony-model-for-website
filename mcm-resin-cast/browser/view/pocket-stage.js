@@ -156,7 +156,7 @@ function createPocketStage(canvas, files, colors) {
     function showGapOnRings() {
       // VIEW: Both rings as glass, with the gap as one shape, or its pockets, or the shape inside them (TERMINAL)
       const whole = gapShapes.find(part => part.entry === entry);
-      const together = !hidden(whole ? 'gap:pockets' : 'pocket'), inside = Boolean(whole) && !hidden('gap');
+      const together = !hidden('gap:pockets'), inside = !hidden('gap');
       chains.forEach(chain => {
         chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
         paint(chain, glassColor(chain), 0.05, 0.45);
@@ -168,10 +168,9 @@ function createPocketStage(canvas, files, colors) {
         part.group.visible = together && gathered.includes(part) && !hidden(`pocket:${part.key}`);
         paint(part, castColor(part), inside ? 0.3 : 1, inside ? 0.3 : 0);
       });
-      if (whole) {
-        whole.group.visible = inside;
-        paint(whole, GAP_COLOR, 1, 0);
-      }
+      whole.group.visible = inside;
+      paint(whole, GAP_COLOR, 1, 0);
+      inFront(whole, together);           // its pockets share its walls, so it is drawn over them
       partners.forEach(part => { part.group.visible = false; });
     }
 
@@ -443,10 +442,10 @@ function createPocketStage(canvas, files, colors) {
 
   function inFront(part, on) {
     // VIEW: Whether this part is drawn over everything else or takes its turn by depth (TERMINAL)
-    part.group.children.forEach(mesh => {
-      mesh.material.depthTest = !on;
-      mesh.renderOrder = on ? 20 : mesh.userData.order;
-    });
+    const [depth, color] = part.group.children;
+    depth.renderOrder = on ? 19 : depth.userData.order;
+    color.renderOrder = on ? 20 : color.userData.order;
+    depth.onBeforeRender = on ? () => renderer.clearDepth() : () => {};   // forgets what is nearer, and still sorts its own faces
   }
 
   function paint(part, tint, solid, rim) {
