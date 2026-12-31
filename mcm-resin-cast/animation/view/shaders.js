@@ -1,7 +1,11 @@
 /* Animation view: the shaders.
    MESH_* draw the protein, pockets and channel. CAST_* march through the
    cylinder and draw the resin and the castle nuts, so the resin's shape is
-   found from the object it surrounds. */
+   found from the object it surrounds.
+
+   CAST_FRAGMENT is built as four programs: PICTURE is 0 for the castle nuts and 1
+   for MCM, and RESIN is 0 where no resin is drawn. Each holds only the code its
+   picture runs. As one program, Direct3D took 12 to 23 seconds to prepare it. */
 
 const MESH_VERTEX = `
 in vec3 tint; in vec3 outward; in float focus;
@@ -51,13 +55,13 @@ in vec2 vUv;
 uniform mat4 uUnproject; uniform vec3 uEye;
 uniform sampler2D uProteinColor, uProteinDepth, uPocketColor, uPocketDepth;
 uniform sampler3D uClosed; uniform vec3 uClosedOrigin, uClosedSize;
-uniform bool uShowsProtein;
 uniform sampler3D uNutTrim; uniform vec4 uBall; uniform float uBallShow;
 uniform float uNut, uProtein, uGhost, uResin, uGlass, uLevel, uFloor, uRadius, uStream, uCut, uCutTurn, uSectors, uPockets, uCore, uWall, uTrim;
 uniform float uSpread; uniform vec2 uScale;
 uniform vec3 uTints[6];
 out vec4 outColor;
 
+const bool SHOWS_PROTEIN = PICTURE == 1;
 const float CAN = 88.75, HALF = 115.8, FAR = 1e5;
 const vec3 AMBER = vec3(0.93, 0.60, 0.16), CORE = vec3(0.10, 0.62, 0.63), WALL = vec3(0.80, 0.13, 0.47);
 const float TRIM_LOW = -6.0, TRIM_SPAN = 51.0, UNTRIMMED = 44.0;
@@ -86,14 +90,14 @@ float nutDistance(vec3 p) {                       // two castle nuts, crown to c
 }
 
 float closedDistance(vec3 p) {                    // negative where resin can't go
-  if (!uShowsProtein) return nutDistance(p);
-  return (0.5 - texture(uClosed, (p - uClosedOrigin) / uClosedSize).r) * 5.0;
+  if (!SHOWS_PROTEIN) return nutDistance(p);
+  return (0.5 - textureLod(uClosed, (p - uClosedOrigin) / uClosedSize, 0.0).r) * 5.0;
 }
 
 float nutPastLimit(vec3 p) {                      // how far past the rolling ball's limit, from the folded map
   float turn = abs(fract(atan(p.z, p.x) / 1.0471976) - 0.5) * 2.0;
   vec3 cell = vec3((length(p.xz) - 30.0) / 2.0, abs(p.y) / 2.0, turn * 23.0);
-  return texture(uNutTrim, (cell + 0.5) / vec3(32.0, 60.0, 24.0)).r * TRIM_SPAN + TRIM_LOW;
+  return textureLod(uNutTrim, (cell + 0.5) / vec3(32.0, 60.0, 24.0), 0.0).r * TRIM_SPAN + TRIM_LOW;
 }
 
 float resinDistance(vec3 p) {                     // negative inside the resin
@@ -101,7 +105,7 @@ float resinDistance(vec3 p) {                     // negative inside the resin
   float block = max(max(r - uRadius, p.y - uLevel), uFloor - p.y);
   float front = dot(p.xz, vec2(cos(uCutTurn), sin(uCutTurn))) - uCut;   // the half facing the reader is cut away
   block = max(block, front);
-  if (!uShowsProtein) {                            // the hole is filled apart from the outside; later, six sectors sawn apart and moved out from the core
+  if (!SHOWS_PROTEIN) {                            // the hole is filled apart from the outside; later, six sectors sawn apart and moved out from the core
     float middle = (floor(atan(p.z, p.x) / 1.0471976) + 0.5) * 1.0471976;
     vec3 moved = p - uSpread * vec3(cos(middle), 0.0, sin(middle));
     float reach = length(moved.xz), side = 0.5235988 - abs(mod(atan(moved.z, moved.x) - middle + 3.1415927, 6.2831853) - 3.1415927);
@@ -115,21 +119,23 @@ float resinDistance(vec3 p) {                     // negative inside the resin
     return min(core, max(min(outer, stream), -nutDistance(moved)));
   }
   float stream = max(length(p.xz - POUR) - 3.2 * uStream, max(uLevel - 1.0 - p.y, 0.1 - uStream));
-  vec2 room = texture(uClosed, (p - uClosedOrigin) / uClosedSize).rg;
+  vec2 room = textureLod(uClosed, (p - uClosedOrigin) / uClosedSize, 0.0).rg;
   if (uTrim < UNTRIMMED) block = max(block, room.g * TRIM_SPAN + TRIM_LOW - uTrim);
   return max(min(block, stream), (room.r - 0.5) * 5.0);
 }
 
 vec3 resinNormal(vec3 p) {
-  vec2 e = vec2(0.9, 0.0);
-  return normalize(vec3(resinDistance(p + e.xyy) - resinDistance(p - e.xyy),
-                        resinDistance(p + e.yxy) - resinDistance(p - e.yxy),
-                        resinDistance(p + e.yyx) - resinDistance(p - e.yyx)) + 1e-6);
+  vec3 slope = vec3(0.0);
+  for (int i = 0; i < 6; i++) {                   // one copy of the field for the compiler, where six written out cost it seconds
+    vec3 axis = vec3(i / 2 == 0, i / 2 == 1, i / 2 == 2) * (i % 2 == 0 ? 1.0 : -1.0);
+    slope += axis * resinDistance(p + axis * 0.9);
+  }
+  return normalize(slope + 1e-6);
 }
 
 vec3 resinColor(vec3 p) {
-  if (!uShowsProtein && length(p.xz) < 30.7 && abs(p.y) < 100.4) return CORE;
-  if (uShowsProtein || uSectors <= 0.0) return AMBER;
+  if (!SHOWS_PROTEIN && length(p.xz) < 30.7 && abs(p.y) < 100.4) return CORE;
+  if (SHOWS_PROTEIN || uSectors <= 0.0) return AMBER;
   int piece = int(clamp(floor(atan(p.z, p.x) / 1.0471976) + 3.0, 0.0, 5.0));   // one piece per notch
   return mix(AMBER, uTints[piece], uSectors);
 }
@@ -142,10 +148,12 @@ vec3 studio(vec3 d) {                             // soft boxes for the metal to
 }
 
 vec3 shadeNut(vec3 p, vec3 v) {
-  vec2 e = vec2(0.25, 0.0);
-  vec3 n = normalize(vec3(nutDistance(p + e.xyy) - nutDistance(p - e.xyy),
-                          nutDistance(p + e.yxy) - nutDistance(p - e.yxy),
-                          nutDistance(p + e.yyx) - nutDistance(p - e.yyx)));
+  vec3 slope = vec3(0.0);
+  for (int i = 0; i < 6; i++) {
+    vec3 axis = vec3(i / 2 == 0, i / 2 == 1, i / 2 == 2) * (i % 2 == 0 ? 1.0 : -1.0);
+    slope += axis * nutDistance(p + axis * 0.25);
+  }
+  vec3 n = normalize(slope);
   float open = clamp(0.35 + 0.65 * nutDistance(p + n * 9.0) / 9.0, 0.0, 1.0);
   vec3 bounce = studio(reflect(-v, n));
   float light = 0.45 + 0.3 * n.y + 0.35 * max(dot(n, normalize(v + vec3(0, 0.8, 0))), 0.0);
@@ -178,6 +186,7 @@ void main() {
   // Up to four solid layers, each with its distance and opacity
   vec3 solid[4]; float far[4]; float cover[4];
   far[0] = far[1] = far[2] = far[3] = FAR;
+#if PICTURE == 0
   if (uNut > 0.0) {
     vec2 span = cylinderSpan(uEye, ray, 66.0, -101.0, 101.0);
     float t = span.x;
@@ -188,16 +197,18 @@ void main() {
     }
     if (far[0] < FAR) { solid[0] = shadeNut(uEye + ray * far[0], -ray); cover[0] = uNut; }
   }
+#else
   if (uProtein > 0.0 || uGhost > 0.0) {
-    vec4 texel = texture(uProteinColor, vUv * uScale);
-    far[1] = depthToDistance(texture(uProteinDepth, vUv * uScale).r, screen);
+    vec4 texel = textureLod(uProteinColor, vUv * uScale, 0.0);
+    far[1] = depthToDistance(textureLod(uProteinDepth, vUv * uScale, 0.0).r, screen);
     solid[1] = texel.rgb; cover[1] = max(uProtein, uGhost * (0.05 + 0.5 * texel.a));
   }
   if (uPockets > 0.0) {
-    far[2] = depthToDistance(texture(uPocketDepth, vUv * uScale).r, screen);
-    vec4 texel = texture(uPocketColor, vUv * uScale);
+    far[2] = depthToDistance(textureLod(uPocketDepth, vUv * uScale, 0.0).r, screen);
+    vec4 texel = textureLod(uPocketColor, vUv * uScale, 0.0);
     solid[2] = texel.rgb; cover[2] = texel.a;
   }
+#endif
 
   if (uBallShow > 0.0) {                          // the ball that sets where the resin ends
     vec3 o = uEye - uBall.xyz;
@@ -217,9 +228,10 @@ void main() {
     color += clear * edge * uGlass * vec3(0.62, 0.70, 0.80); clear *= 1.0 - edge * uGlass;
   }
 
+#if RESIN == 1
   vec2 span = uResin <= 0.0 ? vec2(1.0, 0.0)
     : uStream > 0.0 ? cylinderSpan(uEye, ray, CAN, -HALF, HALF + 60.0)
-    : cylinderSpan(uEye, ray, uRadius + uSpread, uFloor, uShowsProtein ? uLevel : max(uLevel, min(uCore, 100.0)));
+    : cylinderSpan(uEye, ray, uRadius + uSpread, uFloor, SHOWS_PROTEIN ? uLevel : max(uLevel, min(uCore, 100.0)));
   float t = span.x, stepSize = clamp((span.y - span.x) / 16.0, 0.05, 1.7);
   float march = stepSize;      // how far the next step reaches: further where the resin is far off
   bool inside = false;
@@ -253,10 +265,10 @@ void main() {
         // Walls left by the object are darker than cut faces
         vec3 hollow = mix(vec3(1.0), vec3(0.66, 0.50, 0.40), (1.0 - uSectors) * smoothstep(0.7, 0.2, abs(closedDistance(p))));
         float shine = pow(max(dot(n, normalize(key - ray)), 0.0), 50.0) * 0.35;
-        float faces = nowInside ? mix(0.42, 0.72, max(max(max(smoothstep(80.0, 5.0, uCut), uWall), uSectors), !uShowsProtein && length(p.xz) < 30.7 ? 1.0 : 0.0)) : 0.30;
+        float faces = nowInside ? mix(0.42, 0.72, max(max(max(smoothstep(80.0, 5.0, uCut), uWall), uSectors), !SHOWS_PROTEIN && length(p.xz) < 30.7 ? 1.0 : 0.0)) : 0.30;
         faces *= uResin;
         vec3 paint = resinColor(p + (nowInside ? ray : -ray)) * hollow;
-        bool core = !uShowsProtein && length(p.xz) < 30.7;
+        bool core = !SHOWS_PROTEIN && length(p.xz) < 30.7;
         if (uWall > 0.0 && !core) {                  // the wall of the cavity
           float wall = uWall * smoothstep(0.7, 0.2, abs(closedDistance(p)));
           paint = mix(paint, WALL, wall);
@@ -270,6 +282,7 @@ void main() {
     // Outside the resin nothing is being absorbed, so the next step can clear the distance the field reports
     march = !nowInside && nowInside == inside ? clamp(d * 0.7, stepSize, 8.0) : stepSize;
   }
+#endif
   // Solid surfaces the march did not reach, nearest first
   for (int pass = 0; pass < 4; pass++) {
     int k = 0;
