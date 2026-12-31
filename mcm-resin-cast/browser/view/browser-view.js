@@ -37,9 +37,10 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     title: `${name}, part of ${complex}, solved with PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
   const list = el('div', { class: 'pocket-list' });
-  const viewKey = el('div', { class: 'key-row view-key' }, [
-    el('span', {}, [el('i', { style: 'background:#dfe4ea' }), 'the ring, as glass, on the left']),
-    el('span', {}, [el('i', { class: 'cast-swatch' }), 'the cast of the space beside the protein, in the color of its subunit']),
+  const viewKey = el('div', { class: 'legend-row view-key' }, [
+    el('span', {}, [el('i', { style: 'background:#dfe4ea' }), 'on the left, the ring as glass']),
+    el('span', {}, [el('i', { class: 'cast-swatch' }), 'the pocket you chose, solid, in the color of its subunit']),
+    el('span', {}, [el('i', { class: 'cast-swatch faint' }), 'the other pockets of that subunit, pale']),
     el('span', {}, [el('i', { style: 'background:#3f57b8' }), 'a partner protein, in blue'])]);
   const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure and not a fixed radius, and one pocket ends where the resin narrows. The pale face of a pocket is where the resin ended with no protein beside it.' });
 
