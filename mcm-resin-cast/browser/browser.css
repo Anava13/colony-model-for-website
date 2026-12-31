@@ -6,6 +6,7 @@
 .scale-bar { position: absolute; right: 14px; top: 12px; padding-top: 3px; border-top: 3px solid var(--ink); text-align: center;
              font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 .guide-text { min-height: 250px; }
+.compare-link { margin: 4px 0 10px; }
 .pocket-facts { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 30px; }
 .pocket-facts h3 { font-size: 21px; }

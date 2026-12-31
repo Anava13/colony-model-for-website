@@ -32,10 +32,11 @@ const ONE_RING = [{ id: 'ring:1', label: 'the ring, as glass', color: '#6b7585' 
 const SUBUNIT_WORD = { id: 'subunits', label: 'each subunit in its own color' };
 const OFF_AT_FIRST = ['subunits'];   // switches that start struck through, because the plain picture is the calmer one
 
-async function startBrowser(root, sceneFile, onLastStep) {
+async function startBrowser(root, sceneFile, onLastStep, onCompare) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   //             sceneFile is the ring geometry the lesson above has already loaded
   //             onLastStep runs when the reader reaches the step that opens the whole set
+  //             onCompare takes a structure and a pocket ID to the side-by-side comparison
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { view: 'pocket', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit', off: new Set(OFF_AT_FIRST),
@@ -212,7 +213,8 @@ async function startBrowser(root, sceneFile, onLastStep) {
       onFollowing: () => stepThroughList(1),
       onPartner: name => togglePartner(name),
       onWhole: () => showWhole(state.partner),
-      onState: (entry, id) => goToState(entry, id)
+      onState: (entry, id) => goToState(entry, id),
+      onCompare: one => onCompare(one.entry, one.id)
     });
 
     function stepThroughList(move) {

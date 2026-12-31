@@ -1,7 +1,7 @@
 /* Compare controller: loads the data, keeps the choices, and passes them to the pictures and the text. */
 
 import { loadSceneFile } from '../../../animation/model/scene-file.js';
-import { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, chooseFirst, countOutcomes, colorPieces, captionPanels,
+import { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, findOutcome, findGroup, chooseFirst, countOutcomes, colorPieces, captionPanels,
   describeGroup, describeThree, compareNoise } from '../model/fates.js';
 import { LESSON } from '../model/lesson.js';
 import { createCompareStage } from '../view/compare-stage.js';
@@ -37,6 +37,7 @@ async function startCompare(root, sceneFile) {
   new ResizeObserver(fitStage).observe(page.canvas);
   goToStep(0);
   watchPointer();
+  return { showPocket };
 
   // === SUB-CONTROLLERS ===
 
@@ -49,6 +50,15 @@ async function startCompare(root, sceneFile) {
     state.outcome = step.outcome;
     choosePair(PAIRS.find(pair => pair.id === step.pair));
     if (step.pocket) chooseGroup(state.groups.findIndex(group => group.pockets.flat().includes(step.pocket)));
+  }
+
+  function showPocket(entry, id) {
+    // SUB-CONTROLLER: Open every choice at one pocket, read in all three structures
+    goToStep(LESSON.length - 1);
+    const outcome = findOutcome(fates, state.pair, entry, id);
+    if (!outcome) return;
+    chooseOutcome(outcome);
+    chooseGroup(findGroup(state.groups, state.pair, entry, id));
   }
 
   function choosePair(pair) {
