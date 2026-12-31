@@ -24,12 +24,12 @@ const FEATURE_GUIDE = [
   { label: 'The side channel', entry: '5BK4', feature: 'channel',
     title: 'One side channel around the ring, fifteen pockets',
     text: 'Each ring has two tiers. Papers use the name side channel for the openings between them, whereas the cast measures the whole space that runs around the ring there. The left picture shows the channel on both rings of the inactive double hexamer (5BK4). The right picture shows the fifteen pockets that hold it on ring 1, which all six subunits help to line. The largest share, 18%, lies in M3-001, the pocket that opened part 2. That pocket also reaches past the channel, so its shape on the right is larger than its share.' },
-  { label: 'On the active ring', entry: '3JC5', feature: 'channel',
+  { label: 'On the active hexamer', entry: '3JC5', feature: 'channel',
     title: 'The active single hexamer keeps its side channel',
-    text: 'The active single hexamer (3JC5) is one ring, so it has one side channel, which passes all the way around. The channel holds 30,995 Å³, compared with 31,539 Å³ on ring 1 of the inactive double hexamer. The ring has a different shape here, so its space narrows in different places. The cast divides this channel into seventeen pockets.' },
+    text: 'The active single hexamer (3JC5) is one ring, so it has one side channel, which covers the full 360° around it. The channel holds 30,995 Å³, compared with 31,539 Å³ on ring 1 of the inactive double hexamer. The ring has a different shape here, so its space narrows in different places. The cast divides this channel into seventeen pockets.' },
   { label: 'Both features', entry: '5BK4', feature: 'gap',
     title: 'Browse both features',
-    text: 'Choose a feature from the list, then a structure above it, then one of the pockets.' }
+    text: 'Choose a feature, then a structure above, then one of the pockets.' }
 ];
 
 export { GUIDE, FEATURE_GUIDE };

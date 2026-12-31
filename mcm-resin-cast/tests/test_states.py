@@ -155,7 +155,7 @@ class Casts(unittest.TestCase):
         channel = json.loads((STATES / "channel.json").read_text())
         page, view, guide = [(ROOT / name).read_text() for name in ("index.html", "browser/view/browser-view.js", "browser/model/guide.js")]
         inactive, bound, active = [channel[entry] for entry in ("5BK4", "7P5Z", "3JC5")]
-        self.assertIn(f"passes {inactive['arc']}&deg; of the way around ring 1, holds {inactive['volume']:,} cubic", page)
+        self.assertIn(f"covers {inactive['arc']}&deg; of the 360&deg; around ring 1, although it narrows at several places. It holds {inactive['volume']:,} cubic", page)
         self.assertIn(f"{bound['volume']:,} in the DDK-bound double hexamer (7P5Z) and {active['volume']:,} in the active", page)
         self.assertEqual([len(one["pockets"]) for one in (inactive, bound, active)], [15, 16, 17])
         self.assertIn("into 15, 16 and 17 pockets. Eight of those pockets keep the same name in all three", page)
