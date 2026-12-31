@@ -20,7 +20,7 @@
 .cast-controls .primary { min-width: 112px; }
 .cast-side input[type="range"] { width: 100%; margin: 16px 0 0; accent-color: var(--link); }
 .unit-body > .prose { max-width: 70ch; }
-.unit-body #browser { margin-top: 26px; }
+.unit-body #browser { margin-top: 26px; min-height: 1100px; }   /* room to bring the part up before its pictures load; not vh, which a growing frame would chase */
 .cast-sense { font-size: 17px; color: var(--mut); }
 .cast-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
 .cast-notes h2 { font-size: 21px; }

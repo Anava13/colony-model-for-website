@@ -46,6 +46,20 @@ class Casts(unittest.TestCase):
         coverage = {row["Entry"]: row for row in read_table("state_surface_coverage.csv")}
         self.assertEqual([coverage[entry]["Pocket_Percent"] for entry in ENTRIES], ["74.7", "76.8", "75.1"])
 
+    def test_the_gap_table_agrees_with_the_casts(self):
+        items = {row["Item"]: float(row["Value"]) for row in read_table("state_ring_gap.csv")}
+        rows = read_table("state_ring_gap_pockets.csv")
+        counts = np.bincount(np.load(STATES / "5bk4.npz")["voxels"][:, 0])
+        for row in rows:
+            self.assertEqual(int(row["Volume_A3"]), counts[int(row["Cast_Number"])])
+            self.assertLessEqual(int(row["Gap_Volume_A3"]), int(row["Volume_A3"]))
+        self.assertEqual([row["Pocket"] for row in rows if row["Home_Ring"] == "1"], ["M6-006", "M2-031", "M5-016"])
+        self.assertEqual(items["5bk4 pockets the gap was divided into"], len(rows))
+        held = sum(int(row["Gap_Volume_A3"]) for row in rows)
+        self.assertLess(items["5bk4 gap between the rings"] - held, 100)      # stray voxels in three other pockets
+        self.assertGreater(items["5bk4 widest sphere from outside to the axis, radius"], 5)
+        self.assertLess(items["7p5z widest sphere from outside to the axis, radius"], 5)
+
 
 class Matches(unittest.TestCase):
     def test_every_pocket_is_accounted_for(self):

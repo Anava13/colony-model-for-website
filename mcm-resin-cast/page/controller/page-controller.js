@@ -20,7 +20,7 @@ function startPage() {
   function watchPart(part) {
     // SUB-CONTROLLER: Follow one panel as the reader opens and closes it
     part.addEventListener('toggle', () => settle(part));
-    part.querySelector('summary').addEventListener('click', () => { if (!part.open) bringUp(part); });   // about to open
+    part.querySelector('summary').addEventListener('click', () => { if (!part.open) bringUp(part, true); });   // about to open
     if (part.open) settle(part);
   }
 
@@ -32,24 +32,18 @@ function startPage() {
 
   async function startPart(id) {
     // SUB-CONTROLLER: Load a part's pictures the first time it is opened, once the animation has its geometry
-    if (started.has(id)) return;
+    if (id !== 'explore' || started.has(id)) return;
     started.add(id);
     await window.castAnimation;
-    if (id === 'explore') {
-      const { startBrowser } = await import('../../browser/controller/browser-controller.js');
-      window.pocketBrowser = startBrowser(document.getElementById('browser'), sceneFile,
-        () => bringUp(document.querySelector('.pocket-filters')));
-    }
-    if (id === 'follow') {
-      const { startCompare } = await import('../../browser/compare/controller/compare-controller.js');
-      window.pocketCompare = startCompare(document.getElementById('compare'), sceneFile);
-    }
+    const { startBrowser } = await import('../../browser/controller/browser-controller.js');
+    window.pocketBrowser = startBrowser(document.getElementById('browser'), sceneFile,
+      () => bringUp(document.querySelector('.pocket-filters'), false));
   }
 
   function moveOn(id) {
     // SUB-CONTROLLER: Open the next part and bring its title up
     openPart(parts[id]);
-    bringUp(parts[id]);
+    bringUp(parts[id], true);
   }
 }
 

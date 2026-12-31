@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="../styles/lesson.css">
 <link rel="stylesheet" href="cast.css">
 <link rel="stylesheet" href="browser/browser.css">
-<link rel="stylesheet" href="browser/compare/compare.css">
 </head>
 <body>
 <header class="tool-header">
@@ -49,8 +48,12 @@
       <p class="prose">The rolling ball follows whatever surface it is given. The resin divides wherever the space narrows, with no lines drawn in advance. The rule was applied to three structures: the inactive pair of rings, the same pair with DDK bound, and a single active ring.</p>
     </details>
     <details class="point">
-      <summary>Each pocket is identified by the amino acids that line it, which lets it be followed from one structure to the next.</summary>
-      <p class="prose">Amino acids are the building blocks of a protein, numbered in order along its chain. A pocket can shift or change shape as the protein moves, but the amino acids around it keep their numbers. If a pocket splits in two, the same set of numbers turns up in two pieces.</p>
+      <summary>One gap between the two rings became several pockets, because the cast divides space wherever it narrows.</summary>
+      <p class="prose">In the inactive pair, the two rings are tilted against each other. They pack tightly on the side of Mcm3, Mcm5 and Mcm7, whereas a gap separates them on the side of Mcm2, Mcm4 and Mcm6 (<a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>). A biologist would count that gap as one landmark. The cast responds only to where space narrows, so it returns the gap as seven pockets. Three belong to the ring shown: M6-006, M2-031 and M5-016. The gap itself holds 36,425 cubic &aring;ngstr&ouml;ms, enough space for about 1,200 water molecules.</p>
+    </details>
+    <details class="point">
+      <summary>The gap leads toward the DNA through an opening about 11 &Aring; across.</summary>
+      <p class="prose">That is the widest ball that can travel through the gap from outside to the center of the pair. A folded protein is wider, although a flexible strand of protein could be narrower. The cast measures the opening. It does not show that anything passes through.</p>
     </details>
     <p class="prose">The first three steps below explain how to read a pocket. The fourth opens the full set.</p>
     <div id="browser"></div>
@@ -65,13 +68,17 @@
     <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
+      <summary>Each pocket is identified by the amino acids that line it, which lets it be followed from one structure to the next.</summary>
+      <p class="prose">Amino acids are the building blocks of a protein, numbered in order along its chain. A pocket can shift or change shape as the protein moves, but the amino acids around it keep their numbers. If a pocket splits in two, the same set of numbers turns up in two pieces.</p>
+    </details>
+    <details class="point">
       <summary>The pockets hold: a typical one changes no more between the inactive and active forms of MCM than between two structures of the inactive form.</summary>
       <p class="prose">The inactive pair was solved twice, once alone and once with DDK bound. Comparing those two structures shows how much the measurement varies when the shape of MCM stays the same. The amount of resin facing the same amino acids typically changes 1.13-fold. From the inactive pair to the active ring, the typical change is 1.12-fold. Of the 161 pockets, 158 share their lining with a pocket in the active ring. Two of the other three lie on amino acids missing from that model, and one closes.</p>
     </details>
-    <section id="compare">
-      <h3>The same pockets in two structures</h3>
-      <p class="prose">Choose two structures, then what became of a pocket between them. The pictures show the same place on MCM in each one.</p>
-    </section>
+    <details class="point">
+      <summary>Between the inactive and active forms, 50 of the 161 pockets match one to one. Most of the others merge, split or share part of their lining.</summary>
+      <p class="prose">Between the inactive pair (5BK4) and the active ring, 63 pockets merge into 30, another 22 each split into smaller ones, and 23 share only part of their lining with a pocket on the active ring. The remaining three have no counterpart. A single merge or split cannot be credited to activation, because the two structures of the inactive form differ almost as much: 50 merges and splits separate those two, compared with 52 between the inactive pair and the active ring.</p>
+    </details>
     </div>
   </details>
   <details class="unit" id="answer" name="unit">
@@ -79,15 +86,15 @@
     <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
-      <summary>Those nineteen pockets make it possible to ask what sets a binding pocket apart, but four tests found nothing that does.</summary>
-      <p class="prose">Nineteen pockets across those two structures hold part of a partner protein. The other 443 hold none. If pockets that hold a partner share a recognizable feature, the nineteen should stand apart from the rest.</p>
+      <summary>Nineteen pockets hold part of a partner protein, but four tests found nothing that sets them apart.</summary>
+      <p class="prose">The nineteen come from the two structures solved with partner proteins attached. The other 443 pockets on those structures hold none. If pockets that hold a partner share a recognizable feature, the nineteen should stand apart from the rest.</p>
     </details>
     <details class="point sub-point">
       <summary>Chemistry: no difference was found in the amino acids lining the pocket.</summary>
       <p class="prose">Amino acids differ in how they interact with water and in the electric charge they carry. The mix lining the nineteen could not be told apart from the mix lining the other pockets.</p>
     </details>
     <details class="point sub-point">
-      <summary>Evolution: the lining is no better preserved across species.</summary>
+      <summary>Conservation: across 508 fungi, the pockets that hold a partner are preserved no better than the rest.</summary>
       <p class="prose">A part of a protein that matters tends to stay the same in related species. Across 508 fungi, one from each genus, the lining of the nineteen is preserved slightly less than the rest. Their location accounts for that: seventeen of them lie in the half of the protein that is less preserved everywhere.</p>
     </details>
     <details class="point sub-point">
@@ -134,11 +141,15 @@
       <h3>How the cast is made</h3>
       <details class="point">
         <summary>One rule casts all three structures, using three chosen radii.</summary>
-        <p class="prose">The resin fills the space that a 1.4 &Aring; water molecule can reach from outside, with every protein atom treated as a sphere of 1.7 &Aring;. It ends where a sphere of 15 &Aring; radius, rolled over the protein, stops. The channel is the space that a sphere of 5 &Aring; radius can reach from the axis of the ring. In the nuts, the same rule leaves six large pieces in the notches, along with small ones in the corners.</p>
+        <p class="prose">The resin fills the space that a 1.4 &Aring; water molecule can reach from outside, with every protein atom treated as a sphere of 1.7 &Aring;. It ends where a sphere of 15 &Aring; radius, rolled over the protein, stops. The channel starts as the space that a sphere of 5 &Aring; radius can reach from the axis of the ring. That space is divided at its narrowings, as the pockets are, and only the pieces the axis runs through count as the channel. In the nuts, the same rule leaves six large pieces in the notches, along with small ones in the corners.</p>
       </details>
       <details class="point">
         <summary>A 15 &Aring; radius reaches most of the surface where partners bind.</summary>
         <p class="prose">At 15 &Aring;, the resin comes within 2 &Aring; of 63% of the partner atoms that touch MCM. The share runs from 32% for PSF1 to 81% for Cdc45. A larger sphere would reach more of them, but it would also take in more space outside the hollows.</p>
+      </details>
+      <details class="point">
+        <summary>The gap between the rings is slightly wider in one structure of the inactive pair than in the other.</summary>
+        <p class="prose">The widest ball that passes has a radius of 5.6 &Aring; in 5BK4, compared with 4.7 &Aring; in 7P5Z. DNA and partner proteins were left out of both. The 5 &Aring; sphere that finds the channel therefore escapes through the gap in 5BK4 alone, where the gap makes up 23% of the space it reaches. In 7P5Z, 77% of the same space falls in pockets. The seven pockets that hold the gap total 54,866 &Aring;&sup3;, because they also include resin around it.</p>
       </details>
       <details class="point">
         <summary>The three structures give 161, 150 and 172 pockets.</summary>

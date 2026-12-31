@@ -17,9 +17,9 @@ function closeOthers(parts, kept) {
   Object.values(parts).forEach(part => { if (part !== kept) part.open = false; });
 }
 
-function bringUp(element) {
+function bringUp(element, jump) {
   // VIEW: Bring an element to the top once the page has its new height (TERMINAL)
-  requestAnimationFrame(() => requestAnimationFrame(() => scrollToElement(element, 'mcm-resin-cast:scroll', true)));
+  requestAnimationFrame(() => requestAnimationFrame(() => scrollToElement(element, 'mcm-resin-cast:scroll', jump)));
 }
 
 export { findParts, openPart, closeOthers, bringUp };
