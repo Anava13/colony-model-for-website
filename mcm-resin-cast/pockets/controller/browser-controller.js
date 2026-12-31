@@ -1,0 +1,189 @@
+/* Browser controller: loads the data, keeps the page state, and passes the
+   reader's choices to the pictures, the facts and the list. */
+
+import { SUBUNIT_COLORS } from '../../animation/model/chapters.js';
+import { loadSceneFile } from '../../animation/model/scene-file.js';
+import { GUIDE } from '../model/guide.js';
+import { ORDERS, loadCatalog, listPockets, findPocket } from '../model/catalog.js';
+import { createPocketStage } from '../view/pocket-stage.js';
+import { buildPage, showStep, showFacts, showList, markCard, showScale, showMessage } from '../view/browser-view.js';
+
+const DATA = name => new URL(`../../data/${name}`, import.meta.url);
+const SUBUNITS = [{ subunit: 2, count: 108 }, { subunit: 3, count: 97 }, { subunit: 4, count: 40 },
+  { subunit: 5, count: 114 }, { subunit: 6, count: 63 }, { subunit: 7, count: 53 }];
+const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
+
+async function startBrowser(root) {
+  // CONTROLLER: Build the page, load the data, then follow the reader
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { step: 0, subunit: 0, pocket: 0, partner: null, order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
+  const page = buildPage(root, GUIDE, ORDERS, SUBUNITS, SUBUNIT_COLORS, {
+    onStep: goToStep,
+    onBack: () => goToStep(state.step - 1),
+    onNext: () => goToStep(state.step + 1),
+    onSubunit: subunit => { state.only = false; browse(subunit); },
+    onOrder: order => { state.order = order; refreshList(); },
+    onOnly: only => { state.only = only; browse(state.subunit); }
+  });
+  let stage = null, catalog = null;
+  showStep(page, GUIDE, 0);
+  try {
+    const [scene, partners, rows] = await Promise.all([
+      loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')), loadCatalog(DATA('pocket_details.json'))]);
+    catalog = rows;
+    stage = createPocketStage(page.canvas, scene, partners, SUBUNIT_COLORS);
+  } catch (error) {
+    showMessage(page, `The 3D view could not start. ${error.message}`);
+    return;
+  }
+  showMessage(page, '');
+  goToStep(0);
+  new ResizeObserver(fitStage).observe(page.canvas);
+  watchPointer();
+
+  // === SUB-CONTROLLERS ===
+
+  function goToStep(index) {
+    // SUB-CONTROLLER: Show one guided step and the pocket it describes
+    if (!stage) return;
+    state.step = index;
+    showStep(page, GUIDE, index);
+    const { subunit, pocket, partner } = GUIDE[index];
+    if (state.only && !findPocket(catalog, subunit, pocket).atoms) state.only = false;
+    choose(subunit, pocket, partner);
+  }
+
+  function browse(subunit) {
+    // SUB-CONTROLLER: Open one subunit at the first pocket of its list
+    if (!stage) return;
+    const rows = listPockets(catalog, subunit, state.order, state.only);
+    if (rows.length) { state.listing = 0; chooseFreely(subunit, rows[0].pocket); }
+    else { state.subunit = subunit; refreshList(); }
+  }
+
+  function chooseFreely(subunit, pocket) {
+    // SUB-CONTROLLER: A pocket the reader picked, which ends the guide
+    if (state.step !== GUIDE.length - 1) {
+      state.step = GUIDE.length - 1;
+      showStep(page, GUIDE, state.step);
+    }
+    choose(subunit, pocket, null);
+  }
+
+  function choose(subunit, pocket, partner) {
+    // SUB-CONTROLLER: Bring the pictures, facts and list to one pocket
+    const listed = `${subunit} ${state.only}`;
+    const moved = subunit !== state.subunit || pocket !== state.pocket;
+    Object.assign(state, { subunit, pocket, partner });
+    if (listed !== state.listing) { state.listing = listed; refreshList(); }
+    else markCard(page, pocket);
+    refreshFacts();
+    if (moved) turnTo(stage.faceOn(subunit, pocket));
+    else refresh();
+  }
+
+  function refreshFacts() {
+    // SUB-CONTROLLER: Facts for the chosen pocket, with its buttons
+    showFacts(page, findPocket(catalog, state.subunit, state.pocket), state.partner, {
+      onPrevious: () => stepThroughList(-1),
+      onFollowing: () => stepThroughList(1),
+      onPartner: name => { state.partner = state.partner === name ? null : name; refreshFacts(); refresh(); }
+    });
+
+    function stepThroughList(move) {
+      // SUB-CONTROLLER: The pocket before or after this one, wrapping at the ends
+      const rows = listPockets(catalog, state.subunit, state.order, state.only);
+      const place = rows.findIndex(row => row.pocket === state.pocket);
+      chooseFreely(state.subunit, rows[(place + move + rows.length) % rows.length].pocket);
+    }
+  }
+
+  function refreshList() {
+    // SUB-CONTROLLER: Rebuild the list, then draw its pictures a few at a time
+    if (!stage) return;
+    const { subunit } = state;
+    const rows = listPockets(catalog, subunit, state.order, state.only);
+    const waiting = showList(page, rows, subunit, state.only, pocket => chooseFreely(subunit, pocket));
+    const [first] = waiting;
+    markCard(page, state.pocket);
+    requestAnimationFrame(drawSome);
+
+    function drawSome() {
+      if (first && !first.canvas.isConnected) return;   // the list changed while this one was being drawn
+      waiting.splice(0, CARDS_PER_FRAME).forEach(({ row, canvas }) => stage.drawThumbnail(canvas, subunit, row.pocket));
+      if (waiting.length) requestAnimationFrame(drawSome);
+    }
+  }
+
+  function turnTo(yaw) {
+    // SUB-CONTROLLER: Turn the short way round until the pocket faces the reader
+    const from = { yaw: state.yaw, pitch: state.pitch };
+    const way = Math.atan2(Math.sin(yaw - from.yaw), Math.cos(yaw - from.yaw));
+    const started = performance.now(), turn = ++state.turning;
+    if (still) { Object.assign(state, { yaw, pitch: PITCH }); refresh(); return; }
+    requestAnimationFrame(tick);
+
+    function tick(now) {
+      if (turn !== state.turning) return;
+      const x = Math.min(1, Math.max(0, now - started) / TURN_TIME), eased = x * x * (3 - 2 * x);
+      state.yaw = from.yaw + way * eased;
+      state.pitch = from.pitch + (PITCH - from.pitch) * eased;
+      refresh();
+      if (x < 1) requestAnimationFrame(tick);
+    }
+  }
+
+  function refresh() {
+    // SUB-CONTROLLER: Draw both pictures, then size the scale bar to match
+    showScale(page, stage.draw(state));
+  }
+
+  function fitStage() {
+    // SUB-CONTROLLER: Match the drawing size to the canvas
+    const { clientWidth, clientHeight } = page.canvas;
+    if (!clientWidth || !clientHeight) return;
+    stage.resize(clientWidth, clientHeight, Math.min(window.devicePixelRatio || 1, 2));
+    refresh();
+  }
+
+  function watchPointer() {
+    // SUB-CONTROLLER: Drag or arrow keys turn both pictures; a click picks a pocket
+    let from = null;
+    page.canvas.addEventListener('pointerdown', event => {
+      from = { x: event.clientX, y: event.clientY, moved: 0 };
+      page.canvas.setPointerCapture(event.pointerId);
+    });
+    page.canvas.addEventListener('pointermove', event => {
+      if (!from) return;
+      const x = event.clientX - from.x, y = event.clientY - from.y;
+      from = { x: event.clientX, y: event.clientY, moved: from.moved + Math.hypot(x, y) };
+      if (from.moved > 4) turnBy(x * 0.008, y * 0.006);
+    });
+    page.canvas.addEventListener('pointerup', event => {
+      const clicked = from && from.moved <= 4;
+      from = null;
+      if (!clicked) return;
+      const box = page.canvas.getBoundingClientRect();
+      const pocket = stage.pick(event.clientX - box.left, event.clientY - box.top, state.subunit);
+      if (pocket === null || pocket === state.pocket) return;
+      if (state.only && !findPocket(catalog, state.subunit, pocket).atoms) state.only = false;
+      chooseFreely(state.subunit, pocket);
+    });
+    page.canvas.addEventListener('pointercancel', () => { from = null; });
+    page.canvas.addEventListener('keydown', event => {
+      const move = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      turnBy(...move);
+    });
+
+    function turnBy(yaw, pitch) {
+      state.turning++;
+      state.yaw += yaw;
+      state.pitch = Math.max(-1.4, Math.min(1.4, state.pitch + pitch));
+      refresh();
+    }
+  }
+}
+
+export { startBrowser };

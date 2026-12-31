@@ -19,7 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
-from shared import RING_CHAINS, SECOND_RING_CHAINS, find_atoms_near, fit_rigid, read_cif_atoms
+from shared import (RING_CHAINS, SECOND_RING_CHAINS, find_atoms_near, fit_rigid, pair_ring_atoms,
+                    read_cif_atoms)
 
 REFERENCE = "5bk4"
 PARTNERS = {
@@ -77,17 +78,6 @@ def main():
     def place_partners(structures):
         """SUB-CONTROLLER: Superpose each partner onto the reference, both ways"""
 
-        def pair_ring_atoms(source):
-            """MODEL: C-alpha pairs shared by the source and reference rings (TERMINAL)"""
-            moving, fixed = [], []
-            for chain in RING_CHAINS:
-                reference = structures[REFERENCE][chain]["ca"]
-                for number, (xyz, name) in source[chain]["ca"].items():
-                    if number in reference and reference[number][1] == name:
-                        moving.append(xyz)
-                        fixed.append(reference[number][0])
-            return np.array(moving), np.array(fixed)
-
         def measure_fit(moving, fixed, rotation, translation):
             """MODEL: Root-mean-square distance after a fit (TERMINAL)"""
             return float(np.sqrt((((moving @ rotation.T + translation) - fixed) ** 2).sum(axis=1).mean()))
@@ -95,7 +85,7 @@ def main():
         placements = []
         for partner, (entry, chain) in PARTNERS.items():
             atoms = structures[entry][chain]["xyz"]
-            moving, fixed = pair_ring_atoms(structures[entry])
+            moving, fixed = pair_ring_atoms(structures[entry], structures[REFERENCE])
             near = find_atoms_near(moving, atoms, CONTACT_FIT_DISTANCE)
             for method, use in (("ring", np.ones(len(moving), dtype=bool)), ("contact", near)):
                 if use.sum() < 10:

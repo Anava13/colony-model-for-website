@@ -13,23 +13,18 @@ Needs scipy, scikit-image and fast-simplification as well as numpy.
 
 import argparse
 import gzip
-import json
 from pathlib import Path
 
-import fast_simplification
 import numpy as np
 from scipy import ndimage
-from skimage.measure import marching_cubes
 
+from meshing import ATOM_RADIUS, CENTER, mesh_field, pack_scene, surface_chain
 from shared import RING_CHAINS, SECOND_RING_CHAINS, read_cif_atoms
 
-CENTER = np.array([139.3, 139.2, 132.3])  # axis and middle of the casting cylinder
 RADIUS, HALF_HEIGHT = 88.75, 115.8
-ATOM_RADIUS = 2.5        # Angstroms, atom center to protein surface
 WATER_RADIUS = 1.4       # Angstroms, gaps a water molecule can't enter are drawn closed
 CHAIN_TRIANGLES = 6000
 DNA_CHAINS = ("S", "O")
-UNIT = 0.01              # Angstroms per stored coordinate step
 
 
 def main():
@@ -99,14 +94,6 @@ def main():
     def build_meshes(chains, voxels, origin, channel):
         """SUB-CONTROLLER: One mesh per chain, pocket, the DNA and the channel"""
 
-        def surface_chain(atoms):
-            """MODEL: Distance field of one chain on a 1 Angstrom grid, negated so inside is high (TERMINAL)"""
-            corner = np.floor(atoms.min(axis=0)) - 6
-            size = np.ceil(np.ptp(atoms, axis=0)).astype(int) + 13
-            empty = np.ones(size, dtype=bool)
-            empty[tuple(np.round(atoms - corner).astype(int).T)] = False
-            return ndimage.gaussian_filter(-ndimage.distance_transform_edt(empty), 1.0), corner
-
         def smooth_voxels(indices):
             """MODEL: Smoothed voxels, and the level that keeps their volume (TERMINAL)"""
             corner = indices.min(axis=0) - 3
@@ -115,18 +102,6 @@ def main():
             field = ndimage.gaussian_filter(field, 0.8)
             ranked = np.sort(field.ravel())[::-1]
             return field, corner + origin, float(ranked[len(indices) - 1:len(indices) + 1].mean())
-
-        def mesh_field(field, corner, level, triangles):
-            """MODEL: Surface at one level, simplified and centered (TERMINAL)"""
-            points, faces, _, _ = marching_cubes(field, level)
-            faces = faces[:, ::-1]
-            if len(faces) > triangles:
-                points, faces = fast_simplification.simplify(
-                    points.astype(np.float32), faces.astype(np.int32),
-                    target_count=triangles)
-            edges = points[faces]
-            signed = np.einsum("ij,ij->i", edges[:, 0], np.cross(edges[:, 1], edges[:, 2])).sum()
-            return points + corner - CENTER, faces if signed > 0 else faces[:, ::-1]
 
         parts = []
         for ring, names in ((1, {c: c for c in RING_CHAINS}), (2, SECOND_RING_CHAINS)):
@@ -150,21 +125,6 @@ def main():
     def save_scene(path, parts, closed, origin):
         """SUB-CONTROLLER: Pack the parts and write the file"""
 
-        def pack():
-            """MODEL: JSON header, then positions, indices and the closed-space map (TERMINAL)"""
-            header, points, faces = {"unit": UNIT, "parts": []}, [], []
-            for info, (xyz, triangles) in parts:
-                header["parts"].append({**info, "points": len(xyz), "triangles": len(triangles)})
-                points.append(np.round(xyz / UNIT).astype("<i2"))
-                faces.append(triangles.astype("<u2"))
-            header["closed"] = {"shape": list(closed.shape), "step": 2,
-                                "origin": [round(float(v), 3) for v in origin + 0.5 - CENTER]}
-            text = json.dumps(header, separators=(",", ":")).encode()
-            text += b" " * (-(4 + len(text)) % 4)
-            return b"".join([np.array([len(text)], "<u4").tobytes(), text,
-                             np.vstack(points).tobytes(), np.vstack(faces).tobytes(),
-                             closed.transpose(2, 1, 0).tobytes()])
-
         def write(content):
             """VIEW: Save the compressed file and report its size (TERMINAL)"""
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -172,7 +132,7 @@ def main():
             triangles = sum(len(faces) for _, (_, faces) in parts)
             print(f"{len(parts)} meshes, {triangles} triangles, {path.stat().st_size / 1e6:.2f} MB")
 
-        write(pack())
+        write(pack_scene(parts, closed, origin))
 
     arguments, chains, voxels, origin, mold = load_inputs()
     channel, closed = build_volumes(chains, mold, origin)

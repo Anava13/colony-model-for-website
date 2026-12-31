@@ -97,6 +97,29 @@ class CommittedResults(unittest.TestCase):
         found = np.array([s for s, _ in wedges])[index]
         self.assertGreater((found == voxels[:, 0]).mean(), 0.98)
 
+    def test_browser_details_match_the_result_tables(self):
+        details = json.loads((ROOT / "data" / "pocket_details.json").read_text())
+        volumes = {(int(row["Subunit"][3:]), int(row["Pocket_ID"])): float(row["Volume_A3"])
+                   for row in read_table("pocket_summary.csv")}
+        self.assertEqual({(row["subunit"], row["pocket"]): row["volume"] for row in details}, volumes)
+        found = {(row["subunit"], row["pocket"], name): atoms
+                 for row in details for name, atoms in row["partners"].items()}
+        expected = {(int(row["Subunit"][3:]), int(row["Pocket_ID"]), row["Protein"]): int(row["Overlapping_Atoms"])
+                    for row in read_table("pocket_intersections.csv")
+                    if row["Placement"] == "ring" and row["Hexamer"] == "Hex1" and row["Protein"] != "Cdt1"}
+        self.assertEqual(found, expected)
+
+    def test_guide_numbers_match_the_details(self):
+        rows = json.loads((ROOT / "data" / "pocket_details.json").read_text())
+        details = {(row["subunit"], row["pocket"]): row for row in rows}
+        self.assertEqual(max(rows, key=lambda row: row["volume"]), details[2, 1])
+        self.assertEqual(details[2, 1]["partners"]["Cdc45"], 80)
+        psf3 = [row["partners"]["PSF3"] for row in rows if row["subunit"] == 5 and "PSF3" in row["partners"]]
+        self.assertEqual((sum(psf3), len(psf3), max(psf3)), (142, 15, details[5, 5]["partners"]["PSF3"]))
+        self.assertEqual(sum(row["edge"] > 0 for row in rows), 461)
+        self.assertEqual(details[5, 55]["open"], 0)
+        self.assertEqual(sum(row["open"] < 10 for row in rows), 9)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,6 +38,17 @@ def read_cif_atoms(path):
     return chains
 
 
+def pair_ring_atoms(source, reference):
+    """MODEL: C-alpha pairs shared by the source and reference rings (TERMINAL)"""
+    moving, fixed = [], []
+    for chain in RING_CHAINS:
+        for number, (xyz, name) in source[chain]["ca"].items():
+            if number in reference[chain]["ca"] and reference[chain]["ca"][number][1] == name:
+                moving.append(xyz)
+                fixed.append(reference[chain]["ca"][number][0])
+    return np.array(moving), np.array(fixed)
+
+
 def fit_rigid(source, target):
     """MODEL: Least-squares rotation and translation, target = source @ R.T + t (TERMINAL)"""
     source_center, target_center = source.mean(axis=0), target.mean(axis=0)

@@ -44,10 +44,14 @@ one, so the segmentation was not rerun.
 pipeline/correct_pockets.py       corrects the axes and counts voxels on atoms
 pipeline/intersect_partners.py    places known partners and finds the pockets they reach
 pipeline/build_scene.py           turns the pockets, protein and cast into the page's 3D file
+pipeline/build_browser.py         measures each pocket and places the partners for the pocket browser
+pipeline/meshing.py               surface and file functions shared by the two build scripts
 pipeline/shared.py                functions the scripts share
 data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
 data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates; gaps
                                   too narrow for a water molecule are drawn closed in the cast)
+data/pocket_details.json          volume, water access, edge contact and partner atoms per pocket
+data/partners.bin.gz              surfaces of the placed partners (no atom coordinates)
 results/pocket_summary.csv        volume, center and clash counts per pocket
 results/pocket_intersections.csv  partner atoms in each pocket
 results/partner_check.csv         pocket overlaps next to the contacts in each partner's own structure
@@ -55,6 +59,7 @@ tests/test_pipeline.py            tests of the fitting code and the result table
 index.html, cast.css              the page
 preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
+pockets/                          the pocket browser: all 475 pockets one at a time, same code layout
 vendor/                           three.js 0.170.0 (MIT license)
 ```
 
@@ -84,6 +89,15 @@ fast-simplification and the external cast (`mcm_external_mold_spheres.mrc`,
 ```
 python pipeline/build_scene.py --structure <folder>/5bk4.cif --mold <cast.mrc> --pockets data/pockets.npz --out data/scene.bin.gz
 ```
+
+The pocket browser at `/mcm-resin-cast/pockets/` adds two small files, built with:
+
+```
+python pipeline/build_browser.py --pockets data/pockets.npz --structures <folder> --intersections results/pocket_intersections.csv --out data
+```
+
+Its guide names pockets by number in `pockets/model/guide.js`, so a new segmentation
+needs new guide text.
 
 The captions, timing and colors are in `animation/model/chapters.js`. The page
 draws the pockets on a 1 A grid and the cast on a 2 A grid. Its channel was
