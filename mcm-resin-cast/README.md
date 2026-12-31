@@ -219,7 +219,7 @@ Live page: `https://anava13.github.io/colony-model-for-website/mcm-resin-cast/`
 Add an Embed Code element with:
 
 ```html
-<style>.shwt-element-content:has(>.mrc){width:100%!important}.mrc{background:#fff;width:100%}.mrc iframe{display:block;width:100%;height:6800px;border:0}@media(max-width:767px){.mrc{width:100vw;margin-left:calc(50% - 50vw)}.mrc iframe{height:11000px}}</style>
+<style>.shwt-element-content:has(>.mrc){width:100%!important}.mrc{background:#fff;width:100%}.mrc iframe{display:block;width:100%;height:5500px;border:0}@media(max-width:767px){.mrc{width:100vw;margin-left:calc(50% - 50vw)}.mrc iframe{height:4600px}}</style>
 <div class="mrc"><iframe title="MCM Resin Cast" src="https://anava13.github.io/colony-model-for-website/mcm-resin-cast/"></iframe></div>
 <script>(function(){
 var a=document.querySelector('.mrc'),f=a&&a.querySelector('iframe');if(!f)return;
@@ -231,6 +231,11 @@ window.addEventListener('message',function(e){if(e.source!==f.contentWindow)retu
 window.addEventListener('load',fit);window.addEventListener('resize',fit);setTimeout(fit,1500);
 })();</script>
 ```
+
+The heights in the style are only what the frame shows before the first message
+arrives: about 5,500 px at 1240 wide and 4,600 px at 390 wide with every point
+folded, which is how the page loads. Opening the points grows it to about 9,100
+and 11,000, and the message below carries that.
 
 The page posts `mcm-resin-cast:height` whenever its content height changes, and
 the script sizes the frame and the Showit containers around it to match. It also
