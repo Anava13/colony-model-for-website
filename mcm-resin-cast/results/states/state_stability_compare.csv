@@ -1,10 +1,10 @@
 State,Measure,Occupied,Compared_With,Occupied_Value,Other_Value,Effect,Low,High,P,Note
-7p5z,"occupied against the rest, as it stands",4,137,1.156,1.142,-0.095,-0.905,0.712,0.751,rank biserial of the mean change factor; negative where occupied pockets move less
-7p5z,occupied against the 5 unoccupied pockets nearest in size,4,20,1.156,,0.025,-0.157,0.204,0.81,"mean log2 difference from the matched pockets, by permutation within each group"
+7p5z,"occupied against the rest, as it stands",4,137,1.162,1.142,-0.088,-0.891,0.704,0.77,rank biserial of the mean change factor; negative where occupied pockets move less
+7p5z,occupied against the 5 unoccupied pockets nearest in size,4,20,1.162,,0.028,-0.157,0.204,0.783,"mean log2 difference from the matched pockets, by permutation within each group"
 7p5z,median space of occupied and of the rest,4,137,1016,773,,,,,cubic angstroms; the confound the matching controls
-3jc5,"occupied against the rest, as it stands",11,150,1.068,1.173,-0.481,-0.795,-0.112,0.00789,rank biserial of the mean change factor; negative where occupied pockets move less
-3jc5,occupied against the 5 unoccupied pockets nearest in size,11,55,1.068,,-0.021,-0.091,0.078,0.737,"mean log2 difference from the matched pockets, by permutation within each group"
+3jc5,"occupied against the rest, as it stands",11,150,1.068,1.167,-0.464,-0.772,-0.102,0.0104,rank biserial of the mean change factor; negative where occupied pockets move less
+3jc5,occupied against the 5 unoccupied pockets nearest in size,11,55,1.068,,-0.003,-0.07,0.089,0.951,"mean log2 difference from the matched pockets, by permutation within each group"
 3jc5,median space of occupied and of the rest,11,150,3150,769,,,,,cubic angstroms; the confound the matching controls
-5bk4,"space against change, every pocket, labels aside",,162,,,-0.405,,,9.01e-08,Spearman rho of space against mean change factor
-7p5z,"space against change, every pocket, labels aside",,141,,,-0.356,,,1.48e-05,Spearman rho of space against mean change factor
-3jc5,"space against change, every pocket, labels aside",,161,,,-0.302,,,9.84e-05,Spearman rho of space against mean change factor
+5bk4,"space against change, every pocket, labels aside",,159,,,-0.378,,,9.15e-07,Spearman rho of space against mean change factor
+7p5z,"space against change, every pocket, labels aside",,141,,,-0.37,,,6.39e-06,Spearman rho of space against mean change factor
+3jc5,"space against change, every pocket, labels aside",,161,,,-0.32,,,3.43e-05,Spearman rho of space against mean change factor

@@ -1,23 +1,25 @@
 Item,Value,Note
-"error factor, committed",1.57,"95th percentile of the change between the two closed structures, from state_summary.json"
+"error factor, committed",1.55,"95th percentile of the change between the two closed structures, from state_summary.json"
 flagged pockets that a partner reaches,3jc5 0 of 5,"in 3jc5 chance alone gives 0.34 of 5, and at least one in 30% of draws, with 11 occupied of 161; the flagged pockets of 5BK4 carry no occupancy label at all"
-"error factor, recomputed here",1.56,"from 324 followed pockets in state_carried.csv, whose ratios are rounded to two places"
-"error factor, resampling interval",1.49 to 1.75,2.5th to 97.5th percentile over resampled pockets of the same two routes
-pockets past the error on 5bk4 to 3jc5,10,"of 149 measured; 10 past the factor recomputed from this table, and between 3 and 12 across its interval; about 7.5 fall past a 95th percentile by chance"
-pockets past the error on 3jc5 to 5bk4,10,"of 161 measured; 10 past the factor recomputed from this table, and between 8 and 11 across its interval; about 8.1 fall past a 95th percentile by chance"
+"error factor, recomputed here",1.54,"from 318 followed pockets in state_carried.csv, whose ratios are rounded to two places"
+"error factor, resampling interval",1.49 to 1.72,2.5th to 97.5th percentile over resampled pockets of the same two routes
+pockets past the error on 5bk4 to 3jc5,12,"of 146 measured; 12 past the factor recomputed from this table, and between 4 and 13 across its interval; about 7.3 fall past a 95th percentile by chance"
+pockets past the error on 3jc5 to 5bk4,11,"of 161 measured; 11 past the factor recomputed from this table, and between 9 and 11 across its interval; about 8.1 fall past a 95th percentile by chance"
 3jc5 M6-005,2.09,fully modeled; no partner reaches it
 3jc5 M7-048,0.59,"lining partly outside the other model, so it is not one of the nine; no partner reaches it"
 3jc5 M5-022,0.54,fully modeled; no partner reaches it
 3jc5 M5-018,0.53,fully modeled; no partner reaches it
-3jc5 M5-045,0.49,fully modeled; no partner reaches it
+3jc5 M5-045,0.5,fully modeled; no partner reaches it
 3jc5 M3-009,0.46,fully modeled; no partner reaches it
 3jc5 M7-046,0.46,"lining partly outside the other model, so it is not one of the nine; no partner reaches it"
 3jc5 M4-045,0.31,"lining partly outside the other model, so it is not one of the nine; no partner reaches it"
-5bk4 M5-018,1.66,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
+5bk4 M5-018,1.63,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M7-019,1.6,"lining partly outside the other model, so it is not one of the nine; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M3-023,0.63,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M3-011,0.62,"lining partly outside the other model, so it is not one of the nine; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M3-018,0.62,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
+5bk4 M2-015,0.6,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M7-013,0.57,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M2-006,0.52,"lining partly outside the other model, so it is not one of the nine; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
+5bk4 M5-019,0.51,"lining partly outside the other model, so it is not one of the nine; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"
 5bk4 M7-024,0.35,"fully modeled; 5BK4 holds no partner, so this pocket carries no occupancy label, and the pocket of its name is unoccupied in 7P5Z and 3JC5"

@@ -45,8 +45,8 @@
    "occupied_all": 19,
    "unlabelled_kept": 427,
    "unlabelled_all": 443,
-   "mcm2_mcm5_5bk4_kept": 59,
-   "mcm2_mcm5_5bk4_all": 59
+   "mcm2_mcm5_5bk4_kept": 58,
+   "mcm2_mcm5_5bk4_all": 58
   },
   {
    "floor_A3": 1620.0,
@@ -54,8 +54,8 @@
    "occupied_all": 19,
    "unlabelled_kept": 118,
    "unlabelled_all": 443,
-   "mcm2_mcm5_5bk4_kept": 17,
-   "mcm2_mcm5_5bk4_all": 59
+   "mcm2_mcm5_5bk4_kept": 19,
+   "mcm2_mcm5_5bk4_all": 58
   },
   {
    "floor_A3": 410.5,
@@ -64,7 +64,7 @@
    "unlabelled_kept": 322,
    "unlabelled_all": 443,
    "mcm2_mcm5_5bk4_kept": 45,
-   "mcm2_mcm5_5bk4_all": 59
+   "mcm2_mcm5_5bk4_all": 58
   }
  ],
  "patches": [

@@ -8,7 +8,9 @@ Every structure is cast by one rule, so its pockets can be compared with those o
                follows the surface of each structure, ends included, and is not a fixed cylinder
     protein    all Mcm heavy atoms, one radius of 1.7 A; DNA and partners are left out
     resin      space a 1.4 A water molecule can cover after coming in from outside
-    channel    whatever a 5 A sphere can sweep from the ring's axis is left out
+    channel    whatever a 5 A sphere can sweep from the ring's axis is divided at its narrowings, as
+               the resin is; the pieces the axis runs through are the channel and are left out, and
+               a piece beside them, such as the gap between two rings, stays in the resin
     pockets    the resin is divided at its narrowings (a watershed on the distance to the protein),
                not at subunit boundaries, so one ring or two makes no difference to the method
 
@@ -60,6 +62,24 @@ def collect_mcm(chains, rotation, translation, backbone=False):
     return np.vstack(atoms), np.vstack(owners)
 
 
+def divide_space(space, distance):
+    """MODEL: A piece number per voxel, dividing a space where it narrows (TERMINAL)"""
+    weight = ndimage.gaussian_filter(space.astype(np.float32), SMOOTHING)
+    width = ndimage.gaussian_filter(np.where(space, distance, 0), SMOOTHING) / np.maximum(weight, 1e-3)
+    width = np.where(space, width, 0).astype(np.float32)
+    lowered = reconstruction(np.clip(width - NECK, 0, None), width, method="dilation")
+    seeds, _ = ndimage.label(width - lowered >= 0.999 * NECK, structure=np.ones((3, 3, 3)))
+    return watershed(-width, seeds, mask=space)
+
+
+def keep_axis_pieces(channel, pieces, origin):
+    """MODEL: The channel without the pieces the ring's axis does not run through (TERMINAL)"""
+    x, z = (np.arange(channel.shape[i]) + origin[i] - CENTER[i] for i in (0, 2))
+    core = (x[:, None] ** 2 + z[None, :] ** 2 < AXIS_REACH ** 2)[:, None, :] & (pieces > 0)
+    beside = (pieces > 0) & ~np.isin(pieces, np.unique(pieces[core]))
+    return channel & ~beside
+
+
 def sweep_spaces(atoms, rolling_radius=ROLLING_RADIUS):
     """SUB-CONTROLLER: What the water, the rolling sphere and the channel sphere can each cover"""
 
@@ -96,6 +116,8 @@ def sweep_spaces(atoms, rolling_radius=ROLLING_RADIUS):
     watered = sweep_sphere(find_from_outside(distance >= ATOM_SIZE + WATER_RADIUS), WATER_RADIUS)
     channel = sweep_sphere(find_from_axis((distance >= ATOM_SIZE + CHANNEL_RADIUS) & ~outside, origin),
                            CHANNEL_RADIUS)
+    pieces = divide_space(channel & ~outside & (distance > ATOM_SIZE), distance)
+    channel = keep_axis_pieces(channel, pieces, origin)
     return watered, outside, channel, distance, origin
 
 
@@ -127,20 +149,14 @@ def main():
         fit = fit_rigid(*pair_ring_atoms(chains, reference))
         return arguments, fit, *collect_mcm(chains, *fit, arguments.backbone)
 
-    def divide_resin(resin, distance):
+    def number_pockets(pieces):
         """MODEL: Pocket numbers per voxel, largest pocket first, 0 where there is none (TERMINAL)"""
-        weight = ndimage.gaussian_filter(resin.astype(np.float32), SMOOTHING)
-        width = ndimage.gaussian_filter(np.where(resin, distance, 0), SMOOTHING) / np.maximum(weight, 1e-3)
-        width = np.where(resin, width, 0).astype(np.float32)
-        lowered = reconstruction(np.clip(width - NECK, 0, None), width, method="dilation")
-        seeds, _ = ndimage.label(width - lowered >= 0.999 * NECK, structure=np.ones((3, 3, 3)))
-        labels = watershed(-width, seeds, mask=resin)
-        volume = np.bincount(labels.ravel())
+        volume = np.bincount(pieces.ravel())
         volume[0] = 0
-        kept = [label for label in np.argsort(-volume, kind="stable") if volume[label] >= MIN_VOLUME]
+        kept = [piece for piece in np.argsort(-volume, kind="stable") if volume[piece] >= MIN_VOLUME]
         numbers = np.zeros(len(volume), dtype=np.int16)
         numbers[kept] = np.arange(1, len(kept) + 1)
-        return numbers[labels]
+        return numbers[pieces]
 
     def list_linings(voxels, origin, atoms, owners):
         """MODEL: Rows of pocket, ring, subunit, residue number and voxels faced (TERMINAL)"""
@@ -167,7 +183,7 @@ def main():
 
     arguments, fit, atoms, owners = load_inputs()
     resin, distance, origin = cast_resin(atoms)
-    labels = divide_resin(resin, distance)
+    labels = number_pockets(divide_space(resin, distance))
     place = np.argwhere(labels > 0)
     voxels = np.column_stack([labels[tuple(place.T)], place])
     save(arguments.out, arguments.entry.lower() + ("_backbone" if arguments.backbone else ""), voxels, origin,

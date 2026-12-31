@@ -1,14 +1,14 @@
 State,Subunit,Compared,Marked_Residues,Other_Residues,Marked_Mean_Percentile,Other_Mean_Percentile,Difference_Within_Subunit,Null_SD,P_Value
-5bk4,all,surface,3163,214,49.3,60.0,-11.3,2.5,5e-05
-5bk4,all,exposure held,3163,214,50.1,48.8,0.5,2.4,0.84
-5bk4,all,tier held,3163,214,49.5,57.6,-9.0,2.4,0.0001
-5bk4,all,"exposure held, no ATPase or DNA residues",2930,204,48.1,47.3,0.2,2.4,0.95
-5bk4,MCM2,exposure held,516,37,50.4,44.6,5.7,5.5,0.28
+5bk4,all,surface,3136,241,49.5,56.5,-7.7,2.5,0.0015
+5bk4,all,exposure held,3136,241,50.2,47.0,2.6,2.4,0.28
+5bk4,all,tier held,3136,241,49.6,55.0,-6.3,2.5,0.011
+5bk4,all,"exposure held, no ATPase or DNA residues",2903,231,48.3,45.5,2.3,2.4,0.35
+5bk4,MCM2,exposure held,509,44,50.8,40.2,10.7,4.6,0.023
 5bk4,MCM3,exposure held,486,39,50.2,47.6,2.6,6.2,0.69
-5bk4,MCM4,exposure held,527,43,49.9,50.9,-1.0,6.0,0.87
+5bk4,MCM4,exposure held,516,54,50.1,49.5,0.6,6.1,0.94
 5bk4,MCM5,exposure held,532,35,50.3,44.8,5.5,5.4,0.34
-5bk4,MCM6,exposure held,517,41,49.9,51.0,-1.1,6.0,0.89
-5bk4,MCM7,exposure held,585,19,49.8,57.5,-7.7,6.1,0.2
+5bk4,MCM6,exposure held,511,47,50.2,47.8,2.4,5.5,0.65
+5bk4,MCM7,exposure held,582,22,49.8,54.8,-5.0,6.8,0.5
 7p5z,all,surface,2904,204,50.1,48.9,-1.7,3.5,0.63
 7p5z,all,exposure held,2904,204,50.6,41.7,7.1,3.3,0.033
 7p5z,all,tier held,2904,204,49.8,52.5,-3.9,3.2,0.23

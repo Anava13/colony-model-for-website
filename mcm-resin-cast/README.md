@@ -12,7 +12,7 @@ around the protein is divided into 1 A voxels, and every voxel outside the
 protein counts as resin. The central channel was mapped first and left out of
 the resin, which keeps the inner and outer surfaces apart. Trimming the resin
 to what a 15 A ball rolled over the protein cannot reach, and dividing it where it
-narrows, gives 165 pockets on one ring of 5BK4. An earlier cast of the same structure used
+narrows, gives 161 pockets on one ring of 5BK4. An earlier cast of the same structure used
 a fixed outer radius and six wedges, which gave 475 pockets. It is kept here
 (`data/pockets.npz`) for the comparison described under "The same pockets in other states".
 
@@ -292,31 +292,39 @@ follows each structure's own surface, ends included. The radius is still a choic
 comes within 2 A of 81% of the Cdc45 atoms that touch MCM and 69% of those of PSF3, against 61% and
 37% at 8 A (`results/states/state_boundary.csv` has every partner at 8, 12, 15 and 20 A).
 
+**The channel.** The channel is what a ball of 5 A radius reaches from the axis, divided at its
+narrowings by the same rule as the pockets. Only the pieces the axis runs through are left out. In
+5BK4 the ball also passes sideways between the two rings, where the gap admits a ball of 5.6 A. That
+space (37,000 cubic A, 23% of what the ball reached) holds no part of the axis and opens to the
+outside, so it is resin. In 7P5Z the same passage admits 4.7 A, the ball never left the bore there, and
+76% of the same space was already in pockets. Counting it gives 5BK4 three larger pockets on ring 1:
+M6-006 (8,775 cubic A), M2-031 (5,552) and M5-016 (5,162). Both 7P5Z and 3JC5 cast the same as before.
+
 **The division.** Pockets divide where the resin narrows, and each belongs to the subunit that lines
 most of it. No wedges are cut, so one ring and two are treated alike. The original division could not
 be matched this way: rerun on both closed structures, 96% of its pockets share half their lining with
 a neighbor, against under 1% here.
 
 **The error.** 5BK4 and 7P5Z are the same closed double hexamer solved twice, so any difference
-between their pockets is the error of the method. Between them 71% of pockets are each other's best
-match, and 65% are between 5BK4 and 3JC5. Pockets divide and join about as often in one comparison
-as in the other (52 and 57 groups), so a single division or joining is not evidence of a change of state.
+between their pockets is the error of the method. Between them 72% of pockets are each other's best
+match, and 66% are between 5BK4 and 3JC5. Pockets divide and join about as often in one comparison
+as in the other (50 and 52 groups), so a single division or joining is not evidence of a change of state.
 
 **What changes.** The steadier measure carries a pocket's lining into the other structure and asks how
 much resin faces the same residues there, wherever that resin was divided.
 
 | 5BK4 pockets carried into | Measured | Median change | 95% stay within | Lowest ratio |
 |---|---|---|---|---|
-| 7P5Z, same state | 162 | 1.12-fold | 1.57-fold (both rings) | 0.32 |
-| 3JC5, CMG | 149 | 1.12-fold | | 0.35 |
+| 7P5Z, same state | 159 | 1.13-fold | 1.55-fold (both rings) | 0.32 |
+| 3JC5, CMG | 146 | 1.12-fold | | 0.35 |
 
-The change into CMG is no larger than the change between two solutions of the closed ring (p = 0.51),
-and none of the 149 pockets disappears. The parts of the ring move by several Angstroms and mostly carry
+The change into CMG is no larger than the change between two solutions of the closed ring (p = 0.67),
+and none of the 146 pockets disappears. The parts of the ring move by several Angstroms and mostly carry
 their pockets with them. The measure does respond to a real change: removing the side chains from 5BK4
 raises the median change to 1.23-fold (p = 3e-7). Thirteen more pockets could not be measured in 3JC5
 because most of their lining is missing from that model.
 
-Five pockets of 5BK4 and five of 3JC5 change by more than the error with no missing residues beside
+Six pockets of 5BK4 and five of 3JC5 change by more than the error with no missing residues beside
 them. M5-018, between Mcm5 and Mcm3, is on both lists and is larger in CMG, and three of the other
 four from 3JC5 also lie between Mcm5 and a neighbor. With one structure of CMG at 4.7 A, a change of
 state cannot be told apart from an error in that model. The cutoff itself lets through 5% of unchanged pockets,
@@ -355,12 +363,12 @@ comparison: M4-028 has too little of its lining modeled elsewhere to be followed
 pockets Dbf4 reaches were not cast as a starting point. The tables are
 `results/states/state_stability.csv` and `state_stability_compare.csv`.
 
-**None of the nine pockets that change beyond the error is a partner site.** Of the five flagged on
+**None of the ten pockets that change beyond the error is a partner site.** Of the five flagged on
 3JC5, Cdc45 and GINS reach none; with eleven occupied pockets among the 161 followed, chance alone
 places 0.34 of five on a partner site and at least one of them in 30% of draws, so the absence carries
-no weight either way. The five flagged on 5BK4 carry no occupancy label at all, since that structure
+no weight either way. The six flagged on 5BK4 carry no occupancy label at all, since that structure
 holds no partner, and the pockets of their names are unoccupied in 7P5Z and 3JC5. The count is soft in
-its own right: the 1.57-fold error comes from one state solved twice, and resampling those pockets moves
+its own right: the 1.55-fold error comes from one state solved twice, and resampling those pockets moves
 it between 1.49 and 1.75, which carries the count on the 5BK4 to 3JC5 route from 12 down to 3. A 95th
 percentile also lets about seven of 149 through by chance. `results/states/state_changed_partners.csv`
 holds the flagged pockets, the error and both counts.
@@ -379,7 +387,7 @@ so pockets from 5XF8 would mostly measure what its model lacks.
 
 ```
 python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/states    # then 7p5z and 3jc5
-python pipeline/match_states.py --states data/states --structures <folder> --out results/states
+python pipeline/match_states.py --states data/states --structures <folder> --names results/states --out results/states
 python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/measure_boundary.py --structures <folder> --out results/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states

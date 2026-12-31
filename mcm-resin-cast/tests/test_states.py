@@ -37,6 +37,16 @@ class Casts(unittest.TestCase):
         self.assertEqual(max(ids.values()), 1)
 
 
+    def test_the_gap_between_the_rings_is_in_the_pockets(self):
+        """The 5 A ball leaves the bore of 5BK4 there, and that space once went out with the channel."""
+        rows = {(row["State"], row["Pocket"]): int(row["Volume_A3"]) for row in read_table("state_pockets.csv")}
+        for name, volume in (("M6-006", 8775), ("M2-031", 5552), ("M5-016", 5162)):
+            self.assertEqual(rows["5bk4", name], volume)
+            self.assertIn(("7p5z", name), rows)
+        coverage = {row["Entry"]: row for row in read_table("state_surface_coverage.csv")}
+        self.assertEqual([coverage[entry]["Pocket_Percent"] for entry in ENTRIES], ["74.7", "76.8", "75.1"])
+
+
 class Matches(unittest.TestCase):
     def test_every_pocket_is_accounted_for(self):
         pockets = defaultdict(set)
@@ -115,9 +125,9 @@ class Stability(unittest.TestCase):
         flagged = [row for name, row in rows.items() if name.startswith(("3jc5 M", "5bk4 M"))]
         modeled = [name for name, row in rows.items()
                    if name.startswith(("3jc5 M", "5bk4 M")) and "fully modeled" in row["Note"]]
-        self.assertEqual(len(flagged), 16)
-        self.assertEqual(len(modeled), 10)                           # nine pockets; M5-018 is on both lists
-        self.assertEqual(len({name.split()[1] for name in modeled}), 9)
+        self.assertEqual(len(flagged), 18)
+        self.assertEqual(len(modeled), 11)                           # ten pockets; M5-018 is on both lists
+        self.assertEqual(len({name.split()[1] for name in modeled}), 10)
         for row in flagged:
             self.assertNotIn("reached by", row["Note"])
 
@@ -139,7 +149,7 @@ class PageFiles(unittest.TestCase):
         details = json.loads((STATES / "details.json").read_text())
         found = {entry: {row["id"] for row in details[entry] for fate in row["states"].values()
                          if fate.get("changed") == "beyond error"} for entry in ENTRIES}
-        self.assertEqual({entry: len(ids) for entry, ids in found.items()}, {"5BK4": 5, "7P5Z": 0, "3JC5": 5})
+        self.assertEqual({entry: len(ids) for entry, ids in found.items()}, {"5BK4": 6, "7P5Z": 0, "3JC5": 5})
 
 
 if __name__ == "__main__":

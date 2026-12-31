@@ -1,46 +1,46 @@
 {
  "space": {
-  "error_factor_95th_percentile": 1.57,
+  "error_factor_95th_percentile": 1.55,
   "routes": {
    "5bk4 to 7p5z": {
-    "pockets": 165,
+    "pockets": 161,
     "lining_not_modeled": 0,
-    "measured": 162,
-    "median_ratio": 0.9,
-    "median_change_factor": 1.12,
+    "measured": 159,
+    "median_ratio": 0.89,
+    "median_change_factor": 1.13,
     "lowest_ratio": 0.32,
-    "highest_ratio": 1.84,
-    "beyond_error": 10
+    "highest_ratio": 1.31,
+    "beyond_error": 9
    },
    "5bk4 to 7p5z-2": {
-    "pockets": 165,
+    "pockets": 161,
     "lining_not_modeled": 0,
-    "measured": 162,
-    "median_ratio": 0.9,
-    "median_change_factor": 1.13,
+    "measured": 159,
+    "median_ratio": 0.89,
+    "median_change_factor": 1.14,
     "lowest_ratio": 0.3,
-    "highest_ratio": 1.8,
+    "highest_ratio": 1.35,
     "beyond_error": 7
    },
    "5bk4 to 3jc5": {
-    "pockets": 165,
+    "pockets": 161,
     "lining_not_modeled": 13,
-    "measured": 149,
-    "median_ratio": 0.93,
+    "measured": 146,
+    "median_ratio": 0.91,
     "median_change_factor": 1.12,
     "lowest_ratio": 0.35,
-    "highest_ratio": 1.72,
-    "beyond_error": 11
+    "highest_ratio": 1.63,
+    "beyond_error": 12
    },
    "7p5z to 5bk4": {
     "pockets": 147,
     "lining_not_modeled": 1,
     "measured": 140,
-    "median_ratio": 1.07,
+    "median_ratio": 1.08,
     "median_change_factor": 1.11,
     "lowest_ratio": 0.54,
     "highest_ratio": 1.61,
-    "beyond_error": 4
+    "beyond_error": 5
    },
    "7p5z to 3jc5": {
     "pockets": 147,
@@ -56,11 +56,11 @@
     "pockets": 172,
     "lining_not_modeled": 10,
     "measured": 161,
-    "median_ratio": 1.03,
-    "median_change_factor": 1.13,
+    "median_ratio": 1.04,
+    "median_change_factor": 1.12,
     "lowest_ratio": 0.31,
     "highest_ratio": 2.29,
-    "beyond_error": 10
+    "beyond_error": 11
    },
    "3jc5 to 7p5z": {
     "pockets": 172,
@@ -70,15 +70,19 @@
     "median_change_factor": 1.18,
     "lowest_ratio": 0.3,
     "highest_ratio": 1.9,
-    "beyond_error": 12
+    "beyond_error": 13
    }
   },
-  "p_cmg_change_exceeds_closed": 0.51,
+  "p_cmg_change_exceeds_closed": 0.67,
   "changed_in_cmg": {
    "5bk4": {
     "M7-024": {
      "factor": 0.35,
      "residues_in_one_model_only": 0
+    },
+    "M5-019": {
+     "factor": 0.51,
+     "residues_in_one_model_only": 2
     },
     "M2-006": {
      "factor": 0.52,
@@ -88,8 +92,12 @@
      "factor": 0.57,
      "residues_in_one_model_only": 0
     },
+    "M2-015": {
+     "factor": 0.6,
+     "residues_in_one_model_only": 0
+    },
     "M5-018": {
-     "factor": 1.66,
+     "factor": 1.63,
      "residues_in_one_model_only": 0
     },
     "M3-011": {
@@ -127,7 +135,7 @@
      "residues_in_one_model_only": 0
     },
     "M5-045": {
-     "factor": 0.49,
+     "factor": 0.5,
      "residues_in_one_model_only": 0
     },
     "M5-018": {
@@ -146,92 +154,94 @@
   }
  },
  "error_90th_percentile": {
-  "volume_log2": 1.239,
-  "class_shift": 17.62,
-  "lining_turnover": 0.63
+  "volume_log2": 1.221,
+  "class_shift": 17.36,
+  "lining_turnover": 0.619
  },
  "pairs": {
   "5bk4 to 7p5z": {
    "pockets": [
-    165,
+    161,
     147
    ],
    "mutual_best": 111,
-   "mutual_share": 0.712,
+   "mutual_share": 0.721,
    "relations": {
     "divided": 21,
-    "joined": 31,
-    "kept": 48,
-    "partly shared": 41,
+    "joined": 29,
+    "kept": 50,
+    "partly shared": 40,
     "no counterpart": 8
    },
    "reasons": {
     "only in 5bk4": {
      "lining not modeled in the other": 1,
-     "shape changed": 6
+     "shape changed": 5
     },
     "only in 7p5z": {
-     "shape changed": 1
+     "shape changed": 2
     }
    },
-   "median_volume_factor": 1.55,
-   "median_class_shift": 8.2,
+   "median_volume_factor": 1.43,
+   "median_class_shift": 7.6,
    "median_lining_turnover": 0.422,
    "kept_beyond_error": {
     "volume": 5,
     "class": 5,
     "lining": 5,
-    "of": 48
+    "of": 50
    }
   },
   "5bk4 to 7p5z-2": {
    "pockets": [
-    165,
+    161,
     143
    ],
    "mutual_best": 114,
-   "mutual_share": 0.74,
+   "mutual_share": 0.75,
    "relations": {
     "divided": 13,
-    "joined": 30,
+    "joined": 29,
     "kept": 62,
-    "no counterpart": 3,
-    "partly shared": 44
+    "partly shared": 44,
+    "no counterpart": 2
    },
    "reasons": {
     "only in 5bk4": {
-     "shape changed": 3
+     "shape changed": 1
     },
-    "only in 7p5z-2": {}
+    "only in 7p5z-2": {
+     "shape changed": 1
+    }
    },
-   "median_volume_factor": 1.36,
-   "median_class_shift": 8.6,
-   "median_lining_turnover": 0.379,
+   "median_volume_factor": 1.33,
+   "median_class_shift": 7.7,
+   "median_lining_turnover": 0.372,
    "kept_beyond_error": {
-    "volume": 10,
+    "volume": 9,
     "class": 7,
-    "lining": 6,
+    "lining": 5,
     "of": 62
    },
    "p_against_error": {
-    "volume": 0.75,
-    "class": 0.68,
-    "lining": 0.61
+    "volume": 0.82,
+    "class": 0.67,
+    "lining": 0.67
    }
   },
   "5bk4 to 3jc5": {
    "pockets": [
-    165,
+    161,
     172
    ],
    "mutual_best": 109,
-   "mutual_share": 0.647,
+   "mutual_share": 0.655,
    "relations": {
-    "divided": 25,
-    "joined": 32,
-    "kept": 45,
-    "partly shared": 52,
-    "no counterpart": 13
+    "divided": 22,
+    "joined": 30,
+    "kept": 50,
+    "partly shared": 50,
+    "no counterpart": 15
    },
    "reasons": {
     "only in 5bk4": {
@@ -239,24 +249,24 @@
      "shape changed": 1
     },
     "only in 3jc5": {
-     "space of residues not modeled here": 1,
-     "shape changed": 3,
+     "space of residues not modeled here": 2,
+     "shape changed": 4,
      "lining not modeled in the other": 6
     }
    },
    "median_volume_factor": 1.41,
    "median_class_shift": 7.8,
-   "median_lining_turnover": 0.387,
+   "median_lining_turnover": 0.383,
    "kept_beyond_error": {
     "volume": 4,
-    "class": 8,
+    "class": 10,
     "lining": 7,
-    "of": 45
+    "of": 50
    },
    "p_against_error": {
-    "volume": 0.64,
-    "class": 0.57,
-    "lining": 0.88
+    "volume": 0.55,
+    "class": 0.49,
+    "lining": 0.86
    }
   },
   "7p5z to 3jc5": {
@@ -289,14 +299,14 @@
    "median_lining_turnover": 0.489,
    "kept_beyond_error": {
     "volume": 7,
-    "class": 11,
+    "class": 13,
     "lining": 8,
     "of": 47
    },
    "p_against_error": {
-    "volume": 0.67,
-    "class": 0.0086,
-    "lining": 0.11
+    "volume": 0.59,
+    "class": 0.0029,
+    "lining": 0.07
    }
   }
  }

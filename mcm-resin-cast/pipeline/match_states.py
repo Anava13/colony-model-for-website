@@ -13,7 +13,9 @@ faces, and only residues modeled in both structures are compared.
                least a fifth of its lining, unless a piece has a better match of its own; joined is the same thing read the other way
     partly     linked to a pocket that is already matched better elsewhere
     none       no link: the pocket has no counterpart, and the table says why
-    pocket ID  M<subunit>-<number>, handed from 5BK4 to 7P5Z to 3JC5 between best mutual matches
+    pocket ID  M<subunit>-<number>, handed from 5BK4 to 7P5Z to 3JC5 between best mutual matches.
+               With --names, a pocket keeps the ID it has in earlier tables if it is still the best
+               match of that pocket by the same test, so a recast renames only what it changed
 
 5BK4 and 7P5Z are the same closed double hexamer solved twice, so the change between them is the
 error of the method. A change between 5BK4 and 3JC5 counts only where it is larger than that.
@@ -25,6 +27,7 @@ Needs scipy as well as numpy.
 """
 
 import argparse
+import csv
 from collections import defaultdict
 from pathlib import Path
 
@@ -63,6 +66,7 @@ def main():
                                              formatter_class=argparse.RawDescriptionHelpFormatter)
             for name in ("--states", "--structures", "--out"):
                 parser.add_argument(name, type=Path, required=True)
+            parser.add_argument("--names", type=Path, help="folder of earlier tables whose pocket IDs to keep")
             return parser.parse_args()
 
         def read_cast(folder, entry):
@@ -202,23 +206,57 @@ def main():
                 return "space of residues not modeled here"
         return "shape changed"
 
-    def name_pockets(casts, matches):
+    def keep_names(folder, casts):
+        """MODEL: The earlier ID of each pocket that is still the same pocket, and every ID ever used (TERMINAL)"""
+        if folder is None:
+            return {entry: {} for entry in STATES}, set()
+        with open(folder / "state_residues.csv", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        kept = {}
+        for entry in STATES:
+            linings, holders = defaultdict(dict), defaultdict(list)
+            for row in rows:
+                if row["State"] == entry:
+                    residue = int(row["Ring"]), int(row["Residue_Subunit"][3:]), int(row["Residue_Number"])
+                    linings[row["Pocket"]][residue] = int(row["Voxels_Faced"])
+                    holders[residue].append(row["Pocket"])
+            best = {}
+            for pocket, lining in casts[entry]["linings"].items():
+                if casts[entry]["home"][pocket][0] != 1:
+                    continue
+                for name in {name for residue in lining for name in holders[residue]}:
+                    common = lining.keys() & linings[name].keys()
+                    here = sum(lining[residue] for residue in common) / sum(lining.values())
+                    there = sum(linings[name][residue] for residue in common) / sum(linings[name].values())
+                    score = 2 * here * there / (here + there)
+                    for key in ((0, pocket), (1, name)):
+                        if len(common) >= min(LINK_RESIDUES, len(lining)) and score > best.get(key, (0, None))[0]:
+                            best[key] = (score, (pocket, name))
+            kept[entry] = {pocket: name for (side, _), (score, (pocket, name)) in best.items()
+                           if side == 0 and best[1, name][1] == (pocket, name) and score >= LINK_SHARE}
+        return kept, {row["Pocket"] for row in rows}
+
+    def name_pockets(casts, matches, kept, taken):
         """MODEL: One ID per pocket, kept wherever two pockets are each other's best match (TERMINAL)"""
-        names, used = {entry: {} for entry in STATES}, defaultdict(int)
+        names, used = {entry: dict(kept[entry]) for entry in STATES}, defaultdict(int)
+        for name in taken:
+            used[int(name[1])] = max(used[int(name[1])], int(name[3:]))
         for entry in STATES:
             for pocket in sorted(casts[entry]["linings"]):
                 ring, subunit = casts[entry]["home"][pocket]
                 if ring != 1:
                     continue
                 for earlier, later in PAIRS:
-                    if later == entry and pocket not in names[entry]:
-                        for one, two in matches[earlier, later]["mutual"]:
-                            if two == pocket and names[earlier][one] not in names[entry].values():
-                                names[entry][pocket] = names[earlier][one]
+                    for one, two in matches[earlier, later]["mutual"]:
+                        for mine, state, other in ((two, earlier, one), (one, later, two)):
+                            if (later if state == earlier else earlier) == entry and mine == pocket \
+                                    and pocket not in names[entry] and other in names[state] \
+                                    and names[state][other] not in names[entry].values():
+                                names[entry][pocket] = names[state][other]
                 if pocket not in names[entry]:
                     used[subunit] += 1
                     names[entry][pocket] = f"M{subunit}-{used[subunit]:03d}"
-        return names
+        return {entry: dict(sorted(named.items())) for entry, named in names.items()}
 
     def place_partners(casts, structures):
         """MODEL: Each partner's atoms at each pocket of its own structure, and the residues it touches (TERMINAL)"""
@@ -261,7 +299,7 @@ def main():
 
     arguments, casts, structures = load_inputs()
     matches = {pair: match_pair(casts[pair[0]], casts[pair[1]]) for pair in PAIRS}
-    names = name_pockets(casts, matches)
+    names = name_pockets(casts, matches, *keep_names(arguments.names, casts))
     partner_rows = place_partners(casts, structures)
     reasons = {}
     for (first, second), match in matches.items():

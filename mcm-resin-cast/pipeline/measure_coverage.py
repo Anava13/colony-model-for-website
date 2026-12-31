@@ -22,25 +22,12 @@ import csv
 from pathlib import Path
 
 import numpy as np
-from scipy import ndimage
 
-from cast_states import (ATOM_SIZE, CHANNEL_RADIUS, MIN_VOLUME, REFERENCE, ROLLING_RADIUS, WATER_RADIUS,
-                         cast_resin, collect_mcm)
-from shared import CENTER, find_structure_file, fit_rigid, pair_ring_atoms, read_cif_atoms
+from cast_states import ATOM_SIZE, MIN_VOLUME, REFERENCE, collect_mcm, sweep_spaces
+from shared import find_structure_file, fit_rigid, pair_ring_atoms, read_cif_atoms
 
 OFFSET = 1.0             # Angstroms along the outward normal, where the surface point is sampled
 CLASSES = ("pocket", "small piece", "channel", "open face", "enclosed")
-
-
-def reach_from_corner(free):
-    """MODEL: The part of a free space that connects to the corner of the grid (TERMINAL)"""
-    labels, _ = ndimage.label(free)
-    return labels == labels[0, 0, 0]
-
-
-def sweep(centers, radius):
-    """MODEL: The space a sphere covers when its centre may stand at each marked voxel (TERMINAL)"""
-    return ndimage.distance_transform_edt(~centers) <= radius
 
 
 def label_surface(points, normals, masks, origin):
@@ -86,13 +73,8 @@ def main():
 
         def recast():
             """MODEL: The whole resin, the open space beyond it and the channel (TERMINAL)"""
-            resin, distance, cast_origin = cast_resin(atoms)
-            outside = sweep(reach_from_corner(distance >= ATOM_SIZE + ROLLING_RADIUS), ROLLING_RADIUS)
-            labels, _ = ndimage.label((distance >= ATOM_SIZE + CHANNEL_RADIUS) & ~outside)
-            x, z = (np.arange(labels.shape[i]) + cast_origin[i] - CENTER[i] for i in (0, 2))
-            core = (x[:, None] ** 2 + z[None, :] ** 2 < 25)[:, None, :] & (labels > 0)
-            channel = sweep(np.isin(labels, np.unique(labels[core])) & (labels > 0), CHANNEL_RADIUS)
-            watered = sweep(reach_from_corner(distance >= ATOM_SIZE + WATER_RADIUS), WATER_RADIUS)
+            watered, outside, channel, distance, cast_origin = sweep_spaces(atoms)
+            resin = watered & ~outside & ~channel & (distance > ATOM_SIZE)
             return resin, outside & watered, channel & watered, cast_origin
 
         resin, outside, channel, cast_origin = recast()
