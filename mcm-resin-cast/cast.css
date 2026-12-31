@@ -43,3 +43,33 @@
 .pocket-act > .prose-list { max-width: 70ch; padding-left: 22px; }
 .prose-list li { margin-bottom: 10px; }
 .prose-list li:last-child { margin-bottom: 0; }
+
+/* One point per paragraph: the point is always on screen, the paragraph
+   behind it opens on a click. */
+.point { max-width: 70ch; border-top: 1px solid var(--line); }
+.point + .point { border-top: 1px solid var(--line); }
+.point > summary { display: flex; gap: 12px; align-items: baseline; cursor: pointer;
+                   list-style: none; padding: 11px 0; font: 600 18px/1.4 var(--sans);
+                   color: var(--ink); }
+.point > summary::-webkit-details-marker { display: none; }
+.point > summary::before { content: "+"; flex: none; width: 15px; font-weight: 700;
+                           color: var(--link); font-size: 17px; line-height: 1.35; }
+.point[open] > summary::before { content: "\2013"; }
+.point > summary:hover { color: var(--link); }
+.point > .prose { margin: 0 0 16px 27px; max-width: 64ch; }
+.point.sub-point { margin-left: 27px; max-width: calc(70ch - 27px); border-top: 0; }
+.point.sub-point > summary { padding: 7px 0; font-size: 17px; }
+.point.sub-point > .prose { margin-bottom: 10px; font-size: 17px; }
+.lede-point { margin: 0 0 18px; border-bottom: 1px solid var(--line); }
+.lede-point > summary { font-size: 17px; color: var(--mut); }
+.point-plain { margin-top: 18px; }
+.cast-last { margin-top: 20px; }
+.cast-notes .point { max-width: none; }
+.cast-notes .point > summary { font-size: 16px; padding: 9px 0; }
+.cast-notes .point > .prose { margin-bottom: 12px; }
+@media (max-width: 700px) {
+  .point > summary { font-size: 17px; }
+  .point.sub-point { margin-left: 16px; }
+  .point > .prose { margin-left: 22px; }
+}
+.point-hint { font-size: 14px; color: var(--mut); margin: 0 0 6px; }

@@ -25,52 +25,120 @@
 </header>
 <main class="wrap">
   <p class="cast-lede">Two proteins often bind where the surface of one fits the surface of the other. This lesson maps the hollows on a protein complex called MCM, to narrow down where a partner called CST could bind. All of the proteins here are from budding yeast, <i>Saccharomyces cerevisiae</i>.</p>
-  <p class="cast-lede cast-sense">Two things are called a pocket here. One is a lump of the cast: a piece of the space beside the protein that this method cuts out and measures. The other is what a biologist means by a binding pocket, a place where a partner protein sits. Everything measured on this page is the first kind. Where a partner is drawn inside one, its position comes from a structure of the two solved together.</p>
+  <details class="point lede-point">
+    <summary>Two things are called a pocket here, and everything measured on this page is the first kind.</summary>
+    <p class="prose">One is a lump of the cast: a piece of the space beside the protein that this method cuts out and measures. The other is what a biologist means by a binding pocket, a place where a partner protein sits. Where a partner is drawn inside a pocket on this page, its position comes from a structure of the two solved together.</p>
+  </details>
   <div id="animation"></div>
   <section class="pocket-act">
     <h2>Does the map hold when the machine moves?</h2>
-    <p class="prose">The cast above is one structure caught at one moment: the closed double hexamer sitting on DNA. MCM does not stay there. It is loaded onto an origin as an open ring, closes around the DNA as two rings back to back, is marked by the kinase DDK, and leaves as two separate helicases with other proteins locked onto it. Every one of those 475 pockets is a feature of one of those shapes, and a map of a machine in one position is worth only as much as the machine&rsquo;s willingness to hold still.</p>
-    <p class="prose">Two things in that first cast are choices and not features of the protein. It stops 54 Å from the central axis, which sets the outer face of every pocket, and it cuts the resin into six wedges, which sets where one pocket ends and the next begins. Both would move if the ring moved, so neither can be used to ask whether a pocket survived the move. The cast has to stop depending on them first.</p>
-    <p class="prose">Casting again fixes both. The resin now ends where a 15 Å sphere rolled over the protein stops, so the boundary follows the protein of whatever structure it is given, and the resin divides where it narrows, so a pocket ends where the space itself pinches. The same rule then runs on three structures: the closed double hexamer, the same double hexamer with DDK bound, and the activated helicase. The pockets it produces are numbered differently from the 475 above, because the division is different.</p>
-    <p class="prose">Following one pocket between those three needs a name that survives movement. Positions shift and shapes change, so neither can carry a name. The amino acids lining a pocket can: a residue keeps its number whatever the protein does, so a pocket is named by its lining, and a pocket that splits in two shows up as one lining set arriving in two pieces.</p>
-    <p class="prose">Measured that way, pockets hold. Carrying a pocket&rsquo;s lining into another structure and measuring the resin facing those same residues gives a median change of 1.12-fold, into the kinase-bound form and into the helicase alike, and no pocket disappears. The method&rsquo;s own error is the same size: the closed double hexamer was solved twice, and 95% of its pockets agree within 1.57-fold between the two. Pockets divide and join about as often between those two solutions of one state as between a state and the helicase, 52 groups against 57, so a division is not evidence that the machine moved. Nine pockets do change beyond that error, and the browser marks them, though a cutoff set at the 95th percentile lets about one unchanged pocket in twenty through, so some of the nine are marked by chance.</p>
+    <p class="point-hint">The points below carry the argument. Each one opens for the measurements behind it.</p>
+    <details class="point">
+      <summary>The cast above is one moment of a machine that does not hold still.</summary>
+      <p class="prose">MCM is loaded onto an origin as an open ring, closes around the DNA as two rings back to back, is marked by the kinase DDK, and leaves as two separate helicases with other proteins locked onto it. The 475 pockets above belong to one of those shapes, the closed pair sitting on DNA.</p>
+    </details>
+    <details class="point">
+      <summary>Two things in that first cast are choices, and both would move if the ring moved.</summary>
+      <p class="prose">It stops 54 &Aring; from the central axis, which sets the outer face of every pocket, and it cuts the resin into six wedges, which sets where one pocket ends and the next begins. Neither can be used to ask whether a pocket survived a change of shape, so the cast has to stop depending on them.</p>
+    </details>
+    <details class="point">
+      <summary>Casting again takes both choices out, and the same rule then runs on three structures.</summary>
+      <p class="prose">The resin ends where a 15 &Aring; sphere rolled over the protein stops, so the boundary follows whatever protein it is given, and the resin divides where it narrows, so a pocket ends where the space itself pinches. The three structures are the closed double hexamer, the same double hexamer with DDK bound, and the activated helicase. The pockets this produces are numbered differently from the 475 above, because the division is different.</p>
+    </details>
+    <details class="point">
+      <summary>A pocket needs a name that survives movement, and the amino acids lining it carry one.</summary>
+      <p class="prose">Positions shift and shapes change, so neither can hold a name. A residue keeps its number whatever the protein does. So a pocket is named by its lining, and a pocket that splits in two shows up as one lining set arriving in two pieces.</p>
+    </details>
+    <details class="point">
+      <summary>Measured that way, pockets hold: one changes as much between two states as between two solutions of the same state.</summary>
+      <p class="prose">Carrying a pocket&rsquo;s lining into another structure and measuring the resin facing those same residues gives a median change of 1.12-fold, into the kinase-bound form and into the helicase alike, and no pocket disappears. The method&rsquo;s own error is the same size: the closed double hexamer was solved twice, and 95% of its pockets agree within 1.57-fold between the two. Pockets divide and join about as often between those two solutions as between a state and the helicase, 52 groups against 57, so a division is not evidence that the machine moved. Nine pockets do change beyond that error, and the browser marks them, though a cutoff set at the 95th percentile lets about one unchanged pocket in twenty through.</p>
+    </details>
     <p class="prose">Three short steps below explain how to read one pocket, and the last opens the full set.</p>
     <div id="browser"></div>
-    <p class="prose">The map survives the change of state. The readings taken off the first one do not. The first cast carried every partner protein onto the single closed structure, which puts Cdc45 and GINS 5 to 7 Å from where their own structure puts them, and 12 of the 41 partner and pocket pairs measured that way are lined by no residue the partner actually touches. The pockets were close to right and the partners in them were not, which is the kind of error a single snapshot hides: nothing in that map looked wrong.</p>
-    <p class="prose">Casting each structure on its own also shows something the single map could not hold. The kinase DDK is one copy of two proteins, and in its structure Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across the interface to Mcm2 of the other. On a map of one ring there is nowhere to put that contact. The double hexamer is symmetric about the interface, so an equivalent site lies on the opposite pair of subunits, and nothing here says that only one copy of a partner binds.</p>
-    <p class="prose">That leaves the question a map of cavities is built to answer: can it tell a place where a protein binds from an ordinary dent? Nineteen pockets across the three structures hold part of a partner protein. The other 443 hold none. If something about a binding pocket can be measured, those nineteen should stand apart from the rest on it. Four separate ideas about what that something might be were tested.</p>
-    <ul class="prose prose-list">
-      <li><strong>What the wall is made of.</strong> The amino acids lining the nineteen hold the same mix of water-loving and water-fearing, acidic and basic, as the lining of every other pocket.</li>
-      <li><strong>Whether evolution has protected that wall.</strong> A spot that matters tends to stay the same in related species. Reading the same six proteins in 508 fungi, one from each genus, puts the lining of the nineteen no higher than the rest. It sits slightly lower, and that follows from where the nineteen are: seventeen of them lie in the half of the protein that is less protected everywhere.</li>
-      <li><strong>Whether the pocket keeps its shape while the machine moves.</strong> The eleven pockets a partner reaches in the helicase do change less than the other 150, 1.07-fold against 1.17-fold. They are also the big ones, and a big pocket changes less whether or not anything sits in it. Set against unoccupied pockets of the same size, the difference is gone.</li>
-      <li><strong>The shape itself.</strong> Eleven measurements of every pocket: how much space it holds, how deep it runs, how wide a ball will fit inside it, how much of its wall faces open water, how round or how flat it is. None of them picks the nineteen out. The smallest of the nineteen holds 149 cubic &Aring;ngstr&ouml;ms and the largest 12,010, about five water molecules&rsquo; worth of space up to four hundred, against 100 to 19,880 for all 462 pockets.</li>
-    </ul>
-    <p class="prose">One of the four nearly held. The eleven shape measurements, used together, sorted the nineteen above chance. Then the nineteen stopped being nineteen. The six partner proteins sit in three places on the machine, and each one covers a patch of touching pockets that share their walls: eleven under Cdc45 and GINS on the helicase, five under DDK on one ring, and three where Dbf4 reaches across to the other ring. Neighbouring pockets are not separate evidence, so the three patches are three examples. Scored that way the result sits a little above what patches of pockets drawn at random give, on three examples, with no rule in it that could be written down and applied to a new pocket. Counting the nineteen one by one gives a stronger number in every one of these tests, and it is the wrong count.</p>
+    <details class="point">
+      <summary>The map survives the change of state. The readings taken off the first one do not.</summary>
+      <p class="prose">The first cast carried every partner protein onto the single closed structure, which puts Cdc45 and GINS 5 to 7 &Aring; from where their own structure puts them, and 12 of the 41 partner and pocket pairs measured that way are lined by no residue the partner actually touches. The pockets were close to right and the partners in them were not, which is the kind of error a single snapshot hides: nothing in that map looked wrong.</p>
+    </details>
+    <details class="point">
+      <summary>Casting each structure on its own catches a contact that a map of one ring has nowhere to put.</summary>
+      <p class="prose">The kinase DDK is one copy of two proteins. In its structure Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across the interface to Mcm2 of the other. The double hexamer is symmetric about that interface, so an equivalent site lies on the opposite pair of subunits, and nothing here says that only one copy of a partner binds.</p>
+    </details>
+    <details class="point">
+      <summary>Four ways of telling a binding pocket from an ordinary dent, and none of them works.</summary>
+      <p class="prose">Nineteen pockets across the three structures hold part of a partner protein. The other 443 hold none. If something about a binding pocket can be measured, those nineteen should stand apart from the rest on it.</p>
+    </details>
+    <details class="point sub-point">
+      <summary>What the wall is made of.</summary>
+      <p class="prose">The amino acids lining the nineteen hold the same mix of water-loving and water-fearing, acidic and basic, as the lining of every other pocket.</p>
+    </details>
+    <details class="point sub-point">
+      <summary>Whether evolution has protected that wall.</summary>
+      <p class="prose">A spot that matters tends to stay the same in related species. Reading the same six proteins in 508 fungi, one from each genus, puts the lining of the nineteen no higher than the rest. It sits slightly lower, and that follows from where the nineteen are: seventeen of them lie in the half of the protein that is less protected everywhere.</p>
+    </details>
+    <details class="point sub-point">
+      <summary>Whether the pocket keeps its shape while the machine moves.</summary>
+      <p class="prose">The eleven pockets a partner reaches in the helicase do change less than the other 150, 1.07-fold against 1.17-fold. They are also the big ones, and a big pocket changes less whether or not anything sits in it. Set against unoccupied pockets of the same size, the difference is gone.</p>
+    </details>
+    <details class="point sub-point">
+      <summary>The shape itself.</summary>
+      <p class="prose">Eleven measurements of every pocket: how much space it holds, how deep it runs, how wide a ball will fit inside it, how much of its wall faces open water, how round or how flat it is. None of them picks the nineteen out. The smallest of the nineteen holds 149 cubic &Aring;ngstr&ouml;ms and the largest 12,010, about five water molecules&rsquo; worth of space up to four hundred, against 100 to 19,880 for all 462 pockets.</p>
+    </details>
+    <details class="point">
+      <summary>One of the four nearly held, until the nineteen pockets turned out to be three cases.</summary>
+      <p class="prose">The eleven shape measurements, used together, sorted the nineteen above chance. Then the six partner proteins turned out to sit in three places on the machine, each one covering a patch of touching pockets that share their walls: eleven under Cdc45 and GINS on the helicase, five under DDK on one ring, and three where Dbf4 reaches across to the other ring. Neighbouring pockets are not separate evidence, so the three patches are three examples. Scored that way the result sits a little above what patches of pockets drawn at random give, on three examples, with no rule in it that could be written down and applied to a new pocket. Counting the nineteen one by one gives a stronger number in every one of these tests, and it is the wrong count.</p>
+    </details>
     <h3>Back to the question in step 3</h3>
-    <p class="prose">Step 3 asked where CST touches MCM, from a two-hybrid result naming Mcm2 and Mcm5. Each of those four properties was a route to that question that needed no structure of CST at all: a property shared by occupied pockets would have pointed at the unoccupied pockets on those two subunits. All four are closed.</p>
-    <p class="prose">What the map holds up for is narrower and does not depend on telling a binding pocket from a dent.</p>
+    <details class="point">
+      <summary>Step 3 asked where CST touches MCM, and all four routes to that answer are closed.</summary>
+      <p class="prose">The question came from a two-hybrid result naming Mcm2 and Mcm5. Each of those four properties was a route to it that needed no structure of CST at all: a property shared by occupied pockets would have pointed at the unoccupied pockets on those two subunits.</p>
+    </details>
+    <p class="prose point-plain"><strong>What the map gives does not depend on telling a binding pocket from a dent.</strong></p>
     <ul class="prose prose-list">
       <li>A surface map that survives the machine changing shape, where every pocket keeps its name across the three structures and none disappears.</li>
       <li>A reason to distrust a map drawn on one structure. 12 of the 41 partner and pocket pairs read off the first cast are lined by no residue the partner actually touches.</li>
       <li>A contact one ring cannot show: Dbf4 reaching across the interface to the second hexamer.</li>
       <li>For CST, an address. 59 pockets on Mcm2 and Mcm5, each with the residues lining it named, which is a list of residues to mutate and not a prediction of where CST binds.</li>
     </ul>
-    <p class="prose">What is left needs the laboratory. There is no solved structure of any budding yeast CST trimer and none of Ten1 at all, so even the shape of the thing that would bind is a prediction. Nothing published separates a direct contact from one bridged through a third protein, and two candidate bridges have evidence of their own: polymerase alpha, which binds both Cdc13 and Stn1, and Ctf4. Settling it would take purified Stn1 with an Mcm subunit, or crosslinking mass spectrometry on the complex, and even a positive result would name a subunit and not a surface. The pockets on Mcm2 and Mcm5 are where to look once there is something to look with.</p>
-    <p class="prose">A cast is a map of cavities. A cavity is a place a protein can sit, which is not the same as a place one does.</p>
+    <details class="point">
+      <summary>Settling where CST touches MCM now needs the laboratory.</summary>
+      <p class="prose">There is no solved structure of any budding yeast CST trimer and none of Ten1 at all, so even the shape of the thing that would bind is a prediction. Nothing published separates a direct contact from one bridged through a third protein, and two candidate bridges have evidence of their own: polymerase alpha, which binds both Cdc13 and Stn1, and Ctf4. Settling it would take purified Stn1 with an Mcm subunit, or crosslinking mass spectrometry on the complex, and even a positive result would name a subunit and not a surface. The pockets on Mcm2 and Mcm5 are where to look once there is something to look with.</p>
+    </details>
+    <p class="prose cast-last">A cast is a map of cavities. A cavity is a place a protein can sit, which is not the same as a place one does.</p>
   </section>
   <section class="cast-notes">
     <div>
       <h2>Where the shapes come from</h2>
-      <p class="prose">The animation is PDB entry 5BK4, a structure of the yeast proteins. Its surface, the cast and the 475 pockets are drawn on a 1 Å grid, the cast on a 2 Å grid, and the castle nuts are a drawing scaled to the size of the double hexamer. That cast covers one ring out to 54 Å from the central axis, so about a third of the ring&rsquo;s atoms lie outside it and the hollows around them are missing. The channel is redrawn as the space the outer cast leaves open inside the rings.</p>
-      <p class="prose">The second cast runs on three structures: 5BK4, the closed double hexamer, which gives 165 pockets; 7P5Z, the same double hexamer with DDK bound, which gives 150, that is 147 on its first ring and the three on the second ring that Dbf4 reaches; and 3JC5, the activated helicase, which gives 172. The resin is the space a 1.4 Å water molecule can cover coming in from outside, with every protein atom a sphere of 1.7 Å, and it ends where a 15 Å sphere rolled over the protein stops. A water molecule is about 3 Å across, so that rolling sphere is the size of a small protein domain. The radius is still a choice: at 15 Å the resin comes within 2 Å of 81% of the Cdc45 atoms that touch MCM, against 61% at 8 Å.</p>
-      <p class="prose">Pockets are matched by their lining residues, and a match is counted when each pocket is the other&rsquo;s best. That holds for 71% of pockets between the two closed structures and 65% between the closed double hexamer and the helicase. Each partner is drawn on the ring it was solved with: Cdc45, PSF1, PSF2 and PSF3 on 3JC5, and Cdc7 and Dbf4 on 7P5Z.</p>
+      <details class="point">
+        <summary>The animation is one structure, PDB entry 5BK4, and its cast covers one ring out to 54 &Aring;.</summary>
+        <p class="prose">The surface, the cast and the 475 pockets are drawn on a 1 &Aring; grid, the cast on a 2 &Aring; grid, and the castle nuts are a drawing scaled to the size of the double hexamer. About a third of that ring&rsquo;s atoms lie outside the cast, and the hollows around them are missing. The channel is redrawn as the space the outer cast leaves open inside the rings.</p>
+      </details>
+      <details class="point">
+        <summary>The second cast runs on three structures under one rule, and the rule has a radius in it.</summary>
+        <p class="prose">5BK4, the closed double hexamer, gives 165 pockets; 7P5Z, the same double hexamer with DDK bound, gives 150, that is 147 on its first ring and the three on the second ring that Dbf4 reaches; and 3JC5, the activated helicase, gives 172. The resin is the space a 1.4 &Aring; water molecule can cover coming in from outside, with every protein atom a sphere of 1.7 &Aring;, and it ends where a 15 &Aring; sphere rolled over the protein stops. A water molecule is about 3 &Aring; across, so that rolling sphere is the size of a small protein domain. The radius is a choice: at 15 &Aring; the resin comes within 2 &Aring; of 81% of the Cdc45 atoms that touch MCM, against 61% at 8 &Aring;.</p>
+      </details>
+      <details class="point">
+        <summary>Pockets are matched between structures by their lining residues, and most of them match.</summary>
+        <p class="prose">A match is counted when each pocket is the other&rsquo;s best. That holds for 71% of pockets between the two closed structures and 65% between the closed double hexamer and the helicase. Each partner is drawn on the ring it was solved with: Cdc45, PSF1, PSF2 and PSF3 on 3JC5, and Cdc7 and Dbf4 on 7P5Z.</p>
+      </details>
     </div>
     <div>
       <h2>What the method cannot do</h2>
-      <p class="prose">The pockets were separated by shape alone, so a pocket with no partner in it has not been tested for binding, and a pocket with a partner in it may contribute little to holding that partner on.</p>
-      <p class="prose">Each structure is one still picture, and three of them are three still pictures and not a path between them. A difference between two of them is also a difference between two reconstructions, and there is one structure of the helicase here, at 4.7 Å.</p>
-      <p class="prose">The surface coloring reads from the amino acid nearest each point, counting every heavy atom and no hydrogens, and a residue can face a pocket without doing anything there. An atom counts as inside a pocket when it lies within 2 Å of that pocket&rsquo;s resin.</p>
-      <p class="prose">Cdt1 is left out. Its structure, 5XF8, carries about five atoms per residue and no side chains, and removing the side chains from the closed double hexamer alone loses more pockets than the change of state does. CST has no structure with Mcm2-7 in any organism, so no position is shown for it.</p>
+      <details class="point">
+        <summary>A pocket with no partner in it has not been tested for binding.</summary>
+        <p class="prose">The pockets were separated by shape alone. A pocket with no partner may hold one nobody has solved a structure for, and a pocket with a partner in it may contribute little to holding that partner on.</p>
+      </details>
+      <details class="point">
+        <summary>Three structures are three still pictures and not a path between them.</summary>
+        <p class="prose">A difference between two of them is also a difference between two reconstructions, and there is one structure of the helicase here, at 4.7 &Aring;.</p>
+      </details>
+      <details class="point">
+        <summary>The coloring reads from the nearest amino acid, which can face a pocket without doing anything there.</summary>
+        <p class="prose">It counts every heavy atom and no hydrogens. An atom counts as inside a pocket when it lies within 2 &Aring; of that pocket&rsquo;s resin.</p>
+      </details>
+      <details class="point">
+        <summary>Cdt1 and CST are left out, for different reasons.</summary>
+        <p class="prose">The structure of Cdt1 on the ring, 5XF8, carries about five atoms per residue and no side chains, and removing the side chains from the closed double hexamer alone loses more pockets than the change of state does. CST has no structure with Mcm2-7 in any organism, so no position is shown for it.</p>
+      </details>
     </div>
     <p class="cast-sources">This grew out of my dissertation work: Navarro A. <a href="https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf" target="_blank" rel="noopener">QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins</a>. PhD dissertation, University of California, Riverside, 2026; the two-hybrid screen is Chapter 6. Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. Structures in the Protein Data Bank: <a href="https://www.rcsb.org/structure/5BK4" target="_blank" rel="noopener">5BK4</a>, <a href="https://www.rcsb.org/structure/7P5Z" target="_blank" rel="noopener">7P5Z</a>, <a href="https://www.rcsb.org/structure/3JC5" target="_blank" rel="noopener">3JC5</a> and <a href="https://www.rcsb.org/structure/5XF8" target="_blank" rel="noopener">5XF8</a>.</p>
   </section>
