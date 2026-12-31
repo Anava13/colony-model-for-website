@@ -4,7 +4,7 @@
 const GUIDE = [
   { label: 'A pocket', entry: '5BK4', id: 'M3-001', partner: null,
     title: 'A pocket is the space inside a hollow',
-    text: 'The colored shape is M3-001, the largest pocket of the closed double hexamer at 23,071 Å³. A water molecule takes about 30 Å³, so that is room for some 770 of them. It is the resin that filled one hollow of the ring, so a dent on its inner side matches a bulge on the protein. The left picture shows where it sits on the ring, and the right picture shows it in the gray protein wall it was cast against, with the protein in front of it cut away.' },
+    text: 'The colored shape is M3-001, the largest pocket of the closed double hexamer at 23,071 Å³. A water molecule takes about 30 Å³, so that is room for some 770 of them. It is the resin that filled one hollow of the ring, so a dent on its inner side matches a bulge on the protein. The left picture shows where it sits on the ring, and the right picture shows the cast alone at a larger scale, with a bar for 10 Å.' },
   { label: 'Where it ends', entry: '5BK4', id: 'M2-010', partner: null,
     title: 'The resin ends where a sphere stops rolling',
     text: 'A surface cast has no natural outer limit, so this one ends where a 15 Å sphere rolling over the protein can no longer pass. A fifth of the surface of M2-010 is that outer face, drawn pale under any coloring, and none of it carries the shape of the protein. One pocket ends and the next begins where the resin narrows, which is a feature of the resin and not a line drawn through it.' },

@@ -8,8 +8,7 @@ import { CLASSES, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
 const THUMB_SPAN = 54, THUMB_PIXELS = 168;      // Angstroms across every thumbnail, so sizes compare
-const GRAY = '#c9d0db', WALL = '#c3c9d1', PARTNER = '#3f57b8';   // glass ring, protein wall, partner protein
-const WALL_REACH = 1.5;        // how far around a pocket its protein wall is shown, in pocket radii
+const GRAY = '#c9d0db', PARTNER = '#3f57b8';   // the ring drawn as glass, and a partner protein
 
 const VERTEX = `
 in float lining; in float touched;
@@ -176,25 +175,15 @@ function createPocketStage(canvas, files, colors) {
 
     function showPocket() {
       // VIEW: The pocket against the piece of protein it sits on, so the two read apart (TERMINAL)
-      const toReader = close.position.clone().sub(chosen.center).normalize();
-      const front = chosen.center.clone().addScaledVector(toReader, chosen.reach * 0.2);
-      chains.forEach(chain => {
-        chain.group.visible = chain.entry === entry && chain.center.distanceTo(chosen.center) < chain.reach + chosen.reach * WALL_REACH;
-        paint(chain, WALL, 1, 0);               // opaque and gray: the protein, beside the colored cast of the space
-        chain.uniforms.uNear.value.copy(chosen.center);
-        chain.uniforms.uNearReach.value = chosen.reach * WALL_REACH;
-        chain.uniforms.uBehindAt.value.copy(front);     // everything nearer the reader than the pocket is cut away
-        chain.uniforms.uBehindDir.value.copy(toReader);
-        chain.uniforms.uBehindOn.value = 1;
-      });
+      chains.forEach(chain => { chain.group.visible = false; chain.uniforms.uBehindOn.value = 0; });
       pockets.forEach(part => { part.group.visible = part === chosen; });
       paint(chosen, colors[subunit], 1, 0);
-      inFront(chosen, true);              // the cast sits in the dent, so the wall must not hide it
+      inFront(chosen, true);              // the cast is the subject here: the partner's glass never hides it
       partners.filter(part => part.name === partner).forEach(part => {
-        paint(part, PARTNER, 0.45, 0.45);   // blue and glassy: neither the gray protein nor the colored cast
+        paint(part, PARTNER, 0.38, 0.45);   // blue glass over the cast, which is drawn in front of it
         part.uniforms.uNear.value.copy(chosen.center);
         part.uniforms.uNearReach.value = chosen.reach * 1.05;
-        inFront(part, true);
+        inFront(part, false);
       });
     }
 
