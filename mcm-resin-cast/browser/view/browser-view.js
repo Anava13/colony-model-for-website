@@ -239,7 +239,7 @@ function showFeatureFacts(page, feature, found, entries, colors, actions) {
     // MODEL: What is said of the side channel (TERMINAL)
     return {
       title: 'The side channel',
-      place: `The space between the two tiers of ring 1 in the ${titleOf(found.entry)}. All six subunits line it.`,
+      place: `The space between the two tiers of ring 1 in the ${titleOf(found.entry)}. All six subunits line it. Papers use the name for the openings between the tiers, which are only part of this space.`,
       sizes: [['Way round the ring', `${found.arc}° of 360°`, [
         `The longest stretch that a ball of 5 Å radius fills without a break covers ${found.unbroken}°. The channel narrows between the stretches.`]],
       ['Volume', `${number(found.volume)} Å³`, [
