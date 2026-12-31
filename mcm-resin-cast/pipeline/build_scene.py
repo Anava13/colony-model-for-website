@@ -3,7 +3,7 @@
     python build_scene.py --structure <5bk4.cif> --mold <mcm_external_mold_spheres.mrc>
                           --pockets ../data/pockets.npz --out ../data/scene.bin.gz
 
-The file holds one mesh per Mcm chain, one per pocket, the central channel, and
+The file holds one mesh per Mcm chain, one for the DNA, one per pocket, the central channel, and
 a 2 Angstrom map of the space the resin can't enter. Coordinates are centered on
 the cylinder used for the cast. No atom coordinates are included.
 
@@ -26,6 +26,7 @@ CENTER = np.array([139.3, 139.2, 132.3])  # axis and middle of the casting cylin
 RADIUS, HALF_HEIGHT = 88.75, 115.8
 ATOM_RADIUS = 2.5        # Angstroms, atom center to protein surface
 CHAIN_TRIANGLES = 6000
+DNA_CHAINS = ("S", "O")
 UNIT = 0.01              # Angstroms per stored coordinate step
 
 
@@ -92,7 +93,7 @@ def main():
         return channel, map_closed_space(channel)
 
     def build_meshes(chains, voxels, origin, channel):
-        """SUB-CONTROLLER: One mesh per chain, pocket and channel"""
+        """SUB-CONTROLLER: One mesh per chain, pocket, the DNA and the channel"""
 
         def surface_chain(atoms):
             """MODEL: Distance field of one chain on a 1 Angstrom grid, negated so inside is high (TERMINAL)"""
@@ -129,6 +130,8 @@ def main():
                 field, corner = surface_chain(chains[name]["xyz"])
                 parts.append(({"kind": "chain", "ring": ring, "subunit": int(subunit)},
                               mesh_field(field, corner, -ATOM_RADIUS, CHAIN_TRIANGLES)))
+        field, corner = surface_chain(np.vstack([chains[name]["xyz"] for name in DNA_CHAINS]))
+        parts.append(({"kind": "dna"}, mesh_field(field, corner, -ATOM_RADIUS, CHAIN_TRIANGLES)))
         for subunit, number in np.unique(voxels[:, :2], axis=0):
             chosen = voxels[(voxels[:, 0] == subunit) & (voxels[:, 1] == number), 2:]
             field, corner, level = smooth_voxels(chosen)

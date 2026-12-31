@@ -2,10 +2,10 @@
    reader's actions to the timeline and the stage. */
 
 import { CHAPTERS, SUBUNIT_COLORS } from '../model/chapters.js';
-import { DURATION, sceneAt, chapterAt } from '../model/timeline.js';
+import { DURATION, sceneAt, chapterAt, readingPause } from '../model/timeline.js';
 import { loadSceneFile } from '../model/scene-file.js';
 import { createStage } from '../view/stage-view.js';
-import { buildPlayer, showChapter, showTime, showMessage } from '../view/player-view.js';
+import { buildPlayer, showChapter, showTime, showLabels, showMessage } from '../view/player-view.js';
 
 const DATA_URL = new URL('../../data/scene.bin.gz', import.meta.url);
 const SETTLE = 0.05;             // seconds before a chapter's end where it comes to rest
@@ -13,7 +13,7 @@ const SETTLE = 0.05;             // seconds before a chapter's end where it come
 async function startAnimation(root) {
   // CONTROLLER: Build the player, load the stage, then wire up the reader's controls
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, slow: 0, last: 0 };
+  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, slow: 0, last: 0 };
   const player = buildPlayer(root, CHAPTERS, DURATION, {
     onPlay: togglePlay,
     onChapter: goToChapter,
@@ -45,7 +45,9 @@ async function startAnimation(root) {
     const chapter = chapterAt(state.time);
     if (chapter !== state.chapter) { state.chapter = chapter; showChapter(player, CHAPTERS, chapter); }
     showTime(player, state.time, state.playing, state.time >= DURATION);
-    if (stage) stage.draw(sceneAt(state.time), state.turn);
+    if (!stage) return;
+    const scene = sceneAt(state.time);
+    showLabels(player, stage.draw(scene, state.turn), scene.labels, SUBUNIT_COLORS, scene.split);
   }
 
   function goToChapter(index) {
@@ -70,18 +72,34 @@ async function startAnimation(root) {
     const alreadyRunning = state.playing;
     state.playing = true;
     state.last = performance.now();
+    state.hold = 0;
+    refresh();
     if (!alreadyRunning) { fitStage(); requestAnimationFrame(tick); }
 
     function tick(now) {
       if (!state.playing) return;
       const gap = (now - state.last) / 1000;
       state.last = now;
-      state.time = Math.min(state.time + Math.min(gap, 0.1), state.stopAt);
+      advance(Math.min(gap, 0.1));
       if (state.time >= state.stopAt) state.playing = false;
       keepPace(gap);
       refresh();
       if (state.playing) requestAnimationFrame(tick);
       else fitStage();
+    }
+
+    function advance(step) {
+      // Hold at the end of each chapter long enough to read its caption, then go on
+      const end = CHAPTERS[state.chapter].end;
+      if (state.hold > 0) {
+        state.hold -= step;
+        if (state.hold <= 0) state.time = end;
+        return;
+      }
+      const next = Math.min(state.time + step, state.stopAt);
+      const pause = next >= end && end < state.stopAt ? readingPause(state.chapter) : 0;
+      state.hold = pause;
+      state.time = pause > 0 ? end - SETTLE : next;
     }
 
     function keepPace(gap) {

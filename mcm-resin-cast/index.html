@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCM Resin Cast | Alejandro Navarro</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="Mapping the surface of the Mcm2-7 double hexamer by filling the space around it, shown first with two castle nuts and resin.">
+<meta name="description" content="What the MCM double hexamer does, and how its surface was mapped by filling the space around it, shown beside two castle nuts in resin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
@@ -26,13 +26,16 @@
   <div id="animation"></div>
   <section class="cast-notes">
     <div>
-      <h2>What is real here</h2>
-      <p class="prose">The protein, its cast and the pockets are drawn from the analysis of PDB entry 5BK4, at 1 Å for the pockets and 2 Å for the cast. The castle nuts are an illustration, scaled to the same size. Resin is a metaphor for the empty space around the protein, and nothing was physically cast.</p>
+      <h2>Where the shapes come from</h2>
+      <p class="prose">The protein surface, the cast, and the pockets were computed from PDB entry 5BK4. The pockets are drawn on a 1 Å grid and the cast on a 2 Å grid. The castle nuts are a drawing, scaled to the size of the double hexamer.</p>
+      <p class="prose">The pockets cover one ring, out to 54 Å from the central axis. About a third of that ring’s atoms lie outside the trimmed cylinder, so the dents around those atoms are missing from the map.</p>
     </div>
     <div>
-      <h2>Where the work stops</h2>
-      <p class="prose">The result is a map of the surface of one ring, within 54 Å of its axis. About a third of that ring’s atoms extend past the trimmed cylinder, so dents out there are not in the map. The map also does not say which pockets matter. Fitting a partner’s surface into a pocket like a puzzle piece would not settle that, because proteins change shape when they meet. Going further would take docking that lets both proteins move, then an experiment, such as changing residues in a candidate pocket and measuring whether binding changes.</p>
+      <h2>From a pocket to a binding site</h2>
+      <p class="prose">The map gives the shape and position of each pocket. One way to use it would be to search CST for a surface that fits a pocket near Mcm2 or Mcm5, like a puzzle piece. Proteins change shape when they bind, though, so a good fit between two rigid shapes would be weak evidence of binding, and a poor fit would not rule it out.</p>
+      <p class="prose">Testing a pocket would take docking that lets both proteins move, followed by binding measurements on versions of MCM with the pocket’s residues changed.</p>
     </div>
+    <p class="cast-sources">Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. The two-hybrid screen is in Chapter 6 of my dissertation.</p>
   </section>
 </main>
 <script type="module">

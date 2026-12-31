@@ -1,31 +1,41 @@
-/* Animation model: turns a time into the state of the scene. */
+/* Animation model: turns a time into the state of both pictures. */
 
-import { CHAPTERS, TRACKS, CUT_TURNS, PROTEIN_START } from './chapters.js';
+import { CHAPTERS, SHARED, NUTS, MCM, LABELS } from './chapters.js';
 
 const DURATION = CHAPTERS[CHAPTERS.length - 1].end;
 
 function sceneAt(time) {
   // MODEL: Every track's value at one time (TERMINAL)
-  const scene = { showsProtein: time >= PROTEIN_START, cutTurn: 0 };
-  for (const name in TRACKS) {
-    const keys = TRACKS[name];
-    const next = keys.findIndex(key => key[0] > time);
-    if (next === 0) scene[name] = keys[0][1];
-    else if (next === -1) scene[name] = keys[keys.length - 1][1];
-    else {
-      const [t0, v0] = keys[next - 1], [t1, v1] = keys[next];
-      const x = (time - t0) / (t1 - t0);
-      scene[name] = v0 + (v1 - v0) * x * x * (3 - 2 * x);
+  const [shared, nuts, mcm] = [SHARED, NUTS, MCM].map(tracks => {
+    const values = {};
+    for (const name in tracks) {
+      const keys = tracks[name];
+      const next = keys.findIndex(key => key[0] > time);
+      if (next === 0) values[name] = keys[0][1];
+      else if (next === -1) values[name] = keys[keys.length - 1][1];
+      else {
+        const [t0, v0] = keys[next - 1], [t1, v1] = keys[next];
+        const x = (time - t0) / (t1 - t0);
+        values[name] = v0 + (v1 - v0) * x * x * (3 - 2 * x);
+      }
     }
-  }
-  CUT_TURNS.forEach(([start, turn]) => { if (time >= start) scene.cutTurn = turn; });
-  return scene;
+    return values;
+  });
+  const labels = LABELS.find(group => time >= group.start && time < group.end);
+  return { ...shared, nuts, mcm, labels: labels ? labels.subunits : [] };
 }
 
 function chapterAt(time) {
-  // MODEL: Index of the chapter playing at one time (TERMINAL)
+  // MODEL: Index of the step playing at one time (TERMINAL)
   const index = CHAPTERS.findIndex(chapter => time < chapter.end);
   return index === -1 ? CHAPTERS.length - 1 : index;
 }
 
-export { DURATION, sceneAt, chapterAt };
+function readingPause(index) {
+  // MODEL: Seconds to hold a step's last frame so its caption can be read (TERMINAL)
+  const chapter = CHAPTERS[index];
+  const words = `${chapter.title} ${chapter.text}`.split(/\s+/).length;
+  return Math.max(0, words * 0.27 - (chapter.end - chapter.start));
+}
+
+export { DURATION, sceneAt, chapterAt, readingPause };

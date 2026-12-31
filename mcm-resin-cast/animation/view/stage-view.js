@@ -1,72 +1,120 @@
 /* Animation view: draws one state of the scene on a canvas with three.js.
 
    createStage is the only entry point. It builds the GPU objects once and
-   returns draw(scene, turn) and resize(). It holds no timing or page state. */
+   returns draw(scene, turn) and resize(). draw reports where each subunit is
+   on the canvas, so the page can label it. It holds no timing or page state. */
 
 import * as THREE from '../../vendor/three.module.min.js';
 import { MESH_VERTEX, MESH_FRAGMENT, CAST_VERTEX, CAST_FRAGMENT } from './shaders.js';
 
-const SPREAD = 34;               // Angstroms the pockets move out at the end
-const HALF_HEIGHT = 134, HALF_WIDTH = 104, FIELD_OF_VIEW = 26;
+const POCKET_SPREAD = 34, NUT_SPREAD = 20;   // Angstroms the pieces move out at the end
+const DNA_TRAVEL = 330;                      // Angstroms the DNA slides out of the channel
+const HALF_HEIGHT = 130, HALF_WIDTH = 104, FIELD_OF_VIEW = 26;
 
 function createStage(canvas, sceneFile, colors) {
   // CONTROLLER: Build the scene, then hand back the functions that draw it
   THREE.ColorManagement.enabled = false;
   const renderer = createRenderer();
+  const canvasSize = { width: 1, height: 1, density: 1 };
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 100, 3000);
   const closed = createClosedMap();
   const protein = createLayer(collectProtein(), closed, 0.75);
   const pockets = createLayer(collectPockets(), closed, 0);
+  const centers = collectCenters();
   const cast = createCast(closed, collectSectors());
   return { draw, resize };
 
   function draw(scene, turn) {
-    // SUB-CONTROLLER: Place the camera, draw the solid layers, then the cast over them
-    placeCamera();
-    if (scene.protein > 0 || scene.ghost > 0) drawLayer(protein, 0);
-    if (scene.pockets > 0) drawLayer(pockets, scene.spread * SPREAD);
-    drawCast();
+    // SUB-CONTROLLER: MCM fills the canvas, or the right half once the castle nuts share it
+    const { width, height } = canvasSize;
+    const edge = Math.round(scene.split * width / 2);
+    const mcm = { x: edge, width: width - edge, height };
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    placeCamera(mcm);
+    if (scene.mcm.object > 0 || scene.mcm.ghost > 0) drawLayer(protein, mcm, scene.mcm.dna * DNA_TRAVEL);
+    if (scene.mcm.pockets > 0) drawLayer(pockets, mcm, scene.mcm.spread * POCKET_SPREAD);
+    drawCast(mcm, scene.mcm, true);
+    const places = locateSubunits(mcm);
+    if (scene.nuts.object > 0 || scene.nuts.resin > 0) {
+      const half = Math.round(width / 2);
+      const nuts = { x: edge - half, width: half, height };   // slides in as MCM moves over
+      placeCamera(nuts);
+      drawCast(nuts, scene.nuts, false);
+    }
+    return places;
 
-    function placeCamera() {
-      // VIEW: Fit the cylinder in the frame, then turn around it (TERMINAL)
+    function placeCamera(panel) {
+      // VIEW: Fit the cylinder in the panel, then turn around it (TERMINAL)
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
+      camera.aspect = panel.width / panel.height;
+      camera.updateProjectionMatrix();
       const distance = Math.max(HALF_HEIGHT / slope, HALF_WIDTH / (slope * camera.aspect)) + 70;
       const yaw = scene.yaw + turn.yaw;
-      const pitch = Math.max(-1.3, Math.min(1.3, scene.pitch + turn.pitch));
+      const pitch = Math.max(-1.5, Math.min(1.5, scene.pitch + turn.pitch));
       camera.position.set(distance * Math.cos(pitch) * Math.cos(yaw), distance * Math.sin(pitch),
         distance * Math.cos(pitch) * Math.sin(yaw));
       camera.lookAt(0, 0, 0);
       camera.updateMatrixWorld();
     }
 
-    function drawLayer(layer, spread) {
+    function drawLayer(layer, panel, spread) {
       // VIEW: One set of meshes into its own color and depth textures (TERMINAL)
-      layer.material.uniforms.uSpread.value = spread;
+      const u = layer.material.uniforms;
+      u.uSpread.value = spread;
+      if (layer === protein) { u.uColor.value = scene.mcm.color; u.uFocus.value = scene.mcm.focus; }
+      layer.target.viewport.set(0, 0, panel.width * canvasSize.density, panel.height * canvasSize.density);
       renderer.setRenderTarget(layer.target);
       renderer.clear();
       renderer.render(layer.scene, camera);
     }
 
-    function drawCast() {
-      // VIEW: Resin, castle nuts and glass, with the solid layers behind them (TERMINAL)
+    function drawCast(panel, state, showsProtein) {
+      // VIEW: Resin, castle nuts and glass in one panel, with the solid layers behind them (TERMINAL)
       const u = cast.material.uniforms;
       u.uUnproject.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
       u.uEye.value.copy(camera.position);
-      u.uShowsProtein.value = scene.showsProtein;
-      for (const [uniform, track] of Object.entries({ uNut: 'nut', uProtein: 'protein', uGhost: 'ghost', uResin: 'resin',
-        uGlass: 'glass', uLevel: 'level', uFloor: 'floor', uRadius: 'radius', uStream: 'stream', uCut: 'cut',
-        uCutTurn: 'cutTurn', uSectors: 'sectors', uPockets: 'pockets' })) u[uniform].value = scene[track];
+      u.uShowsProtein.value = showsProtein;
+      u.uScale.value.set(panel.width / canvasSize.width, 1);
+      u.uNut.value = showsProtein ? 0 : state.object;
+      u.uProtein.value = showsProtein ? state.object : 0;
+      u.uGhost.value = showsProtein ? state.ghost : 0;
+      u.uPockets.value = showsProtein ? state.pockets : 0;
+      u.uSpread.value = showsProtein ? 0 : state.spread * NUT_SPREAD;
+      u.uGlass.value = scene.glass;
+      u.uStream.value = scene.stream;
+      u.uCut.value = scene.cut;
+      u.uResin.value = state.resin;
+      u.uLevel.value = state.level;
+      u.uFloor.value = state.floor;
+      u.uRadius.value = state.radius;
+      u.uSectors.value = state.sectors;
       renderer.setRenderTarget(null);
+      renderer.setViewport(panel.x, 0, panel.width, panel.height);
       renderer.render(cast.scene, camera);
+      renderer.setViewport(0, 0, canvasSize.width, canvasSize.height);
+    }
+
+    function locateSubunits(panel) {
+      // MODEL: Canvas position of each subunit, and whether it faces the reader (TERMINAL)
+      const toEye = camera.position.clone().normalize();
+      return centers.map(({ subunit, ring, center, outward }) => {
+        const point = center.clone().project(camera);
+        const endOn = Math.abs(toEye.y) > 0.8;
+        return {
+          subunit, ring,
+          x: panel.x + (point.x + 1) / 2 * panel.width, y: (1 - point.y) / 2 * panel.height,
+          faces: endOn ? center.y * toEye.y > 0 : outward.dot(toEye) > 0.45
+        };
+      });
     }
   }
 
   function resize(width, height, density) {
     // VIEW: Match the drawing buffers to the canvas (TERMINAL)
+    Object.assign(canvasSize, { width, height, density });
     renderer.setPixelRatio(density);
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
     [protein, pockets].forEach(layer => layer.target.setSize(Math.round(width * density), Math.round(height * density)));
   }
 
@@ -74,6 +122,7 @@ function createStage(canvas, sceneFile, colors) {
     // VIEW: The WebGL renderer; throws when the browser has no WebGL 2 (TERMINAL)
     const made = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     made.outputColorSpace = THREE.LinearSRGBColorSpace;   // the shaders already work in display color
+    made.autoClear = false;
     made.setClearColor(0xffffff, 1);
     return made;
   }
@@ -94,11 +143,24 @@ function createStage(canvas, sceneFile, colors) {
   }
 
   function collectProtein() {
-    // MODEL: Every chain in a pale tint of its subunit color (TERMINAL)
-    return sceneFile.parts.filter(part => part.kind === 'chain').map(part => ({
-      ...part, outward: [0, 0, 0],
-      tint: new THREE.Color('#c9d0dc').lerp(new THREE.Color(colors[part.subunit]), 0.13).toArray()
+    // MODEL: Every chain in its subunit color, and the DNA; focus marks Mcm2 and Mcm5 (TERMINAL)
+    return sceneFile.parts.filter(part => part.kind === 'chain' || part.kind === 'dna').map(part => ({
+      ...part, outward: part.kind === 'dna' ? [0, 1, 0] : [0, 0, 0],
+      focus: part.kind === 'dna' ? -1 : [2, 5].includes(part.subunit) ? 1 : 0,
+      tint: new THREE.Color(part.kind === 'dna' ? '#4a5468' : colors[part.subunit]).toArray()
     }));
+  }
+
+  function collectCenters() {
+    // MODEL: Middle of each chain and its direction from the axis, for the labels (TERMINAL)
+    return sceneFile.parts.filter(part => part.kind === 'chain').map(part => {
+      const center = new THREE.Vector3();
+      for (let i = 0; i < part.positions.length; i += 3) {
+        center.x += part.positions[i]; center.y += part.positions[i + 1]; center.z += part.positions[i + 2];
+      }
+      center.divideScalar(part.points);
+      return { subunit: part.subunit, ring: part.ring, center, outward: new THREE.Vector3(center.x, 0, center.z).normalize() };
+    });
   }
 
   function collectPockets() {
@@ -110,7 +172,7 @@ function createStage(canvas, sceneFile, colors) {
       const length = Math.hypot(x, z);
       outward[part.subunit] = [x / length, 0, z / length];
     });
-    return sceneFile.parts.filter(part => part.kind !== 'chain').map(part => ({
+    return sceneFile.parts.filter(part => part.kind === 'pocket' || part.kind === 'channel').map(part => ({
       ...part, outward: outward[part.subunit] || [0, 0, 0],
       tint: new THREE.Color(part.kind === 'channel' ? '#8a95a5' : colors[part.subunit])
         .offsetHSL(0, 0, part.pocket ? ((part.pocket * 7) % 5 - 2) * 0.028 : 0).toArray()
@@ -137,12 +199,14 @@ function createStage(canvas, sceneFile, colors) {
     const triangles = parts.reduce((sum, part) => sum + part.triangles, 0);
     const position = new Float32Array(points * 3), tint = new Float32Array(points * 3);
     const outward = new Float32Array(points * 3), index = new Uint32Array(triangles * 3);
+    const focus = new Float32Array(points);
     let point = 0, corner = 0;
     parts.forEach(part => {
       position.set(part.positions, point * 3);
       for (let i = 0; i < part.points; i++) {
         tint.set(part.tint, (point + i) * 3);
         outward.set(part.outward, (point + i) * 3);
+        focus[point + i] = part.focus || 0;
       }
       part.indices.forEach(value => { index[corner++] = value + point; });
       point += part.points;
@@ -151,11 +215,12 @@ function createStage(canvas, sceneFile, colors) {
     geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
     geometry.setAttribute('tint', new THREE.BufferAttribute(tint, 3));
     geometry.setAttribute('outward', new THREE.BufferAttribute(outward, 3));
+    geometry.setAttribute('focus', new THREE.BufferAttribute(focus, 1));
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
     geometry.computeVertexNormals();
     const material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: MESH_VERTEX, fragmentShader: MESH_FRAGMENT,
-      uniforms: { ...closedMap, uShade: { value: shade }, uSpread: { value: 0 } }
+      uniforms: { ...closedMap, uShade: { value: shade }, uSpread: { value: 0 }, uColor: { value: 1 }, uFocus: { value: 0 } }
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -170,9 +235,9 @@ function createStage(canvas, sceneFile, colors) {
       ...closedMap, uUnproject: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() },
       uProteinColor: { value: protein.target.texture }, uProteinDepth: { value: protein.target.depthTexture },
       uPocketColor: { value: pockets.target.texture }, uPocketDepth: { value: pockets.target.depthTexture },
-      uShowsProtein: { value: false }, uTints: { value: sectors.tints }, uSectorTurns: { value: sectors.directions }
+      uShowsProtein: { value: false }, uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: Math.PI }, uTints: { value: sectors.tints }, uSectorTurns: { value: sectors.directions }
     };
-    ['uNut', 'uProtein', 'uGhost', 'uResin', 'uGlass', 'uLevel', 'uFloor', 'uRadius', 'uStream', 'uCut', 'uCutTurn',
+    ['uNut', 'uProtein', 'uGhost', 'uResin', 'uGlass', 'uLevel', 'uFloor', 'uRadius', 'uStream', 'uCut', 'uSpread',
       'uSectors', 'uPockets'].forEach(name => { uniforms[name] = { value: 0 }; });
     const material = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: CAST_VERTEX, fragmentShader: CAST_FRAGMENT,

@@ -9,6 +9,8 @@ function buildPlayer(root, chapters, duration, actions) {
   }));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
+  const names = ['Castle nuts', 'MCM double hexamer'].map(text => el('p', { class: 'panel-name', text }));
+  const labels = Array.from({ length: 12 }, () => el('span', { class: 'subunit-label', 'aria-hidden': 'true' }));
   const title = el('h2', { class: 'step-title' });
   const text = el('p', { class: 'prose' });
   const play = el('button', { type: 'button', class: 'primary', text: 'Play', onclick: actions.onPlay });
@@ -21,7 +23,7 @@ function buildPlayer(root, chapters, duration, actions) {
     el('ol', { class: 'steps', 'aria-label': 'Parts of the animation', style: `--n:${chapters.length}` },
       steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'cast-stage' }, [
-      el('div', { class: 'cast-view' }, [canvas, message]),
+      el('div', { class: 'cast-view' }, [canvas, ...labels, el('div', { class: 'panel-names' }, names), message]),
       el('div', { class: 'cast-side' }, [
         el('div', { class: 'cast-caption', 'aria-live': 'polite' }, [title, text]),
         el('div', { class: 'cast-controls' }, [play, back, next]),
@@ -29,7 +31,7 @@ function buildPlayer(root, chapters, duration, actions) {
         el('p', { class: 'figure-caption', text: 'Drag the picture to turn it.' })
       ])
     ]));
-  return { steps, canvas, message, title, text, play, scrub, back, next };
+  return { steps, canvas, names, labels, message, title, text, play, scrub, back, next };
 }
 
 function showChapter(player, chapters, index) {
@@ -52,10 +54,25 @@ function showTime(player, time, playing, finished) {
   player.play.textContent = playing ? 'Pause' : finished ? 'Play again' : 'Play';
 }
 
+function showLabels(player, places, subunits, colors, split) {
+  // VIEW: Subunit labels on the protein, and the two panel names once both are on screen (TERMINAL)
+  player.labels.forEach((label, i) => {
+    const place = places[i];
+    const shown = place && place.faces && subunits.includes(place.subunit);
+    label.hidden = !shown;
+    if (!shown) return;
+    label.textContent = `Mcm${place.subunit}`;
+    label.style.borderColor = colors[place.subunit];
+    label.style.left = `${place.x}px`;
+    label.style.top = `${place.y}px`;
+  });
+  player.names.forEach(name => { name.style.opacity = Math.max(0, split * 4 - 3); });
+}
+
 function showMessage(player, text) {
   // VIEW: Text over the picture; an empty string hides it (TERMINAL)
   player.message.textContent = text;
   player.message.hidden = text === '';
 }
 
-export { buildPlayer, showChapter, showTime, showMessage };
+export { buildPlayer, showChapter, showTime, showLabels, showMessage };
