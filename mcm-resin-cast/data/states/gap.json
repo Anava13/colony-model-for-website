@@ -1,0 +1,198 @@
+{
+ "entry": "5BK4",
+ "volume": 36425,
+ "total": 54866,
+ "radius": 5.6,
+ "pocketed": {
+  "7P5Z": 77.0
+ },
+ "subunits": [
+  [
+   6,
+   41
+  ],
+  [
+   2,
+   38
+  ],
+  [
+   4,
+   17
+  ],
+  [
+   5,
+   4
+  ],
+  [
+   7,
+   0
+  ]
+ ],
+ "lining": [
+  "ARG 288 of Mcm2 on ring 2",
+  "ARG 288 of Mcm2 on ring 1",
+  "SER 337 of Mcm6 on ring 2",
+  "ARG 205 of Mcm2 on ring 2",
+  "CYS 352 of Mcm4 on ring 1",
+  "CYS 352 of Mcm4 on ring 2",
+  "SER 337 of Mcm6 on ring 1",
+  "ASN 202 of Mcm2 on ring 1"
+ ],
+ "residues": 212,
+ "classes": [
+  39,
+  19,
+  18,
+  23
+ ],
+ "pockets": [
+  {
+   "id": "R2-005",
+   "ring": 2,
+   "subunit": 6,
+   "pocket": 5,
+   "volume": 16556,
+   "share": 31.5,
+   "home": 6,
+   "cast": 5,
+   "lining": [
+    "ARG 205 of Mcm2 on ring 1",
+    "GLU 277 of Mcm2 on ring 1",
+    "CYS 333 of Mcm6 on ring 2",
+    "ARG 209 of Mcm2 on ring 1",
+    "ASP 105 of Mcm6 on ring 2",
+    "LYS 183 of Mcm6 on ring 2",
+    "ASN 350 of Mcm4 on ring 2",
+    "CYS 352 of Mcm4 on ring 2"
+   ],
+   "residues": 158,
+   "classes": [
+    41,
+    22,
+    14,
+    23
+   ],
+   "partners": {},
+   "states": {},
+   "rank": 1,
+   "of": 22
+  },
+  {
+   "id": "M6-006",
+   "ring": 1,
+   "subunit": 6,
+   "pocket": 6,
+   "volume": 8775,
+   "share": 14.9
+  },
+  {
+   "id": "R2-019",
+   "ring": 2,
+   "subunit": 2,
+   "pocket": 19,
+   "volume": 8328,
+   "share": 17.5,
+   "home": 2,
+   "cast": 19,
+   "lining": [
+    "GLU 277 of Mcm2 on ring 2",
+    "LEU 273 of Mcm2 on ring 2",
+    "ASN 377 of Mcm4 on ring 1",
+    "TYR 336 of Mcm2 on ring 2",
+    "PRO 350 of Mcm2 on ring 2",
+    "GLU 378 of Mcm4 on ring 1",
+    "ARG 205 of Mcm2 on ring 2",
+    "PHE 352 of Mcm2 on ring 2"
+   ],
+   "residues": 76,
+   "classes": [
+    47,
+    19,
+    16,
+    18
+   ],
+   "partners": {},
+   "states": {},
+   "rank": 2,
+   "of": 28
+  },
+  {
+   "id": "R2-027",
+   "ring": 2,
+   "subunit": 2,
+   "pocket": 27,
+   "volume": 6080,
+   "share": 10.8,
+   "home": 2,
+   "cast": 27,
+   "lining": [
+    "TYR 434 of Mcm2 on ring 2",
+    "LEU 346 of Mcm6 on ring 2",
+    "PRO 201 of Mcm2 on ring 2",
+    "THR 349 of Mcm6 on ring 2",
+    "SER 337 of Mcm6 on ring 1",
+    "GLU 266 of Mcm2 on ring 2",
+    "VAL 348 of Mcm6 on ring 2",
+    "ASN 347 of Mcm6 on ring 2"
+   ],
+   "residues": 94,
+   "classes": [
+    46,
+    28,
+    15,
+    10
+   ],
+   "partners": {},
+   "states": {},
+   "rank": 3,
+   "of": 28
+  },
+  {
+   "id": "M2-031",
+   "ring": 1,
+   "subunit": 2,
+   "pocket": 31,
+   "volume": 5552,
+   "share": 11.1
+  },
+  {
+   "id": "M5-016",
+   "ring": 1,
+   "subunit": 5,
+   "pocket": 16,
+   "volume": 5162,
+   "share": 7.7
+  },
+  {
+   "id": "R2-041",
+   "ring": 2,
+   "subunit": 5,
+   "pocket": 41,
+   "volume": 4413,
+   "share": 6.4,
+   "home": 5,
+   "cast": 41,
+   "lining": [
+    "ARG 370 of Mcm4 on ring 1",
+    "LYS 78 of Mcm5 on ring 2",
+    "ARG 424 of Mcm6 on ring 1",
+    "ASP 23 of Mcm5 on ring 2",
+    "ASP 21 of Mcm5 on ring 2",
+    "GLY 425 of Mcm6 on ring 1",
+    "SER 427 of Mcm6 on ring 1",
+    "LYS 379 of Mcm2 on ring 2"
+   ],
+   "residues": 64,
+   "classes": [
+    26,
+    19,
+    29,
+    26
+   ],
+   "partners": {},
+   "states": {},
+   "rank": 5,
+   "of": 30
+  }
+ ]
+}

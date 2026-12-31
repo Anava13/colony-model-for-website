@@ -47,7 +47,7 @@ class Casts(unittest.TestCase):
         self.assertEqual([coverage[entry]["Pocket_Percent"] for entry in ENTRIES], ["74.7", "76.8", "75.1"])
 
     def test_the_gap_table_agrees_with_the_casts(self):
-        items = {row["Item"]: float(row["Value"]) for row in read_table("state_ring_gap.csv")}
+        items = {row["Item"]: float(row["Value"]) for row in read_table("state_ring_gap.csv") if row["Unit"]}
         rows = read_table("state_ring_gap_pockets.csv")
         counts = np.bincount(np.load(STATES / "5bk4.npz")["voxels"][:, 0])
         for row in rows:
@@ -59,6 +59,24 @@ class Casts(unittest.TestCase):
         self.assertLess(items["5bk4 gap between the rings"] - held, 100)      # stray voxels in three other pockets
         self.assertGreater(items["5bk4 widest sphere from outside to the axis, radius"], 5)
         self.assertLess(items["7p5z widest sphere from outside to the axis, radius"], 5)
+
+    def test_the_gap_files_agree_with_the_tables(self):
+        gap = json.loads((STATES / "gap.json").read_text())
+        rows = {row["Pocket"]: row for row in read_table("state_ring_gap_pockets.csv")}
+        items = {row["Item"]: row["Value"] for row in read_table("state_ring_gap.csv")}
+        self.assertEqual(gap["volume"], int(items["5bk4 gap between the rings"]))
+        self.assertEqual(gap["volume"], len(np.load(STATES / "5bk4_gap.npz")["voxels"]))
+        self.assertEqual({row["id"]: row["volume"] for row in gap["pockets"]}, {name: int(row["Volume_A3"]) for name, row in rows.items()})
+        listed = {row["id"]: row for row in json.loads((STATES / "details.json").read_text())["5BK4"]}
+        for name, row in rows.items():
+            if row["Home_Ring"] == "1":
+                peers = [one for one in listed.values() if one["subunit"] == int(name[1])]
+                self.assertEqual(int(row["Rank_On_Subunit"]), 1 + sum(one["volume"] > int(row["Volume_A3"]) for one in peers))
+        content = gzip.decompress((STATES / "gap.bin.gz").read_bytes())
+        parts = json.loads(content[4:4 + int(np.frombuffer(content, "<u4", 1)[0])])["parts"]
+        self.assertEqual([part["kind"] for part in parts], ["gap"] + ["pocket"] * 4)
+        marks = gzip.decompress((STATES / "gap_surface.bin.gz").read_bytes())
+        self.assertEqual(len(marks), 2 * sum(part["points"] for part in parts))
 
 
 class Matches(unittest.TestCase):

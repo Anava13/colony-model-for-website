@@ -8,8 +8,12 @@ the gap back together. It is the largest connected piece of the 5BK4 pocket spac
 sphere reaches from the ring's axis; the few smaller pieces lie at the far ends of the bore. For each structure of the pair it also finds the
 widest sphere that travels from outside to the axis between the rings, with DNA and partners left out.
 
-Writes two tables. state_ring_gap.csv holds the measurements of the gap. state_ring_gap_pockets.csv
-holds the pockets it was divided into, with the share of the gap in each and the subunits that line it.
+Writes four tables and one array. state_ring_gap.csv holds the measurements of the gap.
+state_ring_gap_pockets.csv holds the pockets it was divided into, with the share of the gap in each and
+the subunits that line it. Pockets on ring 2 have no persistent name, so they are called R2 and their
+number in the cast. state_ring_gap_residues.csv lists the residues lining the gap as a whole and each of
+its ring 2 pockets. state_ring_gap_elsewhere.csv lists the 7P5Z pockets that fill the same space; 3JC5
+holds one ring, so it has no gap. 5bk4_gap.npz, saved beside the casts, holds the voxels of the gap for build_gap.py.
 Needs scipy as well as numpy.
 """
 
@@ -19,9 +23,13 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
-from cast_states import (ATOM_SIZE, AXIS_REACH, CHANNEL_RADIUS, REFERENCE, collect_mcm, sweep_spaces)
-from shared import CENTER, find_structure_file, fit_rigid, pair_ring_atoms, read_cif_atoms
+from cast_states import (ATOM_SIZE, AXIS_REACH, CHANNEL_RADIUS, LINING_DISTANCE, MIN_VOXELS, REFERENCE, collect_mcm,
+                         sweep_spaces)
+from line_pockets import CLASSES
+from shared import (CENTER, RING_CHAINS, SECOND_RING_CHAINS, find_structure_file, fit_rigid, pair_ring_atoms,
+                    read_cif_atoms)
 
 PAIRS = ("5bk4", "7p5z")  # the structures with two rings
 SLAB = 35.0               # Angstroms either side of the junction; shuts the two open ends of the bore
@@ -31,7 +39,7 @@ MIN_SHARE = 0.01          # share of the gap a pocket must hold to be listed
 
 
 def main():
-    """CONTROLLER: Find the gap, measure it, split it by pocket, save both tables"""
+    """CONTROLLER: Find the gap, measure it, split it by pocket, save the tables"""
 
     def read_arguments():
         """MODEL: Parse the command line (TERMINAL)"""
@@ -43,9 +51,10 @@ def main():
     def sweep_entry(entry, reference):
         """MODEL: The spaces of one structure, in the frame of 5BK4 (TERMINAL)"""
         chains = read_cif_atoms(find_structure_file(arguments.structures, entry))
-        atoms, _ = collect_mcm(chains, *fit_rigid(*pair_ring_atoms(chains, reference)))
+        atoms, owners = collect_mcm(chains, *fit_rigid(*pair_ring_atoms(chains, reference)))
         _, outside, channel, distance, origin = sweep_spaces(atoms)
-        return {"outside": outside, "channel": channel, "distance": distance, "origin": origin}
+        return {"outside": outside, "channel": channel, "distance": distance, "origin": origin,
+                "atoms": atoms, "owners": owners}
 
     def place_pockets(entry, space):
         """MODEL: The cast's pocket numbers on the grid of the sweep (TERMINAL)"""
@@ -91,31 +100,81 @@ def main():
                   "channel": other["channel"][place] & (numbers[place] == 0) & (other["distance"][place] > ATOM_SIZE)}
         return {name: round(100 * float(share.mean()), 1) for name, share in shares.items()}
 
-    def split_by_pocket(gap, numbers):
-        """MODEL: One row per pocket that holds part of the gap (TERMINAL)"""
+    def name_residues():
+        """MODEL: Three-letter name of each modeled residue, by ring, subunit and number (TERMINAL)"""
+        chains = {**{(1, int(subunit)): subunit for subunit in RING_CHAINS},
+                  **{(2, int(subunit)): chain for subunit, chain in SECOND_RING_CHAINS.items()}}
+        return {(*place, number): alpha[1] for place, chain in chains.items() for number, alpha in reference[chain]["ca"].items()}
+
+    def line_gap(gap, space):
+        """MODEL: Rows of ring, subunit, residue number and gap voxels faced (TERMINAL)"""
+        residues, index = np.unique(space["owners"], axis=0, return_inverse=True)
+        near = cKDTree(space["atoms"]).query_ball_point(np.argwhere(gap) + space["origin"], LINING_DISTANCE, workers=4)
+        faces = np.zeros(len(residues), dtype=int)
+        for found in near:
+            faces[np.unique(index.ravel()[found])] += 1
+        return np.column_stack([residues, faces])[faces >= MIN_VOXELS]
+
+    def list_elsewhere(gap, origin, other, numbers):
+        """MODEL: The pockets of the other double hexamer that hold at least 1% of the same space (TERMINAL)"""
         with open(arguments.results / "state_pockets.csv", newline="") as handle:
-            names = {int(row["Cast_Number"]): row["Pocket"] for row in csv.DictReader(handle) if row["State"] == REFERENCE}
-        linings = np.load(arguments.states / f"{REFERENCE}.npz")["linings"]
+            named = {int(row["Cast_Number"]): row for row in csv.DictReader(handle) if row["State"][:4] == "7p5z"}
+        volumes = np.bincount(numbers.ravel())
+        inside = np.bincount(numbers[tuple(np.round(np.argwhere(gap) + origin - other["origin"]).astype(int).T)],
+                             minlength=len(volumes))
+        inside[0] = 0
+        return [{"State": "7p5z", "Cast_Number": int(number), "Pocket": named[number]["Pocket"],
+                 "Home_Ring": 2 if named[number]["State"].endswith("-2") else 1, "Volume_A3": int(volumes[number]),
+                 "Of_The_5BK4_Gap_A3": int(inside[number]), "Percent_Of_Gap": round(100 * inside[number] / gap.sum(), 1)}
+                for number in np.argsort(-inside, kind="stable") if inside[number] >= MIN_SHARE * gap.sum()]
+
+    def read_names():
+        """MODEL: The persistent names of the ring 1 pockets, by number in the cast (TERMINAL)"""
+        with open(arguments.results / "state_pockets.csv", newline="") as handle:
+            return {int(row["Cast_Number"]): row["Pocket"] for row in csv.DictReader(handle) if row["State"] == REFERENCE}
+
+    def split_by_pocket(gap, numbers, names, linings):
+        """MODEL: One row per pocket that holds part of the gap, largest first (TERMINAL)"""
         volumes = np.bincount(numbers.ravel())
         inside = np.bincount(numbers[gap], minlength=len(volumes))
-        rows = []
-        for number in np.argsort(-volumes[1:], kind="stable") + 1:
-            if inside[number] < MIN_SHARE * gap.sum():
-                continue
-            faced = linings[linings[:, 0] == number]
-            share = {(ring, subunit): faced[(faced[:, 1] == ring) & (faced[:, 2] == subunit), -1].sum() / faced[:, -1].sum()
-                     for ring in (1, 2) for subunit in range(2, 8)}
-            listed = [(f"MCM{subunit} ring {ring}", value) for (ring, subunit), value in
-                      sorted(share.items(), key=lambda item: -item[1]) if value >= 0.005]
-            rows.append({"State": REFERENCE, "Cast_Number": number, "Pocket": names.get(number, ""),
-                         "Home_Ring": 1 if number in names else 2, "Volume_A3": volumes[number],
-                         "Gap_Volume_A3": inside[number], "Percent_Of_Gap": round(100 * inside[number] / gap.sum(), 1),
-                         "Rank_On_Ring_1": sorted((volumes[n] for n in names), reverse=True).index(volumes[number]) + 1
-                         if number in names else "", "Lining_Residues": len(faced),
-                         "Lined_By": "; ".join(f"{name} {100 * value:.0f}%" for name, value in listed)})
-        return rows
+        return [{"State": REFERENCE, "Cast_Number": int(number), "Pocket": names.get(number, f"R2-{number:03d}"),
+                 "Home_Ring": 1 if number in names else 2, "Volume_A3": int(volumes[number]),
+                 "Gap_Volume_A3": int(inside[number]), "Percent_Of_Gap": round(100 * inside[number] / gap.sum(), 1),
+                 "Lining_Residues": int((linings[:, 0] == number).sum())}
+                for number in np.argsort(-volumes[1:], kind="stable") + 1 if inside[number] >= MIN_SHARE * gap.sum()]
 
-    def list_measurements(gap, reached, spaces, widest, elsewhere, rows):
+    def rank_pockets(numbers, names, linings):
+        """MODEL: Home subunit, rank by volume and number of pockets there, for every pocket of the cast (TERMINAL)"""
+        volumes, homes = np.bincount(numbers.ravel()), {}
+        for number in range(1, len(volumes)):
+            faced = linings[linings[:, 0] == number]
+            totals = {(ring, subunit): faced[(faced[:, 1] == ring) & (faced[:, 2] == subunit), -1].sum()
+                      for ring in (1, 2) for subunit in range(2, 8)}
+            homes[number] = (1, int(names[number][1])) if number in names else max(totals, key=totals.get)
+        ranks = {}
+        for number, home in homes.items():
+            peers = [other for other, place in homes.items() if place == home]
+            ranks[number] = (home[1], 1 + sum(volumes[other] > volumes[number] for other in peers), len(peers))
+        return ranks
+
+    def describe_lining(faced, residues):
+        """MODEL: Share of a lining held by each class of amino acid and by each subunit (TERMINAL)"""
+        total = faced[:, -1].sum()
+        share = {f"{name.capitalize()}_Percent": round(100 * sum(int(row[-1]) for row in faced
+                 if residues[tuple(int(n) for n in row[:3])] in members) / total, 1) for name, members in CLASSES.items()}
+        held = {(ring, subunit): faced[(faced[:, 0] == ring) & (faced[:, 1] == subunit), -1].sum() / total
+                for ring in (1, 2) for subunit in range(2, 8)}
+        share["Lined_By"] = "; ".join(f"MCM{subunit} ring {ring} {100 * value:.0f}%" for (ring, subunit), value in
+                                      sorted(held.items(), key=lambda item: -item[1]) if value >= 0.005)
+        return share
+
+    def list_residues(name, faced, residues):
+        """MODEL: One row per lining residue, the one facing most of the space first (TERMINAL)"""
+        return [{"State": REFERENCE, "Pocket": name, "Ring": int(ring), "Residue_Subunit": f"MCM{subunit}",
+                 "Residue_Number": int(number), "Residue": residues[int(ring), int(subunit), int(number)], "Voxels_Faced": int(faces)}
+                for ring, subunit, number, faces in sorted(faced.tolist(), key=lambda row: -row[-1])]
+
+    def list_measurements(gap, reached, spaces, widest, elsewhere, rows, lining, share):
         """MODEL: The measurements of the gap as item, value and unit (TERMINAL)"""
         space = spaces[REFERENCE]
         free = reached & (space["distance"] > ATOM_SIZE)
@@ -128,6 +187,8 @@ def main():
                  ("5bk4 pockets the gap was divided into", len(rows), "pockets"),
                  ("5bk4 of these on ring 1", sum(row["Home_Ring"] == 1 for row in rows), "pockets")]
         items += [(f"{entry} widest sphere from outside to the axis, radius", round(widest[entry], 1), "A") for entry in PAIRS]
+        items += [("5bk4 residues lining the gap", len(lining), "residues"), ("5bk4 gap lined by", share["Lined_By"], "")]
+        items += [(f"5bk4 gap lining that is {name}", share[f"{name.capitalize()}_Percent"], "percent") for name in CLASSES]
         items += [(f"5bk4 gap that is {name} in 7p5z", value, "percent") for name, value in elsewhere.items()]
         return [dict(zip(("Item", "Value", "Unit"), item)) for item in items]
 
@@ -146,10 +207,28 @@ def main():
     numbers = {entry: place_pockets(entry, spaces[entry]) for entry in PAIRS}
     reached = reach_from_axis(spaces[REFERENCE])
     gap = keep_largest_piece(reached & (numbers[REFERENCE] > 0))
-    rows = split_by_pocket(gap, numbers[REFERENCE])
+    names, residues = read_names(), name_residues()
+    linings = np.load(arguments.states / f"{REFERENCE}.npz")["linings"]
+    rows = split_by_pocket(gap, numbers[REFERENCE], names, linings)
+    ranks = rank_pockets(numbers[REFERENCE], names, linings)
+    listed = []
+    for row in rows:
+        faced = linings[linings[:, 0] == row["Cast_Number"], 1:]
+        subunit, rank, peers = ranks[row["Cast_Number"]]
+        row.update({"Subunit": f"MCM{subunit}", "Rank_On_Subunit": rank, "Pockets_On_Subunit": peers,
+                    **describe_lining(faced, residues)})
+        if row["Home_Ring"] == 2:
+            listed += list_residues(row["Pocket"], faced, residues)
+    lining = line_gap(gap, spaces[REFERENCE])
     widest = {entry: find_widest_sphere(spaces[entry]) for entry in PAIRS}
     elsewhere = compare_space(gap, spaces[REFERENCE]["origin"], spaces["7p5z"], numbers["7p5z"])
-    save(arguments.out / "state_ring_gap.csv", list_measurements(gap, reached, spaces, widest, elsewhere, rows))
+    save(arguments.out / "state_ring_gap_elsewhere.csv",
+         list_elsewhere(gap, spaces[REFERENCE]["origin"], spaces["7p5z"], numbers["7p5z"]))
+    np.savez_compressed(arguments.states / f"{REFERENCE}_gap.npz", voxels=np.argwhere(gap).astype(np.int16),
+                        origin=spaces[REFERENCE]["origin"])
+    save(arguments.out / "state_ring_gap_residues.csv", list_residues("gap", lining, residues) + listed)
+    save(arguments.out / "state_ring_gap.csv", list_measurements(gap, reached, spaces, widest, elsewhere, rows, lining,
+                                                                 describe_lining(lining, residues)))
     save(arguments.out / "state_ring_gap_pockets.csv", rows)
 
 

@@ -61,6 +61,7 @@ pipeline/states_tables.py         tables and summary for match_states.py
 pipeline/check_assignments.py     tests the partner pockets found on 5BK4 against each partner's own structure
 pipeline/measure_boundary.py      how much partner contact the resin reaches at four rolling-sphere radii
 pipeline/measure_ring_gap.py      the gap between the two rings as one feature, and the pockets it was divided into
+pipeline/build_gap.py             the browser's files for the gap and its ring 2 pockets
 pipeline/align_mcm.py             one fungal genome per genus, aligned to each yeast Mcm protein
 pipeline/score_conservation.py    conservation, exposure and contacts of every Mcm residue
 pipeline/compare_conservation.py  pocket linings against the surface, occupied pockets against the rest
@@ -422,6 +423,7 @@ python pipeline/match_states.py --states data/states --structures <folder> --nam
 python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/measure_boundary.py --structures <folder> --out results/states
 python pipeline/measure_ring_gap.py --states data/states --results results/states --structures <folder> --out results/states
+python pipeline/build_gap.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/trace_pockets.py --states data/states --structures <folder> --results results/states
 python pipeline/build_fates.py --states data/states --structures <folder> --results results/states --out data/states
