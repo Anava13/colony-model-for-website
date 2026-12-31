@@ -140,7 +140,7 @@ class CommittedResults(unittest.TestCase):
     def test_chemistry_table_covers_every_pocket(self):
         rows = read_table("pocket_chemistry.csv")
         self.assertEqual(len(rows), 475)
-        self.assertEqual(sum(int(row["Partner_Atoms"]) > 0 for row in rows), 41)
+        self.assertEqual(sum(int(row["Partner_Atoms"]) > 0 for row in rows), 39)
         for row in read_table("chemistry_compare.csv"):
             self.assertGreater(float(row["Holm_P_Value"]), 0.05, row["Measure"])
 

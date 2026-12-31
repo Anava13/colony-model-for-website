@@ -110,26 +110,26 @@ python pipeline/line_pockets.py --pockets data/pockets.npz --structures <folder>
 
 ## Chemistry of the occupied pockets
 
-Cdc45, PSF2, PSF3, Cdc7 and Dbf4 reach 41 of the 475 pockets. Those 41 are the pockets
+Cdc45, PSF2, PSF3, Cdc7 and Dbf4 reach 39 of the 475 pockets. Those 39 are the pockets
 that a protein is known to sit in, so their lining is a sample of real interface, and the
-other 434 are a background. Each residue is weighted by the number of pocket voxels it
+other 436 are a background. Each residue is weighted by the number of pocket voxels it
 faces, and the four classes are exclusive, so a pocket's shares add to 100.
 
 | | Occupied, median | Other, median | p | After Holm | Against pockets of a similar size |
 |---|---|---|---|---|---|
-| Hydrophobic | 36.0% | 44.5% | 0.020 | 0.098 | 0.055 |
-| Polar | 29.4% | 23.9% | 0.63 | 0.85 | 0.81 |
-| Acidic | 8.4% | 10.4% | 0.20 | 0.60 | 0.15 |
-| Basic | 19.8% | 14.7% | 0.035 | 0.14 | 0.051 |
-| Aromatic | 9.8% | 8.7% | 0.43 | 0.85 | 0.26 |
+| Hydrophobic | 36.0% | 44.3% | 0.037 | 0.18 | 0.094 |
+| Polar | 29.4% | 23.9% | 0.63 | 0.63 | 0.81 |
+| Acidic | 8.0% | 10.4% | 0.11 | 0.32 | 0.079 |
+| Basic | 19.8% | 14.8% | 0.054 | 0.22 | 0.078 |
+| Aromatic | 11.7% | 8.7% | 0.30 | 0.60 | 0.21 |
 
 No measure separates the two sets once the five tests are counted together. The occupied
-pockets are the larger ones (median 868 against 381 cubic Angstroms), and the two measures
+pockets are the larger ones (median 876 against 383 cubic Angstroms), and the two measures
 that come closest, hydrophobic and basic, weaken further against pockets of a similar size.
 Both also run against what protein interfaces usually show, which is more hydrophobic and
-aromatic residues, so the lining chemistry of these 41 pockets does not mark them out.
+aromatic residues, so the lining chemistry of these 39 pockets does not mark them out.
 
-Three things limit what the comparison can find: 41 pockets against 434, pockets missing
+Three things limit what the comparison can find: 39 pockets against 436, pockets missing
 from the outer and end surfaces of the ring, and partner positions carried over by fitting
 one ring onto another rather than solved with Mcm2-7 from 5BK4.
 

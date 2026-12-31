@@ -11,6 +11,9 @@ def read_cif_atoms(path):
 
     Returns {chain: {"xyz": Nx3 array, "ca": {residue number: (xyz, residue name)}}},
     using author chain IDs. Alternate conformers and later models are skipped.
+
+    Hydrogens are left out. 7P5Z lists them and 5BK4 and 3JC5 do not, so counting them
+    would make contacts and surfaces from 7P5Z disagree with the rest.
     """
     columns, chains, in_table = [], {}, False
     with open(path) as handle:
@@ -27,6 +30,8 @@ def read_cif_atoms(path):
                 continue
             atom = dict(zip(columns, line.split()))
             if atom.get("pdbx_PDB_model_num", "1") != "1" or atom["label_alt_id"] not in (".", "A"):
+                continue
+            if atom["type_symbol"] in ("H", "D"):
                 continue
             xyz = [float(atom["Cartn_x"]), float(atom["Cartn_y"]), float(atom["Cartn_z"])]
             chain = chains.setdefault(atom["auth_asym_id"], {"xyz": [], "ca": {}})
