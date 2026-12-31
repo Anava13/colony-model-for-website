@@ -8,7 +8,7 @@ function buildPlayer(root, chapters, duration, actions) {
     type: 'button', text: `${i + 1} ${chapter.label}`, onclick: () => actions.onChapter(i)
   }));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
-  const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
+  const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 1.3 MB)' });
   const names = ['Castle nuts', 'MCM double hexamer'].map(text => el('p', { class: 'panel-name', text }));
   const labels = Array.from({ length: 12 }, () => el('span', { class: 'subunit-label', 'aria-hidden': 'true' }));
   const callouts = Array.from({ length: 4 }, () => el('span', { class: 'callout', 'aria-hidden': 'true' }));
