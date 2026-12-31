@@ -15,12 +15,14 @@
 .cast-why { padding-left: 14px; border-left: 3px solid var(--done); }
 .panel-names { position: absolute; inset: auto 0 10px; display: grid; grid-template-columns: 1fr 1fr; text-align: center; pointer-events: none; }
 .panel-name { margin: 0; font-weight: 600; font-size: 15px; opacity: 0; }
-.cast-caption { min-height: 560px; }
+.step-title { font-size: 21px; line-height: 1.3; }   /* below the part's own title in size */
+.view-hint { position: absolute; left: 10px; top: 8px; font-size: 13px; color: var(--mut); pointer-events: none; }
+.player-bar { display: flex; gap: 18px; align-items: center; margin-top: 12px; }
+.player-bar input[type="range"] { flex: 1; min-width: 0; height: 24px; margin: 0; accent-color: var(--link); }
 .cast-controls { display: flex; gap: 8px; }
 .cast-controls .primary { min-width: 112px; }
-.cast-side input[type="range"] { width: 100%; margin: 16px 0 0; accent-color: var(--link); }
 .unit-body > .prose { max-width: 70ch; }
-.unit-body #browser { margin-top: 26px; min-height: 1100px; }   /* room to bring the part up before its pictures load; not vh, which a growing frame would chase */
+.unit-body #browser { margin: 26px 0; min-height: 1000px; }   /* room to bring the part up before its pictures load; not vh, which a growing frame would chase */
 .cast-sense { font-size: 17px; color: var(--mut); }
 .cast-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; }
 .cast-notes h2 { font-size: 21px; }
@@ -36,10 +38,15 @@
   .panel-name { font-size: 13px; }
   .callout { font-size: 12px; padding: 0 5px; }
   .subunit-label { font-size: 12px; padding: 0 5px; }
-  .cast-caption { min-height: 0; }
+  .player-bar { flex-wrap: wrap; }
+  .player-bar input[type="range"] { flex-basis: 100%; }
   .cast-notes { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 760px) {
+  .steps { grid-template-columns: repeat(4, 1fr); }
+  #browser .steps, #compare .steps { grid-template-columns: repeat(5, 1fr); }   /* five steps fit one row */
+  #browser .steps button, #compare .steps button { font-size: 12px; line-height: 1.3; }
+}
 
 .unit-body > .prose-list { max-width: 70ch; padding-left: 22px; }
 .prose-list li { margin-bottom: 10px; }
@@ -47,8 +54,9 @@
 
 /* One point per paragraph: the point is always on screen, the paragraph
    behind it opens on a click. */
-.point { max-width: 72ch; border-top: 1px solid var(--line); }
-.point > summary { display: flex; gap: var(--gap); align-items: baseline; cursor: pointer;
+main { padding-bottom: 10px; }                 /* the space between two parts, repeated below the last */
+.point { border-top: 1px solid var(--line); }
+.point > summary { text-wrap: pretty; display: flex; gap: var(--gap); align-items: baseline; cursor: pointer;
                    list-style: none; padding: 11px 0; font: 600 17px/1.4 var(--sans); color: var(--ink); }
 .point > summary::-webkit-details-marker { display: none; }
 .point > summary:hover { color: var(--link); }
@@ -61,9 +69,8 @@
 .topic { padding-left: var(--step); }
 .lede-point { margin: 14px 0 18px; border-bottom: 1px solid var(--line); }
 .lede-point > summary { font-size: 17px; color: var(--mut); }
-.point-plain { margin-top: 18px; }
+.point-plain { margin-top: 18px; padding-top: 0; }
 .cast-last { margin-top: 20px; }
-.cast-notes .point { max-width: none; }
 .cast-notes .point > summary { font-size: 16px; padding: 9px 0; }
 .cast-notes .point > .prose { margin-bottom: 12px; }
 .point-hint { font-size: 14px; color: var(--mut); margin: 0 0 6px; }
@@ -72,6 +79,7 @@
 .point-figure img { width: 100%; height: auto; display: block; }
 .point-figure figcaption { font-size: 14px; color: var(--mut); margin-top: 6px; }
 .unit-body h3 { margin: 22px 0 6px; }
+.unit-body h3.step-title { margin: 0 0 8px; }
 
 /* The ladder of drop-downs. Each level starts one --step to the right of the one
    that holds it, and a line runs down from its marker beside everything inside it.
@@ -79,7 +87,7 @@
 :root { --step: 30px; --rail: 7px; --gap: 14px; }
 .unit > summary::before, .point > summary::before {
   content: ""; flex: none; width: 9px; height: 9px; margin: 0 2px 0 3px; border: solid var(--link);
-  border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+  border-width: 0 2.5px 2.5px 0; transform: translateX(-2px) rotate(-45deg); transition: transform .15s; }
 .point > summary::before { width: 7px; height: 7px; margin: 0 4px 0 3px; border-width: 0 2px 2px 0; }
 .unit[open] > summary::before, .point[open] > summary::before { transform: translateY(-3px) rotate(45deg); }
 .unit { margin-top: 10px; }

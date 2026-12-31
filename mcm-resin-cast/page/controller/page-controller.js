@@ -41,7 +41,7 @@ function startPage() {
     async function loadBrowser() {
       // SUB-CONTROLLER: The pocket browser of part 2
       window.pocketBrowser = startBrowser(document.getElementById('browser'), sceneFile,
-        () => bringUp(document.querySelector('.pocket-filters'), false), comparePocket);
+        () => bringUp(document.querySelector('#browser .explorer'), false), comparePocket);
       await window.pocketBrowser;
     }
 

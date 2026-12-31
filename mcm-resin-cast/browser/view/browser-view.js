@@ -6,33 +6,24 @@ import { ORIGIN_STEPS } from '../model/origin-steps.js';
 
 function buildPage(root, guide, orders, subunits, colors, actions) {
   // VIEW: Build the page elements once and return them (TERMINAL)
-  const states = STATES.map(state => el('button', {
-    type: 'button', class: 'state-toggle', text: headOf(state.entry),
-    title: state.note, onclick: () => actions.onState(state.entry) }));
-  const stateNote = el('p', { class: 'figure-caption' });
-  const origin = el('div', { class: 'origin-strip' }, ORIGIN_STEPS.map(step => {
+  const cells = ORIGIN_STEPS.map(step => {
     const picture = el('span', { class: 'origin-art' });
     picture.innerHTML = step.art;                  // fixed drawings from this file, no text from the data
-    return el('button', {
-      type: 'button', class: 'origin-step', disabled: step.entry ? null : 'disabled',
-      title: `${step.name}. ${step.note}`,
-      onclick: step.entry ? () => actions.onState(step.entry) : null
-    }, [picture, el('span', { class: 'origin-name', text: step.name })]);
-  }));
-  const originNote = el('p', { class: 'figure-caption' });
-  const stateGroup = el('div', {}, [
-    el('div', { class: 'control-section', text: 'Cast from' }),
-    el('div', { class: 'choices state-choices', role: 'group', 'aria-label': 'Cast from' }, states),
-    stateNote,
-    el('div', { class: 'control-section', text: 'Where that is in origin firing' }),
-    origin, originNote]);
+    const words = el('span', { class: 'structure-words' }, [
+      el('strong', { text: step.entry ? headOf(step.entry) : step.name }),
+      el('span', { text: step.entry ? step.name : 'No cast' })]);
+    return step.entry
+      ? el('button', { type: 'button', class: 'structure', title: step.note, 'data-entry': step.entry, onclick: () => actions.onState(step.entry) }, [picture, words])
+      : el('div', { class: 'structure no-cast', title: step.note }, [picture, words]);
+  });
+  const stateNote = el('p', { class: 'figure-caption' });
   const steps = guide.map((step, i) => el('button', { type: 'button', text: `${i + 1} ${step.label}`, onclick: () => actions.onStep(i) }));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
   const scale = el('span', { class: 'scale-bar', text: '10 Å' });
   const leftName = el('p', { class: 'panel-name' });
   const rightName = el('p', { class: 'panel-name' });
-  const title = el('h2', { class: 'step-title' });
+  const title = el('h3', { class: 'step-title' });
   const text = el('p', { class: 'prose' });
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
   const next = el('button', { type: 'button', class: 'primary', text: 'Next', onclick: actions.onNext });
@@ -41,6 +32,7 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     type: 'button', text: `Mcm${subunit}`, style: `border-bottom-color:${colors[subunit]}`, onclick: () => actions.onSubunit(subunit)
   }));
   const gapTab = el('button', { type: 'button', class: 'gap-tab', onclick: actions.onGap });
+  const gapGroup = el('div', { role: 'group', 'aria-label': 'Between the rings' }, [el('span', { class: 'filter-name', text: 'Between the rings' }), gapTab]);
   const order = el('select', { id: 'order', onchange: () => actions.onOrder(order.value) }, orders.map(({ id, label }) => el('option', { value: id, text: label })));
   const only = el('input', { type: 'checkbox', id: 'only', onchange: () => actions.onOnly(only.checked) });
   const note = el('p', { class: 'list-note' });
@@ -51,39 +43,42 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     type: 'button', class: 'partner-toggle', style: `--mark:${color}`,
     title: `${name}, part of ${complex}, solved with the ${titleOf(source)}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
+  const partnerNote = el('p', { class: 'figure-caption' });
   const list = el('div', { class: 'pocket-list' });
   const boundaryNote = el('p', { class: 'figure-caption', text: 'The pale face of a pocket is where the resin ended with no protein beside it.' });
 
+  const guideText = el('div', { class: 'guide-text', 'aria-live': 'polite' }, [title, text]);
+  const picker = el('div', { class: 'picker', role: 'group', 'aria-label': 'Choose a pocket' }, [
+    el('div', { role: 'group', 'aria-label': 'Subunit' }, [el('span', { class: 'filter-name', text: 'Subunit (pockets)' }), el('div', { class: 'choices subunit-tabs' }, tabs)]),
+    el('div', { class: 'picker-row' }, [gapGroup,
+      el('div', {}, [el('label', { class: 'filter-name', for: 'order', text: 'Order' }), order])]),
+    el('label', { class: 'check' }, [only, 'Only pockets with partner atoms']),
+    note, list]);
+
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
-    el('div', { class: 'cast-stage' }, [
-      el('div', { class: 'cast-view pocket-view' }, [canvas, scale,
-        el('div', { class: 'panel-names' }, [leftName, rightName]), message]),
-      el('div', { class: 'cast-side' }, [
-        el('div', { class: 'guide-text', 'aria-live': 'polite' }, [title, text]),
-        el('div', { class: 'cast-controls' }, [back, next]),
-        el('p', { class: 'figure-caption', text: 'Drag either picture to turn both.' }),
-        stateGroup,
-        el('div', { class: 'control-section', text: 'Color the surface by' }),
-        el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Color the surface by' }, colorings),
-        legend,
-        boundaryNote,
-        el('div', { class: 'control-section', text: 'Partner proteins in this structure' }),
-        el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
-        el('p', { class: 'figure-caption', text: 'Each partner can be switched on only for the structure it was solved with. The list then shows the pockets it reaches. CST is missing because it has no solved structure with MCM.' })
-      ])
-    ]),
-    facts,
-    el('div', { class: 'pocket-filters' }, [
-      el('div', { role: 'group', 'aria-label': 'Subunit' }, [el('span', { class: 'filter-name', text: 'Subunit (pockets)' }), el('div', { class: 'choices' }, tabs)]),
-      el('div', { role: 'group', 'aria-label': 'Between the rings' }, [el('span', { class: 'filter-name', text: 'Between the rings' }), el('div', { class: 'choices' }, [gapTab])]),
-      el('div', {}, [el('label', { class: 'filter-name', for: 'order', text: 'Order' }), order]),
-      el('label', { class: 'check' }, [only, 'Only pockets with partner atoms'])
-    ]),
-    note, list);
-  return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, states, stateNote,
-    origin, originNote,
-    stateGroup, boundaryNote, title, text, back, next, facts, tabs, gapTab, subunits, only, note, list };
+    el('div', { class: 'explorer' }, [
+      el('div', { class: 'explorer-bar' }, [
+        el('span', { class: 'filter-name', text: 'Structure, in the order an origin fires' }),
+        el('div', { class: 'structures', role: 'group', 'aria-label': 'Structure' }, cells),
+        stateNote]),
+      el('div', { class: 'explorer-body' }, [
+        el('div', { class: 'cast-view pocket-view' }, [canvas, scale,
+          el('span', { class: 'view-hint', text: 'Drag to turn both' }),
+          el('div', { class: 'panel-names' }, [leftName, rightName]), message]),
+        el('div', { class: 'explorer-side' }, [guideText, picker, el('div', { class: 'cast-controls' }, [back, next])])]),
+      el('div', { class: 'explorer-options' }, [
+        el('div', {}, [
+          el('span', { class: 'filter-name', text: 'Color the surface by' }),
+          el('div', { class: 'choices', role: 'group', 'aria-label': 'Color the surface by' }, colorings),
+          legend, boundaryNote]),
+        el('div', {}, [
+          el('span', { class: 'filter-name', text: 'Partner proteins in this structure' }),
+          el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
+          partnerNote])]),
+      facts]));
+  return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, partnerNote, cells, stateNote,
+    picker, title, text, back, next, facts, tabs, gapTab, gapGroup, subunits, only, note, list };
 }
 
 function showStep(page, guide, index) {
@@ -91,7 +86,8 @@ function showStep(page, guide, index) {
   page.title.textContent = guide[index].title;
   page.text.textContent = guide[index].text;
   page.back.disabled = index === 0;
-  page.next.disabled = index === guide.length - 1;
+  page.next.hidden = index === guide.length - 1;
+  page.picker.hidden = index !== guide.length - 1;
   page.steps.forEach((button, i) => {
     button.classList.toggle('visited', i < index);
     if (i === index) button.setAttribute('aria-current', 'step');
@@ -115,40 +111,44 @@ function showPanelKeys(page, panels, off, onToggle) {
   page.rightName.replaceChildren(...caption(panels.right));
 }
 
-function showState(page, entries, entry) {
-  // VIEW: Which structure the pockets on show were cast from (TERMINAL)
+function showState(page, entries, entry, gapEntries) {
+  // VIEW: Which structure the pockets on show were cast from. gapEntries is a list while the
+  //       gap between the rings is open, and then only the structures that have the gap are offered (TERMINAL)
   const chosen = STATES.find(state => state.entry === entry);
   page.only.parentElement.hidden = !PARTNERS.some(one => one.source === entry);
-  page.states.forEach((button, i) => {
-    button.disabled = !entries.includes(STATES[i].entry);
-    button.setAttribute('aria-pressed', String(STATES[i].entry === entry));
+  page.cells.forEach(cell => {
+    const mine = cell.dataset.entry;
+    cell.hidden = Boolean(gapEntries) && !gapEntries.includes(mine);
+    if (!mine) return;
+    cell.disabled = !entries.includes(mine);
+    cell.setAttribute('aria-pressed', String(mine === entry));
   });
-  page.stateNote.textContent = chosen.note;
-  const here = ORIGIN_STEPS.findIndex(step => step.entry === entry);
-  page.origin.children[here].setAttribute('aria-current', 'step');
-  [...page.origin.children].forEach((button, i) => {
-    if (i !== here) button.removeAttribute('aria-current');
-    button.disabled = ORIGIN_STEPS[i].entry ? !entries.includes(ORIGIN_STEPS[i].entry) : true;
-  });
-  page.originNote.textContent = ORIGIN_STEPS[here].note;
+  page.cells[0].parentElement.dataset.shown = page.cells.filter(cell => !cell.hidden).length;
+  page.stateNote.textContent = gapEntries
+    ? 'The gap lies between two rings, so only the two double hexamers have it. Choose a subunit to see all of the structures again.'
+    : chosen.note;
 }
 
 function showColoring(page, coloring, shown, here) {
   // VIEW: The chosen scheme, its key, and which partners this structure holds (TERMINAL)
-  page.colorings.forEach((button, i) => button.setAttribute('aria-pressed', String(COLORINGS[i].id === coloring)));
+  page.colorings.forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(COLORINGS[i].id === coloring));
+    button.hidden = COLORINGS[i].id === 'contact' && !here.length;
+  });
   page.partners.forEach((button, i) => {
-    button.disabled = !here.includes(SHOWN_PARTNERS[i].name);
+    button.hidden = !here.includes(SHOWN_PARTNERS[i].name);
     button.setAttribute('aria-pressed', String(shown.includes(SHOWN_PARTNERS[i].name)));
   });
+  page.partnerNote.textContent = here.length
+    ? 'Switch one on to list the pockets it reaches. CST is missing because it has no solved structure with MCM.'
+    : 'This structure was solved without partner proteins. Cdc7 and Dbf4 are on the DDK-bound double hexamer (7P5Z). Cdc45 and GINS are on the active single hexamer (3JC5).';
   const keys = {
     subunit: [],
     class: CLASSES.map(entry => [entry.color, `${entry.name}: ${entry.holds}`]),
     charge: [[CLASSES[2].color, 'Acidic: Asp Glu'], [CLASSES[3].color, 'Basic: Lys Arg His'], ['#c3c9d2', 'Neither']],
     contact: shown.length
       ? SHOWN_PARTNERS.filter(entry => shown.includes(entry.name)).map(entry => [entry.color, `Within 4 Å of ${entry.name}, from the ${titleOf(entry.source)}`])
-      : [['#c3c9d2', here.length
-        ? 'Switch on a partner below to mark where it touches the surface'
-        : 'No partner protein is bound in this structure, so there is nothing to mark']]
+      : [['#c3c9d2', 'Switch on a partner to mark where it touches the surface']]
   }[coloring];
   page.legend.replaceChildren(...keys.map(([color, text]) => el('span', {}, [el('i', { style: `background:${color}` }), text])));
 }
@@ -163,8 +163,9 @@ function showPartnerFacts(page, partner, rows, actions) {
     const [ring, subunit] = place.split('/');
     return `${mine.length} on Mcm${subunit}${mine.some(row => row.showRing) ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} ${mine.reduce((sum, row) => sum + row.partners[partner], 0) === 1 ? 'atom' : 'atoms'}`;
   });
+  page.facts.classList.remove('of-gap');
   page.facts.replaceChildren(
-    el('div', {}, [el('h3', { text: `${partner}, part of ${entry.complex}` }),
+    el('div', { class: 'fact-head' }, [el('h3', { text: `${partner}, part of ${entry.complex}` }),
       el('p', { class: 'fact-note', text: `From the ${titleOf(entry.source)}, a structure of yeast Mcm2-7 with ${partner} bound. The pockets shown are cast from the same structure.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Pockets its atoms reach' }),
       el('p', { class: 'fact-value', text: String(rows.length) }),
@@ -181,7 +182,7 @@ function showPartnerFacts(page, partner, rows, actions) {
 
 function showGapFacts(page, gap, entries, colors, actions) {
   // VIEW: The gap between the two rings as one thing, with a way into each of its pockets (TERMINAL)
-  const fact = (name, value, notes, wide) => el('div', wide ? { class: 'wide-fact' } : {}, [el('p', { class: 'fact-name', text: name }),
+  const fact = (name, value, notes) => el('div', {}, [el('p', { class: 'fact-name', text: name }),
     value ? el('p', { class: 'fact-value', text: value }) : null,
     ...notes.map(text => el('p', { class: 'fact-note', text }))]);
   const [reference] = entries, home = nameOf(gap.entry);
@@ -190,12 +191,13 @@ function showGapFacts(page, gap, entries, colors, actions) {
   const size = fact('Volume', `${gap.volume.toLocaleString('en-US')} Å³`, [gap.reference
     ? `Enough space for some ${(Math.round(gap.volume / 3000) * 100).toLocaleString('en-US')} water molecules. The ${count} pockets total ${gap.total.toLocaleString('en-US')} Å³, because they also hold resin around the gap.`
     : `Measured by the same rule as the gap of the ${titleOf(reference.entry)}. Nearly all of this shape lies in three of the ${count} pockets listed here. The other three sit in the same place, past passages too narrow for the ball.`,
-  'The outline depends on the ball that finds it, which has a radius of 5 Å. From 4.8 to 5.2 Å the volume stays within 3%. At 4.6 Å the ball floods into 24 pockets of the DDK-bound double hexamer. At 5.4 Å the gap of the inactive one splits.'], true);
+  'The outline depends on the ball that finds it, which has a radius of 5 Å. From 4.8 to 5.2 Å the volume stays within 3%. At 4.6 Å the ball floods into 24 pockets of the DDK-bound double hexamer. At 5.4 Å the gap of the inactive one splits.']);
+  page.facts.classList.add('of-gap');
   page.facts.replaceChildren(...[
-    el('div', {}, [el('h3', { text: 'The gap between the two rings' }),
+    el('div', { class: 'fact-head' }, [el('h3', { text: 'The gap between the two rings' }),
       el('p', { class: 'fact-note', text: `The inter-ring gap of the ${titleOf(gap.entry)}. It lies on the side of Mcm2, Mcm4 and Mcm6, where the rings lean apart.` })]),
     size,
-    el('div', { class: 'wide-fact' }, [el('p', { class: 'fact-name', text: 'Open one of its pockets' }),
+    el('div', {}, [el('p', { class: 'fact-name', text: 'Open one of its pockets' }),
       el('div', { class: 'partner-row' }, gap.pockets.map(row => el('button', {
         type: 'button', class: 'gap-pocket', style: `--mark:${colors.get(row.key)}`, 'data-key': row.key,
         onclick: () => actions.onPocket(row) }, [el('i', {}), `${row.id}, ring ${row.ring}: ${row.share}%`]))),
@@ -209,11 +211,11 @@ function showGapFacts(page, gap, entries, colors, actions) {
         style: `background:${entry.color};flex:${share}`, title: `${entry.name} ${share}%` }))),
       el('p', { class: 'fact-note', text: classes.map(([entry, share]) => `${entry.name} ${share}%`).join(', ') }),
       el('p', { class: 'fact-note', text: `Facing most of it: ${gap.lining.slice(0, 5).join(', ')}.` })]),
-    el('div', { class: 'wide-fact' }, [el('p', { class: 'fact-name', text: 'The gap in the other structures' }),
-      el('div', { class: 'partner-row' }, entries.map(({ entry, has }) => el('button', {
-        type: 'button', disabled: has ? null : 'disabled', 'aria-pressed': String(entry === gap.entry),
-        text: `${headOf(entry)}${entry === gap.entry ? ': shown' : has ? '' : ': one ring'}`, onclick: () => actions.onState(entry) }))),
-      el('p', { class: 'fact-note', text: 'The gap holds 36,425 Å³ in the inactive double hexamer and 21,961 Å³ in the DDK-bound one, where the way in is also narrower, about 9 Å against 11 Å. The two were solved separately, so neither difference can be credited to DDK. The active single hexamer is one ring, so it has no gap.' })])].filter(Boolean));
+    el('div', {}, [el('p', { class: 'fact-name', text: 'The gap in the two double hexamers' }),
+      el('div', { class: 'partner-row' }, entries.map(({ entry }) => el('button', {
+        type: 'button', 'aria-pressed': String(entry === gap.entry),
+        text: `${headOf(entry)}${entry === gap.entry ? ': shown' : ''}`, onclick: () => actions.onState(entry) }))),
+      el('p', { class: 'fact-note', text: 'The gap holds 36,425 Å³ in the inactive double hexamer and 21,961 Å³ in the DDK-bound one, where the way in is also narrower, about 9 Å against 11 Å. The two were solved separately, so neither difference can be credited to DDK.' })])].filter(Boolean));
   page.canvas.setAttribute('aria-label', `The gap between the two rings of the ${home}, and the ${count} pockets in its place.`);
 }
 
@@ -224,8 +226,9 @@ function showFacts(page, row, partner, places, actions) {
   const place = `Mcm${row.subunit}${row.showRing ? ` of ring ${row.ring}` : ''}`;
   const names = Object.entries(row.partners).sort((a, b) => b[1] - a[1]);
   const classes = CLASSES.map((entry, i) => [entry, row.classes[i]]).filter(([, share]) => share > 0);
+  page.facts.classList.remove('of-gap');
   page.facts.replaceChildren(
-    el('div', {}, [el('h3', { text: `${row.id} on ${place}` }),
+    el('div', { class: 'fact-head' }, [el('h3', { text: `${row.id} on ${place}` }),
       el('div', { class: 'partner-row' }, [
         el('button', { type: 'button', text: 'Previous', onclick: actions.onPrevious }),
         el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing }),
@@ -304,8 +307,8 @@ function showList(page, rows, subunit, counts, onlyPartners, shown, gap, onChoos
     tab.disabled = !counts[entry.subunit];
   });
   page.gapTab.setAttribute('aria-pressed', String(gap.open));
-  page.gapTab.textContent = gap.count ? `The gap (${gap.count})` : 'One ring, so no gap';
-  page.gapTab.disabled = !gap.count;
+  page.gapTab.textContent = `The gap (${gap.count})`;
+  page.gapGroup.hidden = !gap.count;
   page.only.checked = onlyPartners;
   page.only.disabled = shown.length > 0;
   const kept = shown.length ? ` that ${shown.join(' or ')} reaches` : onlyPartners ? ' with partner atoms' : '';
@@ -319,7 +322,7 @@ function showList(page, rows, subunit, counts, onlyPartners, shown, gap, onChoos
     canvas, row.id,
     el('span', { text: `${row.volume.toLocaleString('en-US')} Å³${row.showRing || gap.open ? ` · ring ${row.ring}` : ''}` }),
     row.atoms ? el('span', { class: 'has-partner', text: Object.keys(row.partners).join(', ') }) : null])));
-  page.list.scrollTop = 0;
+  page.list.scrollTop = page.list.scrollLeft = 0;
   page.list.hidden = rows.length === 0;
   return cards;
 }
@@ -332,6 +335,8 @@ function markCard(page, key) {
     if (!chosen) return;
     const top = card.offsetTop - page.list.offsetTop;
     if (top < page.list.scrollTop || top + card.offsetHeight > page.list.scrollTop + page.list.clientHeight) page.list.scrollTop = top - 8;
+    const left = card.offsetLeft - page.list.offsetLeft;     // on a phone the list is one row
+    if (left < page.list.scrollLeft || left + card.offsetWidth > page.list.scrollLeft + page.list.clientWidth) page.list.scrollLeft = left - 8;
   });
 }
 

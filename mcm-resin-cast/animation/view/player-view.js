@@ -13,7 +13,7 @@ function buildPlayer(root, chapters, duration, actions) {
   const labels = Array.from({ length: 12 }, () => el('span', { class: 'subunit-label', 'aria-hidden': 'true' }));
   const callouts = Array.from({ length: 4 }, () => el('span', { class: 'callout', 'aria-hidden': 'true' }));
   const why = el('p', { class: 'prose cast-why' });
-  const title = el('h2', { class: 'step-title' });
+  const title = el('h3', { class: 'step-title' });
   const text = el('p', { class: 'prose' });
   const play = el('button', { type: 'button', class: 'primary', text: 'Play', onclick: actions.onPlay });
   const scrub = el('input', { type: 'range', min: 0, max: duration, step: 0.05, value: 0, 'aria-label': 'Position in the animation' });
@@ -25,13 +25,12 @@ function buildPlayer(root, chapters, duration, actions) {
     el('ol', { class: 'steps', 'aria-label': 'Parts of the animation', style: `--n:${chapters.length}` },
       steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'cast-stage' }, [
-      el('div', { class: 'cast-view' }, [canvas, ...labels, ...callouts, el('div', { class: 'panel-names' }, names), message]),
+      el('div', {}, [
+        el('div', { class: 'cast-view' }, [canvas, ...labels, ...callouts, el('div', { class: 'panel-names' }, names),
+          el('span', { class: 'view-hint', text: 'Drag to turn' }), message]),
+        el('div', { class: 'player-bar' }, [el('div', { class: 'cast-controls' }, [play, back, next]), scrub])]),
       el('div', { class: 'cast-side' }, [
-        el('div', { class: 'cast-caption', 'aria-live': 'polite' }, [title, why, text]),
-        el('div', { class: 'cast-controls' }, [play, back, next]),
-        scrub,
-        el('p', { class: 'figure-caption', text: 'Drag the picture to turn it.' })
-      ])
+        el('div', { class: 'cast-caption', 'aria-live': 'polite' }, [title, why, text])])
     ]));
   return { steps, canvas, names, labels, callouts, why, message, title, text, play, scrub, back, next };
 }
@@ -60,6 +59,7 @@ function showTime(player, time, playing, finished) {
 
 function showLabels(player, places, subunits, colors, split) {
   // VIEW: Subunit labels, labels that point at a feature, and the two panel names once both are on screen (TERMINAL)
+  const placed = [];
   player.labels.forEach((label, i) => {
     const place = places.subunits[i];
     const shown = place && place.faces && subunits.includes(place.subunit);
@@ -67,8 +67,14 @@ function showLabels(player, places, subunits, colors, split) {
     if (!shown) return;
     label.textContent = `Mcm${place.subunit}`;
     label.style.borderColor = colors[place.subunit];
+    const width = label.offsetWidth + 2, height = label.offsetHeight + 2;
+    const y = placed.reduce((at, other) => {               // step clear of a label already set, up or down
+      const apart = at - other.y;
+      return Math.abs(place.x - other.x) < width && Math.abs(apart) < height ? other.y + (apart < 0 ? -height : height) : at;
+    }, place.y);
+    placed.push({ x: place.x, y });
     label.style.left = `${place.x}px`;
-    label.style.top = `${place.y}px`;
+    label.style.top = `${y}px`;
   });
   player.callouts.forEach((callout, i) => {
     const place = places.callouts[i];

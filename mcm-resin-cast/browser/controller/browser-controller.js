@@ -70,7 +70,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     return;
   }
   showMessage(page, '');
-  showState(page, catalog.entries, state.entry);
+  refreshStructures();
   refreshColoring();
   goToStep(0);
   new ResizeObserver(fitStage).observe(page.canvas);
@@ -110,7 +110,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     state.group = 'subunit';
     const rows = chosenList(subunit);
     if (rows.length) { state.listing = 0; chooseFreely(rows[0]); }
-    else { state.subunit = subunit; refreshList(); }
+    else { state.subunit = subunit; refreshStructures(); refreshList(); }
   }
 
   function chooseFreely(row) {
@@ -131,6 +131,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     state.partner = partner || state.partners.find(name => name in row.partners) || null;
     if (listed !== state.listing) { state.listing = listed; refreshList(); }
     else markCard(page, row.key);
+    refreshStructures();
     refreshFacts();
     if (moved) turnTo(stage.faceOn(row.key));
     else refresh();
@@ -146,8 +147,19 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     state.entry = entry;
     state.partners = state.partners.filter(name => partnerBelongs(name, entry));
     if (!partnersHere().length) state.only = false;
-    showState(page, catalog.entries, entry);
+    if (!partnersHere().length && state.coloring === 'contact') state.coloring = 'subunit';
+    refreshStructures();
     refreshColoring();
+  }
+
+  function refreshStructures() {
+    // SUB-CONTROLLER: Bring the structure buttons to the current choice
+    showState(page, catalog.entries, state.entry, state.group === 'gap' ? gapEntries() : null);
+  }
+
+  function gapEntries() {
+    // MODEL: The structures with two rings, which are the only ones with a gap between them
+    return catalog.entries.filter(entry => listGap(catalog, entry).length > 0);
   }
 
   function goToState(entry, id) {
@@ -206,8 +218,9 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     // SUB-CONTROLLER: One partner in place, with every pocket its atoms reach
     const rows = listReached(catalog, state.entry, partner);
     if (!rows.length) return;
-    Object.assign(state, { view: 'partner', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
+    Object.assign(state, { view: 'partner', group: 'subunit', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
     if (state.step !== GUIDE.length - 1) { state.step = GUIDE.length - 1; showStep(page, GUIDE, state.step); }
+    refreshStructures();
     showPartnerFacts(page, partner, rows, { onPocket: row => chooseFreely(row) });
     state.listing = '';
     refreshList();
@@ -228,9 +241,10 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
       ring: first.ring, subunit: first.subunit, pocket: first.pocket, listing: '' });
     if (state.coloring === 'contact') state.coloring = 'subunit';
     rows.forEach(row => state.off.delete(`pocket:${row.key}`));
+    refreshStructures();
     refreshColoring();
     showGapFacts(page, catalog.gaps[state.entry],
-      catalog.entries.map(entry => ({ entry, has: listGap(catalog, entry).length > 0 })), shadeGap(rows, SUBUNIT_COLORS),
+      gapEntries().map(entry => ({ entry })), shadeGap(rows, SUBUNIT_COLORS),
       { onPocket: row => chooseFreely(row), onState: entry => goToState(entry) });
     refreshList();
     turnTo(stage.faceOn(rows.map(row => row.key)));
@@ -239,7 +253,8 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
   function refreshFacts() {
     // SUB-CONTROLLER: Facts for the chosen pocket, with its buttons
     const row = findPocket(catalog, keyOf(state));
-    showFacts(page, row, state.partner, acrossStates(catalog, row), {
+    const places = acrossStates(catalog, row).filter(place => state.group !== 'gap' || gapEntries().includes(place.entry));
+    showFacts(page, row, state.partner, places, {
       onPrevious: () => stepThroughList(-1),
       onFollowing: () => stepThroughList(1),
       onPartner: name => togglePartner(name),

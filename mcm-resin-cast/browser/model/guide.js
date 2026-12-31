@@ -17,7 +17,7 @@ const GUIDE = [
     text: 'In the inactive double hexamer (5BK4), the two rings lean apart on one side, which leaves a gap between them. The left picture shows that gap as one shape. The resin inside it narrows in several places, so the cast divides it into the seven pockets in the right picture. Each name under that picture hides its pocket, which shows where the pieces meet. The buttons below open any of the seven alone.' },
   { label: 'All of them', entry: '5BK4', id: 'M2-001', partner: null,
     title: 'Browse the pockets',
-    text: 'Choose a structure, then a subunit or the gap between the rings, then a pocket from the list or the left picture. The facts under the pictures show how that pocket compares in the other structures. Partner proteins can be switched on for the structure they were solved with.' }
+    text: 'Choose a structure above, then a subunit or the gap, then a pocket from the list or the left picture.' }
 ];
 
 export { GUIDE };

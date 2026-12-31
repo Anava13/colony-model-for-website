@@ -72,8 +72,6 @@ function createPocketStage(canvas, files, colors) {
   const pockets = [...collectPockets(), ...gapParts.filter(part => part.kind === 'pocket')];
   const byKey = new Map(pockets.map(part => [part.key, part]));
   const partners = collectPartners();
-  const firstRing = chains.filter(chain => chain.entry === STATES[0].entry);
-  const middle = new THREE.Vector3(0, firstRing.reduce((sum, chain) => sum + chain.center.y, 0) / firstRing.length, 0);
   return { draw, resize, pick, faceOn, drawThumbnail };
 
   function draw({ view, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off }) {
@@ -266,10 +264,11 @@ function createPocketStage(canvas, files, colors) {
     }
 
     function placeWide() {
-      // VIEW: Fit the ring in the left panel, or both rings for the gap between them (TERMINAL)
+      // VIEW: Fit the structure on show in the left panel, closer in for the gap between two rings (TERMINAL)
       const both = new THREE.Box3();
-      if (gathered.length) chains.filter(chain => chain.entry === entry).forEach(chain => both.union(chain.geometry.boundingBox));
-      const aim = gathered.length ? both.getCenter(new THREE.Vector3()) : middle;
+      chains.filter(chain => chain.entry === entry).forEach(chain => both.union(chain.geometry.boundingBox));
+      const heart = both.getCenter(new THREE.Vector3());
+      const aim = gathered.length ? heart : new THREE.Vector3(0, heart.y, 0);       // a single ring sits in the middle too
       const reach = gathered.length ? both.getSize(new THREE.Vector3()).y / 2 * PAIR_ROOM : RING_REACH;
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       wide.aspect = half / size.height;

@@ -16,40 +16,49 @@ function buildCompare(root, lesson, pairs, actions) {
   const next = el('button', { type: 'button', class: 'primary', text: 'Next', onclick: actions.onNext });
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
   const turns = el('div', { class: 'cast-controls' }, [back, next]);
-  const pairButtons = pairs.map(pair => el('button', { type: 'button', onclick: () => actions.onPair(pair.id) },
-    [el('strong', { text: pair.label }), el('span', { text: pair.entries.length === 3 ? pair.entries.map(headOf).join(', ') : `${headOf(pair.entries[0])} and ${titleOf(pair.entries[1])}` })]));
-  const outcomes = el('div', { class: 'choices', role: 'group', 'aria-label': 'What became of the pocket' });
+  const pairButtons = pairs.map(pair => el('button', { type: 'button', class: 'structure', onclick: () => actions.onPair(pair.id) },
+    [el('span', { class: 'structure-words' }, [el('strong', { text: pair.label }), el('span', { text: pair.entries.length === 3 ? pair.entries.join(', ') : pair.entries.join(' and ') })])]));
+  const outcomes = el('div', { class: 'outcomes', role: 'group', 'aria-label': 'What became of the pocket' });
   const account = el('div', { class: 'compare-account', 'aria-live': 'polite' });
   const zoom = [['Close up', false], ['On the ring', true]].map(([text, onRing]) =>
     el('button', { type: 'button', text, onclick: () => actions.onZoom(onRing) }));
   const list = el('div', { class: 'compare-list', role: 'group', 'aria-label': 'Pockets with this outcome' });
   const noise = el('p', { class: 'figure-caption' });
-  const choosers = el('div', { class: 'compare-choosers' }, [
-    el('div', { class: 'compare-pairs', role: 'group', 'aria-label': 'Structures to compare' }, pairButtons), outcomes]);
+  const outcomeName = el('span', { class: 'filter-name' });
+  const choosers = el('div', { class: 'explorer-bar' }, [
+    el('span', { class: 'filter-name', text: '1. Structures to compare' }),
+    el('div', { class: 'structures', role: 'group', 'aria-label': 'Structures to compare' }, pairButtons)]);
+  const picker = el('div', { class: 'picker' }, [outcomeName,
+    el('div', { class: 'depends' }, [outcomes,
+      el('span', { class: 'filter-name', text: '3. Pocket with that outcome' }),
+      el('div', { class: 'depends' }, [list])])]);
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${lesson.length}` }, steps.map(button => el('li', {}, [button]))),
-    choosers,
-    el('div', { class: 'cast-stage' }, [
-      el('div', {}, [heads, el('div', { class: 'cast-view pocket-view' }, [canvas, scale, names, message])]),
-      el('div', { class: 'cast-side' }, [
-        guide, account,
-        el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Distance' }, zoom),
-        el('p', { class: 'figure-caption', text: 'Drag a picture to turn them all. They are drawn at one scale.' }),
-        list, turns])]),
+    el('div', { class: 'explorer' }, [
+      choosers,
+      el('div', { class: 'explorer-body' }, [
+        el('div', { class: 'compare-panels' }, [heads, el('div', { class: 'cast-view pocket-view' }, [canvas, scale,
+          el('span', { class: 'view-hint', text: 'Drag to turn all' }), names, message])]),
+        el('div', { class: 'explorer-side' }, [guide, picker,
+          el('div', { class: 'side-foot' }, [
+            el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Distance' }, zoom),
+            el('p', { class: 'figure-caption', text: 'All pictures are drawn at one scale.' }), turns])])]),
+      account]),
     noise);
-  return { root, canvas, message, scale, names, heads, steps, guide, next, back, choosers, pairButtons, outcomes, account, zoom, list, noise };
+  return { root, canvas, message, scale, names, heads, steps, guide, next, back, choosers, picker, pairButtons, outcomeName, outcomes, account, zoom, list, noise };
 }
 
 function showLesson(page, step, text, index, last) {
   // VIEW: One guided step, or the free choices once the guide is done (TERMINAL)
   const free = index === last;
   page.steps.forEach((button, i) => {
+    button.classList.toggle('visited', i < index);
     if (i === index) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   });
   page.guide.replaceChildren(el('h4', { text: step.title }), el('p', { text }));
   page.guide.hidden = free;
-  [page.choosers, page.account, page.list, page.noise].forEach(part => { part.hidden = !free; });
+  [page.choosers, page.account, page.picker, page.noise].forEach(part => { part.hidden = !free; });
   page.back.disabled = index === 0;
   page.next.hidden = free;
 }
@@ -57,9 +66,11 @@ function showLesson(page, step, text, index, last) {
 function showPair(page, pairs, chosen, counts, outcome, onOutcome) {
   // VIEW: Which structures are compared, and how many groups have each outcome (TERMINAL)
   page.pairButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(pairs[i].id === chosen.id)));
+  page.outcomeName.textContent = chosen.entries.length === 3 ? '2. What happened across these three' : '2. What happened between these two';
   page.outcomes.replaceChildren(...counts.map(({ id, name, count }) => el('button', {
-    type: 'button', text: `${name} (${count})`, disabled: count ? null : 'disabled',
-    'aria-pressed': String(id === outcome), onclick: () => onOutcome(id) })));
+    type: 'button', disabled: count ? null : 'disabled',
+    'aria-pressed': String(id === outcome), onclick: () => onOutcome(id) },
+    [el('span', { text: name }), el('span', { class: 'count', text: String(count) })])));
 }
 
 function showHeads(page, captions) {
@@ -91,10 +102,10 @@ function showAccount(page, pair, group, { lines, check }) {
   const title = pair.entries.length === 3 ? [...new Set(group.subject !== undefined ? group.pockets[group.subject] : group.pockets.flat())].join(' + ')
     : lone ? `${group.pockets.flat()[0]}, only in the ${nameOf(pair.entries[group.subject])}` : group.pockets.map(ids => ids.join(' + ')).join(' → ');
   page.account.replaceChildren(
-    el('h4', { text: title }),
-    el('p', { class: 'fact-note', text: held.map(side => `${volume(side)} in the ${titleOf(pair.entries[side])}`).join(', ') }),
-    ...lines.map(text => el('p', { text })),
-    ...(check ? [el('p', { class: 'compare-check', text: check })] : []));
+    el('div', {}, [el('h4', { text: title }),
+      ...held.map(side => el('p', { class: 'fact-note', text: `${volume(side)} in the ${titleOf(pair.entries[side])}` }))]),
+    el('div', {}, [...lines.map(text => el('p', { text })),
+      ...(check ? [el('p', { class: 'compare-check', text: check })] : [])]));
   page.canvas.setAttribute('aria-label', `From left to right, the ${pair.entries.map(titleOf).join(', the ')}. ${lines[0]}`);
 }
 
