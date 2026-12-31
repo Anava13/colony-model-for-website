@@ -1,0 +1,109 @@
+{
+ "population": {
+  "pockets": 462,
+  "occupied": 19,
+  "median_A3": 753.0,
+  "range_A3": [
+   100.0,
+   19880.0
+  ]
+ },
+ "occupied": {
+  "median_A3": 1620.0,
+  "range_A3": [
+   149.0,
+   12010.0
+  ],
+  "quartiles_A3": [
+   410.5,
+   5591.5
+  ]
+ },
+ "mouth_among_pockets_that_open": {
+  "sealed_pockets": 41,
+  "sealed_and_occupied": 0,
+  "occupied": 19,
+  "unlabelled": 402,
+  "area_under_curve": 0.659,
+  "p_value": 0.019
+ },
+ "density_of_log_volume": {
+  "modes": 2,
+  "peaks_A3": [
+   575.0,
+   7053.6
+  ],
+  "peak_heights": [
+   1.0,
+   0.288
+  ]
+ },
+ "volume_floors": [
+  {
+   "floor_A3": 149.0,
+   "occupied_kept": 19,
+   "occupied_all": 19,
+   "unlabelled_kept": 427,
+   "unlabelled_all": 443,
+   "mcm2_mcm5_5bk4_kept": 59,
+   "mcm2_mcm5_5bk4_all": 59
+  },
+  {
+   "floor_A3": 1620.0,
+   "occupied_kept": 10,
+   "occupied_all": 19,
+   "unlabelled_kept": 118,
+   "unlabelled_all": 443,
+   "mcm2_mcm5_5bk4_kept": 17,
+   "mcm2_mcm5_5bk4_all": 59
+  },
+  {
+   "floor_A3": 410.5,
+   "occupied_kept": 14,
+   "occupied_all": 19,
+   "unlabelled_kept": 322,
+   "unlabelled_all": 443,
+   "mcm2_mcm5_5bk4_kept": 45,
+   "mcm2_mcm5_5bk4_all": 59
+  }
+ ],
+ "patches": [
+  {
+   "pockets": [
+    "M2-004",
+    "M2-005",
+    "M3-037",
+    "M5-001",
+    "M5-003",
+    "M5-004",
+    "M5-005",
+    "M5-014",
+    "M5-025",
+    "M5-027",
+    "M5-032"
+   ],
+   "state": "3jc5",
+   "size": 11
+  },
+  {
+   "pockets": [
+    "M4-001",
+    "M4-017",
+    "M4-023",
+    "M4-024",
+    "M4-028"
+   ],
+   "state": "7p5z",
+   "size": 5
+  },
+  {
+   "pockets": [
+    "M2-010",
+    "M2-028",
+    "M2-037"
+   ],
+   "state": "7p5z-2",
+   "size": 3
+  }
+ ]
+}
