@@ -4,23 +4,20 @@ divided,M3-002,M7-042 M3-002,together,together,True
 divided,M2-001,M2-001 M5-037 M5-038 M5-039,together,together,True
 divided,M7-001,M7-043 M7-001,unclear,together,False
 divided,M4-001,M4-001 M4-044,together,together,True
-divided,M2-003,M6-035 M2-003,apart,together,False
+divided,M2-031,M2-031 M2-003,apart,apart,False
+divided,M5-016,M5-016 M5-043 M5-044,together,together,True
 divided,M6-002,M6-002 M5-041 M6-038 M4-031 M6-048,mixed,mixed,False
-divided,M2-005,M2-005 M5-016,apart,apart,False
 divided,M2-006,M2-006 M5-030,apart,apart,False
 divided,M4-004,M4-004 M4-048 M4-034,apart,apart,False
 divided,M6-004,M6-004 M6-037 M6-042,together,together,True
 divided,M6-005,M6-005 M6-047,together,together,True
 divided,M3-005,M3-005 M7-044 M5-040,mixed,mixed,False
 divided,M2-011,M2-011 M5-042,apart,apart,False
-divided,M4-006,M4-006 M4-047,unclear,unclear,False
 divided,M4-009,M4-009 M4-051,together,apart,False
 divided,M4-010,M4-046 M4-010,apart,together,False
 divided,M2-014,M2-014 M6-044,apart,together,False
 divided,M4-015,M4-015 M4-038,apart,together,False
-divided,M4-016,M4-016 M4-050,unclear,unclear,False
 divided,M2-018,M2-018 M2-042,together,together,True
-divided,M5-016,M5-043 M5-044,together,together,True
 divided,M5-018,M5-018 M5-045,together,together,True
 divided,M6-012,M6-012 M6-046,apart,apart,False
 divided,M6-018,M6-028 M6-049,apart,apart,False
@@ -28,9 +25,7 @@ joined,M6-003 M6-007,M6-003,together,together,False
 joined,M4-002 M4-008,M4-002,together,together,False
 joined,M7-002 M7-003,M7-003,together,together,False
 joined,M2-002 M2-008,M2-002,apart,apart,True
-joined,M2-015 M2-016,M2-031,apart,apart,True
 joined,M5-003 M3-003,M5-003,apart,apart,True
-joined,M6-006 M6-022,M6-006,together,together,False
 joined,M5-004 M5-005,M5-005,apart,apart,True
 joined,M2-004 M2-010,M2-004,together,together,False
 joined,M3-004 M3-007,M3-007,unclear,together,False

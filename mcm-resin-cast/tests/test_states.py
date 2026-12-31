@@ -112,7 +112,7 @@ class Fates(unittest.TestCase):
         """The view warns that a single merge or split is no evidence; the counts must keep supporting that."""
         groups = json.loads((STATES / "fates.json").read_text())
         count = {pair: sum(record["relation"] in ("joined", "divided") for record in records) for pair, records in groups.items()}
-        self.assertEqual((count["5BK4 to 7P5Z"], count["5BK4 to 3JC5"]), (52, 57))
+        self.assertEqual((count["5BK4 to 7P5Z"], count["5BK4 to 3JC5"]), (50, 52))
 
 
 class Partners(unittest.TestCase):

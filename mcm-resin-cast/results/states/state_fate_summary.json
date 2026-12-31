@@ -2,61 +2,59 @@
  "cutoff_A3": 100,
  "pairs": {
   "5bk4 to 7p5z": {
-   "pockets": 165,
+   "pockets": 161,
    "relations": {
-    "kept": 48,
-    "joined": 69,
+    "kept": 50,
+    "joined": 64,
     "divided": 21,
     "partly shared": 20,
-    "no counterpart": 7
+    "no counterpart": 6
    },
    "same_residues": 0,
    "no_counterpart_not_modeled": 1,
-   "median_in_pocket_percent": 60.1,
+   "median_in_pocket_percent": 60.2,
    "filled_in": [
     "M2-029",
     "M4-025",
     "M4-026",
-    "M6-019",
-    "M6-025"
+    "M6-019"
    ],
    "median_below_cutoff_percent": 0.0,
    "highest_below_cutoff_percent": 21.7,
    "no_counterpart_highest_below_cutoff_percent": 2.3
   },
   "5bk4 to 7p5z-2": {
-   "pockets": 165,
+   "pockets": 161,
    "relations": {
-    "joined": 66,
+    "joined": 64,
     "divided": 13,
     "kept": 62,
     "partly shared": 21,
-    "no counterpart": 3
+    "no counterpart": 1
    },
    "same_residues": 0,
    "no_counterpart_not_modeled": 0,
-   "median_in_pocket_percent": 59.1,
+   "median_in_pocket_percent": 58.7,
    "filled_in": [
     "M4-026",
-    "M6-023",
-    "M6-025"
+    "M6-023"
    ],
    "median_below_cutoff_percent": 0.0,
    "highest_below_cutoff_percent": 5.5,
    "no_counterpart_highest_below_cutoff_percent": 0.0
   },
   "5bk4 to 3jc5": {
-   "pockets": 165,
+   "pockets": 161,
    "relations": {
-    "divided": 25,
-    "joined": 67,
-    "kept": 45,
-    "partly shared": 25,
+    "divided": 22,
+    "joined": 63,
+    "kept": 50,
+    "partly shared": 23,
     "no counterpart": 3
    },
    "same_residues": 1,
    "no_counterpart_not_modeled": 2,
-   "median_in_pocket_percent": 54.6,
+   "median_in_pocket_percent": 54.8,
    "filled_in": [
     "M6-019",
     "M7-024"
@@ -68,15 +66,15 @@
   "7p5z to 5bk4": {
    "pockets": 147,
    "relations": {
-    "kept": 48,
-    "divided": 31,
-    "partly shared": 21,
+    "kept": 50,
+    "divided": 29,
+    "partly shared": 20,
     "joined": 46,
-    "no counterpart": 1
+    "no counterpart": 2
    },
    "same_residues": 0,
    "no_counterpart_not_modeled": 0,
-   "median_in_pocket_percent": 66.6,
+   "median_in_pocket_percent": 67.5,
    "filled_in": [
     "M2-036"
    ],
@@ -110,35 +108,35 @@
   "7p5z-2 to 5bk4": {
    "pockets": 143,
    "relations": {
-    "divided": 30,
+    "divided": 29,
     "joined": 28,
     "kept": 62,
-    "partly shared": 23
+    "partly shared": 23,
+    "no counterpart": 1
    },
    "same_residues": 0,
    "no_counterpart_not_modeled": 0,
-   "median_in_pocket_percent": 66.0,
+   "median_in_pocket_percent": 66.5,
    "filled_in": [],
    "median_below_cutoff_percent": 0.0,
    "highest_below_cutoff_percent": 12.0,
-   "no_counterpart_highest_below_cutoff_percent": null
+   "no_counterpart_highest_below_cutoff_percent": 0.0
   },
   "3jc5 to 5bk4": {
    "pockets": 172,
    "relations": {
-    "joined": 58,
-    "divided": 32,
+    "joined": 53,
+    "divided": 30,
+    "kept": 50,
     "partly shared": 27,
-    "kept": 45,
-    "no counterpart": 10
+    "no counterpart": 12
    },
    "same_residues": 1,
    "no_counterpart_not_modeled": 6,
-   "median_in_pocket_percent": 60.5,
+   "median_in_pocket_percent": 61.2,
    "filled_in": [
     "M3-009",
     "M4-045",
-    "M4-050",
     "M7-048"
    ],
    "median_below_cutoff_percent": 0.0,
@@ -168,15 +166,15 @@
   }
  },
  "events": {
-  "groups": 57,
-  "only_in_3jc5": 27
+  "groups": 52,
+  "only_in_3jc5": 26
  },
  "odd_one_out": {
   "7p5z-2 against 5bk4 7p5z": 31,
-  "3jc5 against 5bk4 7p5z": 46,
-  "7p5z against 5bk4 7p5z-2": 36,
-  "3jc5 against 5bk4 7p5z-2": 49,
-  "5bk4 against 7p5z 7p5z-2": 42,
+  "3jc5 against 5bk4 7p5z": 44,
+  "7p5z against 5bk4 7p5z-2": 35,
+  "3jc5 against 5bk4 7p5z-2": 48,
+  "5bk4 against 7p5z 7p5z-2": 40,
   "3jc5 against 7p5z 7p5z-2": 47
  }
 }

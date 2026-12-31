@@ -331,21 +331,21 @@ state cannot be told apart from an error in that model. The cutoff itself lets t
 about seven in 150, so some of these pockets would be marked by chance.
 
 **What becomes of one pocket.** `trace_pockets.py` lays each pocket on another structure by its lining and
-reads what is there (`results/states/state_fates.csv`). Of the 165 pockets of 5BK4, three have no
+reads what is there (`results/states/state_fates.csv`). Of the 161 pockets of 5BK4, three have no
 counterpart in 3JC5. Two of them, M7-020 and M4-025, have most of their lining missing from the 3JC5 model.
 The third, M7-024 (196 cubic angstroms), closes: 99% of its space is taken up by its own walls and the gaps
-between their atoms. Ten pockets of 3JC5 have no counterpart in 5BK4, six of them on residues that 5BK4
+between their atoms. Twelve pockets of 3JC5 have no counterpart in 5BK4, six of them on residues that 5BK4
 does not model. M7-045 is one of the others, and the second ring fills 75% of its space in 5BK4. The
 100 cubic angstrom cutoff is not a cause: recast without it, at most 2.3% of the space of any pocket without
 a counterpart lies in a piece under the cutoff. This count and the ratio above measure different things.
 The ratio asks how much resin faces the same residues, wherever it was divided, and never falls below 0.30.
 A pocket can keep that resin and still have no counterpart, because its neighbors divide it. Between 5BK4 and
-7P5Z, which are one state, seven pockets of 5BK4 have none.
+7P5Z, which are one state, six pockets of 5BK4 have none.
 
-**Merges and splits against the noise.** Of the 57 groups that join or divide between 5BK4 and 3JC5, 27 do so
+**Merges and splits against the noise.** Of the 52 groups that join or divide between 5BK4 and 3JC5, 26 do so
 in 3JC5 and in neither ring of 7P5Z (`state_events.csv`). The same reading can be made with a closed ring as
-the odd one out of three. That gives 31, 36 and 42 joinings and divisions with no change of state, against 46,
-49 and 47 when 3JC5 is the odd one (`state_odd_one_out.csv`), so most of them are the method's own and none
+the odd one out of three. That gives 31, 35 and 40 joinings and divisions with no change of state, against 44,
+48 and 47 when 3JC5 is the odd one (`state_odd_one_out.csv`), so most of them are the method's own and none
 can be put down to activation on its own. The view under `browser/compare` shows every group side by side.
 
 **One copy, two symmetric sites.** 7P5Z models one DDK, with Cdc7 on Mcm4 of one ring and Dbf4 on
