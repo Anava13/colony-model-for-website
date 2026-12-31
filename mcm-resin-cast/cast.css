@@ -73,3 +73,7 @@
   .point > .prose { margin-left: 22px; }
 }
 .point-hint { font-size: 14px; color: var(--mut); margin: 0 0 6px; }
+.point-figure { margin: 0 0 14px 27px; max-width: 640px; }
+.point-figure img { width: 100%; height: auto; display: block; }
+.point-figure figcaption { font-size: 14px; color: var(--mut); margin-top: 6px; }
+@media (max-width: 700px) { .point-figure { margin-left: 22px; } }
