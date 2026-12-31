@@ -127,7 +127,7 @@ def write_tables(folder, casts, structures, matches, names, partner_rows, reason
         return [{"State": start, "Pocket": names[start][pocket], "Carried_To": end,
                  "Lining_Modeled_Percent": round(100 * row["modeled"], 1), "Space_Here_A3": row["here"],
                  "Space_There_A3": row["there"], "Ratio": None if row["ratio"] is None else round(row["ratio"], 2),
-                 "Beyond_Error": pocket in carried["changes"].get(start, {}) if end == "3jc5" or start == "3jc5" else None}
+                 "Beyond_Error": pocket in carried["changes"].get(start, {}) if "3jc5" in (start, end) and "5v8f" not in (start, end) else None}
                 for (start, end), rows in carried["routes"].items() for pocket, row in rows.items()]
 
     def summarize_carried():

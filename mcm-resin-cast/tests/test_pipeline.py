@@ -127,13 +127,17 @@ class CommittedResults(unittest.TestCase):
         touching, reached = (sum(int(row[name]) for row in rows) for name in ("Atoms_Touching_MCM", "Atoms_Reached"))
         shares = {row["Partner"]: int(row["Percent_Reached"]) for row in rows}
         self.assertEqual((round(100 * reached / touching), min(shares.values()), max(shares.values())), (63, 32, 81))
-        self.assertIn("63% of the partner atoms that touch MCM", (ROOT / "index.html").read_text())
+        self.assertIn("63% of the atoms of Cdc45, GINS and DDK that touch MCM", (ROOT / "index.html").read_text())
 
     def test_pockets_reached_per_structure(self):
         reached = {}
         for row in read_table("states/state_partners.csv"):
             reached.setdefault(row["State"], set()).add(row["Pocket"])
-        self.assertEqual({state: len(found) for state, found in reached.items()}, {"3jc5": 11, "7p5z": 5, "7p5z-2": 3})
+        self.assertEqual({state: len(found) for state, found in reached.items()}, {"3jc5": 11, "7p5z": 5, "7p5z-2": 3, "5v8f": 16})
+        self.assertEqual({row["Subunit"] for row in read_table("states/state_partners.csv") if row["Partner"] == "Cdt1"}, {"MCM2", "MCM4", "MCM6"})
+        page = (ROOT / "index.html").read_text()
+        self.assertIn("Cdt1 reaches sixteen pockets", page)
+        self.assertIn("The sixteen pockets that Cdt1 reaches are not among the nineteen", page)
 
     def test_earlier_cast_stays_in_the_advanced_section(self):
         """The lesson moves forward only: a comparison with the earlier cast never enters the story."""
@@ -223,9 +227,10 @@ class BrowserPages(unittest.TestCase):
         self.assertIn("about seven of the 146 compared",
                       (ROOT / "browser" / "view" / "browser-view.js").read_text())
 
-    def test_the_worked_example_is_the_largest_contact_measured(self):
-        """The guide's one partner example is the largest partner and pocket contact in the tables."""
-        rows = read_table("states/state_partners.csv")
+    def test_the_worked_examples_are_the_largest_contacts_measured(self):
+        """Each partner example of the guide is the largest partner and pocket contact of its structure."""
+        contacts = read_table("states/state_partners.csv")
+        rows = [row for row in contacts if row["State"] == "3jc5"]
         largest = max(rows, key=lambda row: int(row["Partner_Atoms_Within_2A"]))
         self.assertEqual((largest["Partner"], largest["Pocket"], largest["Partner_Atoms_Within_2A"]),
                          ("Cdc45", "M2-005", "121"))
@@ -233,12 +238,15 @@ class BrowserPages(unittest.TestCase):
         guide = (ROOT / "browser" / "model" / "guide.js").read_text()
         self.assertIn("Of its atoms, 121 fall inside pocket M2-005", guide)
         self.assertIn("53% of the amino acids lining the pocket", guide)
-        self.assertIn("No other partner shown here places as many atoms", guide)
+        self.assertIn("Among the partners of this structure, none places as many atoms", guide)
+        cdt1 = max((row for row in contacts if row["Partner"] == "Cdt1"), key=lambda row: int(row["Partner_Atoms_Within_2A"]))
+        self.assertEqual((cdt1["Pocket"], cdt1["Partner_Atoms_Within_2A"]), ("M6-003", "194"))
+        self.assertIn("The largest share, 194 atoms, lies in the pocket shown here, M6-003", guide)
 
     def test_page_text_matches_the_state_counts(self):
         details = self.states()
         page = (ROOT / "index.html").read_text()
-        for entry, count in (("5BK4", 161), ("7P5Z", 150), ("3JC5", 172)):
+        for entry, count in (("5V8F", 156), ("5BK4", 161), ("7P5Z", 150), ("3JC5", 172)):
             self.assertEqual(len(details[entry]), count)
             self.assertRegex(page, rf"\b{count}\b")
         self.assertEqual(details["method"]["error_factor"], 1.55)
@@ -279,8 +287,8 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual({int(row["Occupied_Pockets"]) for row in rows}, {19})
         self.assertEqual({int(row["Other_Pockets"]) for row in rows}, {443})
         self.assertTrue(all(float(row["P_Value"]) > 0.1 for row in rows))
-        self.assertIn("Nineteen pockets hold part of a partner protein", page)
-        self.assertIn("The other 443 pockets on those structures hold none", page)
+        self.assertIn("Four tests compared nineteen pockets that hold part of a partner protein with the rest", page)
+        self.assertIn("The other 443 pockets on those two structures hold no partner", page)
 
     def test_the_closing_numbers_trace_to_the_result_tables(self):
         """CONTROLLER: every figure in the lesson's close against its own table"""

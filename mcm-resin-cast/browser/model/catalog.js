@@ -8,13 +8,13 @@ const ORDERS = [
   { id: 'number', label: 'Pocket number' }
 ];
 
-async function loadCatalog(url, gapUrl, channelUrl) {
+async function loadCatalog(url, gapUrl, channelUrl, gateUrl) {
   // SUB-CONTROLLER: Pocket records for every state the pockets were cast from, and the features that span several subunits
-  const [tables, gap, channel] = await Promise.all([url, gapUrl, channelUrl].map(readJson));
+  const [tables, gap, channel, { open, ...shut }] = await Promise.all([url, gapUrl, channelUrl, gateUrl].map(readJson));
   const entries = STATES.map(state => state.entry).filter(entry => Array.isArray(tables[entry]));
   entries.forEach(entry => rankWithinRing(tables[entry], entry));
-  const features = { gap: joinPockets('gap', gatherGaps(gap)), channel: joinPockets('channel', channel) };
-  return { tables, entries, features, method: tables.method || null };
+  const features = { gap: joinPockets('gap', gatherGaps(gap)), channel: joinPockets('channel', channel), gate: joinPockets('gate', shut) };
+  return { tables, entries, features, open, method: tables.method || null };
 
   async function readJson(address) {
     // MODEL: One data file (TERMINAL)
@@ -33,13 +33,14 @@ async function loadCatalog(url, gapUrl, channelUrl) {
   function joinPockets(feature, found) {
     // MODEL: One feature in each structure with its pockets, largest share first. A pocket the tables
     // already hold keeps its record there; the others are kept with the feature, so the counts on the
-    // subunits stay those of the ring shown. A pocket can hold part of both features. (TERMINAL)
+    // subunits stay those of the ring shown. A pocket can hold part of several features. For the gate,
+    // sides is the percentage of the lining that Mcm2 and Mcm5 each supply. (TERMINAL)
     Object.entries(found).forEach(([entry, one]) => {
       one.pockets = one.pockets.map(row => {
         const listed = tables[entry].find(other => other.id === row.id && other.ring === row.ring);
         const record = listed || { ...row, entry, key: `${entry}/${row.ring}/${row.subunit}/${row.pocket}`,
           atoms: 0, showRing: true, extra: true };
-        return Object.assign(record, { shares: { ...record.shares, [feature]: row.share } });
+        return Object.assign(record, { shares: { ...record.shares, [feature]: row.share }, ...(row.sides ? { sides: row.sides } : {}) });
       }).sort((a, b) => b.shares[feature] - a.shares[feature]);
     });
     return found;

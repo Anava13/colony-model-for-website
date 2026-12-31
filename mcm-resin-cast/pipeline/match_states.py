@@ -35,16 +35,19 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from carry_linings import carry_linings
-from shared import RING_CHAINS, SECOND_RING_CHAINS, find_structure_file, fit_rigid, read_cif_atoms
+from shared import RING_CHAINS, find_second_ring, find_structure_file, fit_rigid, read_cif_atoms
 from states_tables import write_tables
 
 # "7p5z-2" is ring 2 of 7P5Z read as if it were ring 1: DDK spans both rings, and it repeats the error estimate.
-STATES = ("5bk4", "7p5z", "7p5z-2", "3jc5")
-PAIRS = [("5bk4", "7p5z"), ("5bk4", "7p5z-2"), ("5bk4", "3jc5"), ("7p5z", "3jc5")]
+# 5V8F, the ring as it loads with Cdt1, comes last: the other three were compared before it was added, and keep their pocket IDs.
+STATES = ("5bk4", "7p5z", "7p5z-2", "3jc5", "5v8f")
+PAIRS = [("5bk4", "7p5z"), ("5bk4", "7p5z-2"), ("5bk4", "3jc5"), ("7p5z", "3jc5"),
+         ("5bk4", "5v8f"), ("7p5z", "5v8f"), ("3jc5", "5v8f")]
 ROUTES = [("5bk4", "7p5z"), ("5bk4", "7p5z-2"), ("5bk4", "3jc5"), ("7p5z", "5bk4"), ("7p5z", "3jc5"),
-          ("3jc5", "5bk4"), ("3jc5", "7p5z")]
+          ("3jc5", "5bk4"), ("3jc5", "7p5z"), ("5bk4", "5v8f"), ("7p5z", "5v8f"), ("3jc5", "5v8f"),
+          ("5v8f", "5bk4"), ("5v8f", "7p5z"), ("5v8f", "3jc5")]
 PARTNERS = {"Cdc45": ("3jc5", "c"), "PSF1": ("3jc5", "A"), "PSF2": ("3jc5", "B"), "PSF3": ("3jc5", "C"),
-            "SLD5": ("3jc5", "D"), "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G")}
+            "SLD5": ("3jc5", "D"), "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G"), "Cdt1": ("5v8f", "8")}
 LINK_SHARE = 0.5         # share of a lining that must be common to link two pockets
 LINK_RESIDUES = 3        # residues in common
 PIECE_SHARE = 0.2        # share of a divided pocket's lining that each piece must hold
@@ -94,8 +97,7 @@ def main():
                 chain["xyz"] = chain["xyz"] @ fit[0].T + fit[1]
                 chain["ca"] = {number: (xyz @ fit[0].T + fit[1], name) for number, (xyz, name) in chain["ca"].items()}
             names = {subunit: (2 if second_first else 1, int(subunit)) for subunit in RING_CHAINS}
-            if all(chain in chains for chain in SECOND_RING_CHAINS.values()):
-                names.update({chain: (1 if second_first else 2, int(subunit)) for subunit, chain in SECOND_RING_CHAINS.items()})
+            names.update({chain: (1 if second_first else 2, int(subunit)) for subunit, chain in find_second_ring(chains).items()})
             return {names.get(name, name): chain for name, chain in chains.items()}
 
         arguments = read_arguments()

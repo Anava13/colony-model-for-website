@@ -29,6 +29,7 @@ CLOSED_ROUTES = (("5bk4", "7p5z"), ("5bk4", "7p5z-2"))   # the closed ring again
 MATCHES = 5                         # unoccupied pockets matched to each occupied one, by size
 DRAWS = 20000                       # bootstrap and permutation draws
 SEED = 20261231
+LATER = "5v8f"            # cast after these comparisons were made, and left out of them
 
 
 def main():
@@ -48,7 +49,7 @@ def main():
         def read_table(path):
             """MODEL: One CSV file as a list of rows (TERMINAL)"""
             with open(path, newline="") as handle:
-                return list(csv.DictReader(handle))
+                return [row for row in csv.DictReader(handle) if LATER not in (row.get("State"), row.get("Carried_To"))]
 
         def read_summary(path):
             """MODEL: The committed summary numbers (TERMINAL)"""

@@ -3,7 +3,7 @@
     python build_browser.py --pockets ../data/pockets.npz --structures <folder>
                             --intersections ../results/pocket_intersections.csv --out ../data
 
-The structures folder needs 5bk4, 3jc5 and 7p5z as .cif files from the PDB. Writes
+The structures folder needs 5bk4, 3jc5, 7p5z and 5v8f as .cif files from the PDB. Writes
 
     pocket_details.json  volume, water access, edge contact, lining residues and partner atoms per pocket
     partners.bin.gz      one surface per partner, placed on ring 1, and the Mcm ring of each
@@ -11,7 +11,7 @@ The structures folder needs 5bk4, 3jc5 and 7p5z as .cif files from the PDB. Writ
     pocket_surface.bin.gz  two bytes for each point of each pocket surface in scene.bin.gz: the class of
                          the nearest amino acid, and which partners reach that point
 
-Cdt1 is left out because its open ring fits the closed ring poorly.
+Cdt1 comes from 5V8F, whose ring fits the closed ring poorly, so it is drawn on its own ring and never on another.
 Needs scipy, scikit-image and fast-simplification as well as numpy.
 """
 
@@ -27,10 +27,11 @@ from scipy.spatial import cKDTree
 
 from line_pockets import CLASSES, assign_atoms_to_residues, count_voxels_faced
 from meshing import ATOM_RADIUS, CENTER, mesh_field, pack_scene, smooth_voxels, surface_chain
-from shared import RING_CHAINS, SECOND_RING_CHAINS, fit_rigid, pair_ring_atoms, read_cif_atoms
+from shared import RING_CHAINS, find_second_ring, fit_rigid, pair_ring_atoms, read_cif_atoms
 
 PARTNERS = {"Cdc45": ("3jc5", "c"), "PSF2": ("3jc5", "B"), "PSF3": ("3jc5", "C"),
-            "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G"), "PSF1": ("3jc5", "A")}
+            "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G"), "PSF1": ("3jc5", "A"), "Cdt1": ("5v8f", "8")}
+ON_CLOSED_RING = [name for name, (entry, _) in PARTNERS.items() if entry != "5v8f"]   # placed on the earlier cast of 5BK4
 CONTACT_DISTANCE = 4.0   # Angstroms, pocket surface point to a placed partner atom
 TOP_RESIDUES = 8         # lining residues named for each pocket
 PARTNER_TRIANGLES = 3000
@@ -63,14 +64,14 @@ def main():
         def find_structure_files(folder):
             """MODEL: Match PDB IDs to files, ignoring letter case (TERMINAL)"""
             files = {path.stem.lower(): path for path in folder.iterdir() if path.suffix.lower() == ".cif"}
-            return {entry: files[entry] for entry in ("5bk4", "3jc5", "7p5z")}
+            return {entry: files[entry] for entry in ("5bk4", "3jc5", "7p5z", "5v8f")}
 
         def read_partner_counts(path):
             """MODEL: Atoms per partner in each ring 1 pocket, from the whole-ring fit (TERMINAL)"""
             counts = {}
             with open(path, newline="") as handle:
                 for row in csv.DictReader(handle):
-                    if row["Placement"] == "ring" and row["Hexamer"] == "Hex1" and row["Protein"] in PARTNERS:
+                    if row["Placement"] == "ring" and row["Hexamer"] == "Hex1" and row["Protein"] in ON_CLOSED_RING:
                         key = int(row["Subunit"][3:]), int(row["Pocket_ID"])
                         counts.setdefault(key, {})[row["Protein"]] = int(row["Overlapping_Atoms"])
             return counts
@@ -174,7 +175,8 @@ def main():
                 marks.append(np.column_stack([found, touched]))
             return np.vstack(marks).tobytes()
 
-        reach = {placement["name"]: cKDTree(placement["atoms"]) for placement in placements}
+        reach = {placement["name"]: cKDTree(placement["atoms"]) for placement in placements
+                 if placement["name"] in ON_CLOSED_RING}
         return mark_points(rebuild_surfaces(), *classify_residues(), reach)
 
     def build_partners(structures):
@@ -186,8 +188,9 @@ def main():
             placements.append({"name": name, "entry": entry,
                                "atoms": structures[entry][chain]["xyz"] @ rotation.T + translation})
             rings = [(1, {chain: chain for chain in RING_CHAINS})]
-            if all(chain in structures[entry] for chain in SECOND_RING_CHAINS.values()):
-                rings.append((2, SECOND_RING_CHAINS))   # all six, or those chain names are other proteins
+            second = find_second_ring(structures[entry])   # none where those chain names are other proteins
+            if second:
+                rings.append((2, second))
             scaffolds.setdefault(entry, [(ring, int(subunit), structures[entry][chain]["xyz"] @ rotation.T + translation)
                                          for ring, names in rings for subunit, chain in names.items()])
         return placements, scaffolds

@@ -30,7 +30,7 @@ from scipy.spatial import cKDTree
 from skimage.morphology import reconstruction
 from skimage.segmentation import watershed
 
-from shared import (CENTER, RING_CHAINS, SECOND_RING_CHAINS, find_structure_file, fit_rigid, pair_ring_atoms,
+from shared import (CENTER, RING_CHAINS, find_second_ring, find_structure_file, fit_rigid, pair_ring_atoms,
                     read_cif_atoms)
 
 REFERENCE = "5bk4"
@@ -50,8 +50,7 @@ BACKBONE = ("N", "CA", "C", "O", "CB")
 def collect_mcm(chains, rotation, translation, backbone=False):
     """MODEL: Mcm atoms in the common frame, each with its ring, subunit and residue number (TERMINAL)"""
     rings = {chain: (1, int(subunit)) for subunit, chain in zip(RING_CHAINS, RING_CHAINS)}
-    if all(chain in chains for chain in SECOND_RING_CHAINS.values()):
-        rings.update({chain: (2, int(subunit)) for subunit, chain in SECOND_RING_CHAINS.items()})
+    rings.update({chain: (2, int(subunit)) for subunit, chain in find_second_ring(chains).items()})
     atoms, owners = [], []
     for name, (ring, subunit) in rings.items():
         chain = chains[name]

@@ -10,7 +10,7 @@ import { reportHeight } from '../../animation/view/host-view.js';
 import { findParts, openPart, closeOthers, bringUp, showPartFailure } from '../view/panel-view.js';
 
 const LATER = ['partners.bin.gz', 'states/pockets.bin.gz', 'states/surface.bin.gz', 'states/gap.bin.gz', 'states/gap_surface.bin.gz',
-  'states/channel.bin.gz', 'states/channel_surface.bin.gz', 'states/details.json', 'states/gap.json', 'states/channel.json',
+  'states/channel.bin.gz', 'states/channel_surface.bin.gz', 'states/gate.bin.gz', 'states/details.json', 'states/gap.json', 'states/channel.json', 'states/gate.json',
    'states/residues.bin.gz', 'states/fates.json'];   // what parts 2 to 4 read
 
 function startPage(sceneDownload) {

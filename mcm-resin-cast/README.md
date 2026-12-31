@@ -64,11 +64,13 @@ pipeline/measure_ring_gap.py      the gap between the two rings as one feature, 
 pipeline/build_gap.py             the browser's files for the gap and its ring 2 pockets
 pipeline/measure_side_channel.py  the side channel between the two tiers of each ring, and the pockets that hold it
 pipeline/build_channel.py         the browser's files for the side channel
+pipeline/measure_gate.py          the gate between Mcm2 and Mcm5: how closed it is, and the pockets in it
+pipeline/build_gate.py            the browser's files for the gate and the open ring
 pipeline/align_mcm.py             one fungal genome per genus, aligned to each yeast Mcm protein
 pipeline/score_conservation.py    conservation, exposure and contacts of every Mcm residue
 pipeline/compare_conservation.py  pocket linings against the surface, occupied pockets against the rest
 pipeline/build_states.py          the browser's files for the pockets of each state
-data/states/                      pockets of 5BK4, 7P5Z and 3JC5, their surfaces, and details.json
+data/states/                      pockets of 5BK4, 7P5Z, 3JC5 and 5V8F, their surfaces, and details.json
 results/states/                   pockets, linings, matches, carried space and partners for each state
 data/conservation/                the six alignments, 508 fungal genera, cut to the yeast residues
 results/conservation/             species, residue scores and the conservation comparisons
@@ -87,7 +89,7 @@ results/chemistry_compare.csv     occupied pockets against the rest
 pipeline/packing.py               exact recoding of the 3D files, which makes the downloads smaller
 tests/test_pipeline.py            tests of the fitting code and the result tables
 tests/test_states.py              tests of the pockets of each state and their matching
-index.html, cast.css              the page, in five collapsible parts with one open at a time
+index.html, cast.css              the page, in six collapsible parts with one open at a time
 page/                             opens and closes the parts, and loads the browser's geometry when part 2 or 3 first opens
 preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
@@ -98,7 +100,8 @@ vendor/                           three.js 0.170.0 (MIT license)
 ## Running it
 
 The scripts need Python 3 and numpy (`pip install -r requirements.txt`), and
-the structures 5BK4, 3JC5, 7P5Z and 5XF8 as mmCIF files in one folder. The
+the structures 5BK4, 3JC5, 7P5Z, 5V8F and 5XF8 as mmCIF files in one folder
+(`measure_gate.py` also reads 6WGF and 6WGG). The
 structures are not included and can be downloaded from the Protein Data Bank.
 
 ```
@@ -446,13 +449,27 @@ that partner is absent. A dent that persists because the partner holds it open a
 on its own give the same reading. The unoccupied pockets are unlabeled and not negative, so a partner
 with no structure, CST included, leaves no trace in this comparison.
 
-**5XF8 is left out.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
-ring. Its model has about five atoms per residue and no side chains. Removing the side chains from 5BK4
-alone leaves 61% of its pockets matched, a larger loss than the change of state from 5BK4 to 3JC5 causes,
-so pockets from 5XF8 would mostly measure what its model lacks.
+**5V8F, the ring as it loads.** 5V8F holds one Mcm2-7 ring on DNA with ORC, Cdc6 and Cdt1, at 3.9 A with side
+chains. It is cast by the same rule (156 pockets) and matched in the same way, after the other three, so their
+pocket IDs and rows are unchanged. Cdt1 reaches 16 of its pockets, all named for Mcm2, Mcm4 or Mcm6. The three-way
+comparison and the four tests on occupied pockets were made before it was added and leave it out. Its chains A to F
+are ORC, so `find_second_ring` in `shared.py` compares sequences before it reads them as a second ring.
+
+**The gate between Mcm2 and Mcm5.** `measure_gate.py` counts a pocket in the gate when Mcm2 and Mcm5 of ring 1 each
+make up at least 20% of its lining: 7 pockets in 5V8F, 12 in 5BK4, 10 in 7P5Z and 17 in 3JC5. The cutoff is a choice,
+and `state_gate_counts.csv` holds the counts at 10% and 30% as well. How closed each seam is comes from backbone and
+C-beta atoms, which every model has: residues within 6 A of the other subunit, in each tier. Across the gate that
+gives 0 and 2 in 5XF8, 7 and 13 in 5V8F, and 26 and 62 in 5BK4. The nearest distance alone would mislead for 5V8F,
+where one loop reaches across an N-terminal tier that its authors describe as open.
+
+**5XF8 is drawn but not cast.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
+ring. Its model has about five atoms per residue and no side chains. 5BK4 cast from its backbone alone matches
+its full cast in 64.5% of pockets, against 65.5% between 5BK4 and 3JC5 (`state_gate_backbone.csv`), so pockets from
+5XF8 would mostly measure what its model lacks. 6WGF and 6WGG also have open gates, but their rings are rigid
+fits of an earlier model at 7.7 and 8.1 A. They are measured in `state_gate_seams.csv` and not drawn.
 
 ```
-python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/states    # then 7p5z and 3jc5
+python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/states    # then 7p5z, 3jc5 and 5v8f
 python pipeline/match_states.py --states data/states --structures <folder> --names results/states --out results/states
 python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/measure_boundary.py --structures <folder> --out results/states
@@ -460,6 +477,8 @@ python pipeline/measure_ring_gap.py --states data/states --results results/state
 python pipeline/build_gap.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/measure_side_channel.py --states data/states --results results/states --structures <folder> --out results/states
 python pipeline/build_channel.py --states data/states --structures <folder> --results results/states --out data/states
+python pipeline/measure_gate.py --states data/states --structures <folder> --results results/states
+python pipeline/build_gate.py --structures <folder> --results results/states --out data/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/trace_pockets.py --states data/states --structures <folder> --results results/states
 python pipeline/build_fates.py --states data/states --structures <folder> --results results/states --out data/states

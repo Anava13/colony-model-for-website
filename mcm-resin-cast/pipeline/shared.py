@@ -55,6 +55,19 @@ def find_structure_file(folder, entry):
     raise FileNotFoundError(f"Missing structure: {entry}.cif")
 
 
+def find_second_ring(chains):
+    """MODEL: Chain of each subunit of ring 2, or none where chains A to F are other proteins (TERMINAL)
+
+    5V8F holds one ring and names six proteins of the loading factor ORC A to F, so having the names is not enough.
+    """
+    if not all(chain in chains for chain in SECOND_RING_CHAINS.values()):
+        return {}
+    first, second = chains["2"]["ca"], chains[SECOND_RING_CHAINS["2"]]["ca"]
+    common = first.keys() & second.keys()
+    alike = sum(first[number][1] == second[number][1] for number in common)
+    return SECOND_RING_CHAINS if common and alike > 0.9 * len(common) else {}
+
+
 def pair_ring_atoms(source, reference):
     """MODEL: C-alpha pairs shared by the source and reference rings (TERMINAL)"""
     moving, fixed = [], []

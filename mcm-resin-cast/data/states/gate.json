@@ -1,0 +1,601 @@
+{
+ "5V8F": {
+  "entry": "5V8F",
+  "volume": 26187,
+  "seam": {
+   "tip": {
+    "gate": 2.9,
+    "others": 3.3,
+    "touching": 7,
+    "fewest": 28
+   },
+   "motor": {
+    "gate": 4.0,
+    "others": 3.0,
+    "touching": 13,
+    "fewest": 38
+   }
+  },
+  "cutoff": 20,
+  "counts": {
+   "10": 11,
+   "20": 7,
+   "30": 4
+  },
+  "classes": [
+   35,
+   28,
+   14,
+   23
+  ],
+  "lining": [
+   "MET 270 of Mcm5",
+   "TYR 438 of Mcm5",
+   "ARG 324 of Mcm5",
+   "ILE 323 of Mcm5",
+   "VAL 637 of Mcm2",
+   "ASN 526 of Mcm2",
+   "GLU 481 of Mcm5",
+   "ARG 458 of Mcm2"
+  ],
+  "pockets": [
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 71,
+    "sides": [
+     54,
+     46
+    ]
+   },
+   {
+    "id": "M2-043",
+    "ring": 1,
+    "share": 10,
+    "sides": [
+     72,
+     26
+    ]
+   },
+   {
+    "id": "M5-047",
+    "ring": 1,
+    "share": 5,
+    "sides": [
+     24,
+     51
+    ]
+   },
+   {
+    "id": "M5-016",
+    "ring": 1,
+    "share": 5,
+    "sides": [
+     30,
+     70
+    ]
+   },
+   {
+    "id": "M2-013",
+    "ring": 1,
+    "share": 4,
+    "sides": [
+     51,
+     49
+    ]
+   },
+   {
+    "id": "M2-011",
+    "ring": 1,
+    "share": 4,
+    "sides": [
+     44,
+     56
+    ]
+   },
+   {
+    "id": "M2-017",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     70,
+     30
+    ]
+   }
+  ]
+ },
+ "5BK4": {
+  "entry": "5BK4",
+  "volume": 34264,
+  "seam": {
+   "tip": {
+    "gate": 3.3,
+    "others": 3.8,
+    "touching": 26,
+    "fewest": 33
+   },
+   "motor": {
+    "gate": 3.7,
+    "others": 3.8,
+    "touching": 62,
+    "fewest": 24
+   }
+  },
+  "cutoff": 20,
+  "counts": {
+   "10": 16,
+   "20": 12,
+   "30": 9
+  },
+  "classes": [
+   33,
+   28,
+   16,
+   22
+  ],
+  "lining": [
+   "ARG 288 of Mcm2",
+   "TYR 527 of Mcm5",
+   "LYS 379 of Mcm2",
+   "GLU 154 of Mcm5",
+   "ILE 289 of Mcm2",
+   "ARG 370 of Mcm4",
+   "ASN 526 of Mcm2",
+   "GLN 145 of Mcm5"
+  ],
+  "pockets": [
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 40,
+    "sides": [
+     52,
+     48
+    ]
+   },
+   {
+    "id": "M5-016",
+    "ring": 1,
+    "share": 15,
+    "sides": [
+     23,
+     30
+    ]
+   },
+   {
+    "id": "M2-006",
+    "ring": 1,
+    "share": 11,
+    "sides": [
+     57,
+     21
+    ]
+   },
+   {
+    "id": "M2-005",
+    "ring": 1,
+    "share": 10,
+    "sides": [
+     55,
+     45
+    ]
+   },
+   {
+    "id": "M2-011",
+    "ring": 1,
+    "share": 7,
+    "sides": [
+     52,
+     48
+    ]
+   },
+   {
+    "id": "M2-013",
+    "ring": 1,
+    "share": 5,
+    "sides": [
+     63,
+     37
+    ]
+   },
+   {
+    "id": "M5-011",
+    "ring": 1,
+    "share": 3,
+    "sides": [
+     37,
+     63
+    ]
+   },
+   {
+    "id": "M5-012",
+    "ring": 1,
+    "share": 3,
+    "sides": [
+     21,
+     56
+    ]
+   },
+   {
+    "id": "M2-017",
+    "ring": 1,
+    "share": 2,
+    "sides": [
+     54,
+     46
+    ]
+   },
+   {
+    "id": "M5-023",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     46,
+     54
+    ]
+   },
+   {
+    "id": "M2-022",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     63,
+     37
+    ]
+   },
+   {
+    "id": "M2-024",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     66,
+     34
+    ]
+   }
+  ]
+ },
+ "7P5Z": {
+  "entry": "7P5Z",
+  "volume": 30599,
+  "seam": {
+   "tip": {
+    "gate": 3.4,
+    "others": 3.2,
+    "touching": 30,
+    "fewest": 30
+   },
+   "motor": {
+    "gate": 2.6,
+    "others": 3.4,
+    "touching": 62,
+    "fewest": 39
+   }
+  },
+  "cutoff": 20,
+  "counts": {
+   "10": 12,
+   "20": 10,
+   "30": 7
+  },
+  "classes": [
+   32,
+   28,
+   18,
+   22
+  ],
+  "lining": [
+   "LYS 601 of Mcm2",
+   "GLU 154 of Mcm5",
+   "LEU 264 of Mcm5",
+   "ARG 288 of Mcm2",
+   "ASP 22 of Mcm5",
+   "HIS 561 of Mcm2",
+   "ILE 289 of Mcm2",
+   "TYR 527 of Mcm5"
+  ],
+  "pockets": [
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 41,
+    "sides": [
+     57,
+     43
+    ]
+   },
+   {
+    "id": "M5-016",
+    "ring": 1,
+    "share": 23,
+    "sides": [
+     24,
+     32
+    ]
+   },
+   {
+    "id": "M2-005",
+    "ring": 1,
+    "share": 9,
+    "sides": [
+     39,
+     61
+    ]
+   },
+   {
+    "id": "M2-011",
+    "ring": 1,
+    "share": 8,
+    "sides": [
+     60,
+     39
+    ]
+   },
+   {
+    "id": "M5-011",
+    "ring": 1,
+    "share": 7,
+    "sides": [
+     20,
+     80
+    ]
+   },
+   {
+    "id": "M2-013",
+    "ring": 1,
+    "share": 6,
+    "sides": [
+     55,
+     45
+    ]
+   },
+   {
+    "id": "M5-030",
+    "ring": 1,
+    "share": 4,
+    "sides": [
+     43,
+     56
+    ]
+   },
+   {
+    "id": "M5-012",
+    "ring": 1,
+    "share": 2,
+    "sides": [
+     26,
+     58
+    ]
+   },
+   {
+    "id": "M2-022",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     62,
+     38
+    ]
+   },
+   {
+    "id": "M2-024",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     40,
+     60
+    ]
+   }
+  ]
+ },
+ "3JC5": {
+  "entry": "3JC5",
+  "volume": 32598,
+  "seam": {
+   "tip": {
+    "gate": 3.4,
+    "others": 3.1,
+    "touching": 25,
+    "fewest": 43
+   },
+   "motor": {
+    "gate": 3.3,
+    "others": 4.0,
+    "touching": 45,
+    "fewest": 29
+   }
+  },
+  "cutoff": 20,
+  "counts": {
+   "10": 22,
+   "20": 17,
+   "30": 10
+  },
+  "classes": [
+   32,
+   32,
+   15,
+   21
+  ],
+  "lining": [
+   "LYS 530 of Mcm2",
+   "ARG 288 of Mcm2",
+   "LYS 431 of Mcm5",
+   "PHE 197 of Mcm5",
+   "ASN 526 of Mcm2",
+   "LYS 601 of Mcm2",
+   "ASP 150 of Mcm5",
+   "THR 204 of Mcm5"
+  ],
+  "pockets": [
+   {
+    "id": "M5-002",
+    "ring": 1,
+    "share": 14,
+    "sides": [
+     23,
+     65
+    ]
+   },
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 12,
+    "sides": [
+     72,
+     28
+    ]
+   },
+   {
+    "id": "M5-037",
+    "ring": 1,
+    "share": 11,
+    "sides": [
+     35,
+     55
+    ]
+   },
+   {
+    "id": "M2-005",
+    "ring": 1,
+    "share": 10,
+    "sides": [
+     39,
+     61
+    ]
+   },
+   {
+    "id": "M2-013",
+    "ring": 1,
+    "share": 9,
+    "sides": [
+     22,
+     43
+    ]
+   },
+   {
+    "id": "M5-011",
+    "ring": 1,
+    "share": 8,
+    "sides": [
+     36,
+     64
+    ]
+   },
+   {
+    "id": "M5-038",
+    "ring": 1,
+    "share": 8,
+    "sides": [
+     20,
+     80
+    ]
+   },
+   {
+    "id": "M2-011",
+    "ring": 1,
+    "share": 7,
+    "sides": [
+     56,
+     44
+    ]
+   },
+   {
+    "id": "M5-039",
+    "ring": 1,
+    "share": 7,
+    "sides": [
+     45,
+     55
+    ]
+   },
+   {
+    "id": "M2-017",
+    "ring": 1,
+    "share": 4,
+    "sides": [
+     76,
+     24
+    ]
+   },
+   {
+    "id": "M5-030",
+    "ring": 1,
+    "share": 3,
+    "sides": [
+     51,
+     49
+    ]
+   },
+   {
+    "id": "M5-016",
+    "ring": 1,
+    "share": 2,
+    "sides": [
+     66,
+     34
+    ]
+   },
+   {
+    "id": "M5-043",
+    "ring": 1,
+    "share": 2,
+    "sides": [
+     36,
+     64
+    ]
+   },
+   {
+    "id": "M2-024",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     25,
+     53
+    ]
+   },
+   {
+    "id": "M2-023",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     79,
+     21
+    ]
+   },
+   {
+    "id": "M5-044",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     40,
+     60
+    ]
+   },
+   {
+    "id": "M5-045",
+    "ring": 1,
+    "share": 1,
+    "sides": [
+     32,
+     68
+    ]
+   }
+  ]
+ },
+ "open": {
+  "entry": "5XF8",
+  "seam": {
+   "tip": {
+    "gate": 13.7,
+    "others": 3.1,
+    "touching": 0,
+    "fewest": 22
+   },
+   "motor": {
+    "gate": 5.9,
+    "others": 3.4,
+    "touching": 2,
+    "fewest": 30
+   }
+  }
+ }
+}

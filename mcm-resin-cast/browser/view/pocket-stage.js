@@ -4,7 +4,7 @@
    change what is drawn. It holds no page state. */
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { CLASSES, FEATURES, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
+import { CLASSES, FEATURES, FIRST, OPEN_RING, PARTNERS, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
 const PAIR_ROOM = 1.12;                         // margin around the rings when a feature that spans several subunits is on show
@@ -28,9 +28,9 @@ precision highp float;
 in vec3 vNormal, vView, vPlace;
 in float vLining, vTouched;
 uniform vec3 uTint, uNear, uCutTint, uBehindAt, uBehindDir; uniform float uSolid, uRim, uNearReach, uBehindOn;
-uniform vec3 uClassColors[5], uPartnerColors[6];
+uniform vec3 uClassColors[5], uPartnerColors[${PARTNERS.length}];
 uniform int uColoring;                 // 0 one color, 1 amino acid class, 2 charge, 3 partner contact
-uniform float uPartnerShown[6];
+uniform float uPartnerShown[${PARTNERS.length}];
 out vec4 outColor;
 void main() {
   if (uNearReach > 0.0 && distance(vPlace, uNear) > uNearReach) discard;   // close up, keep the partner near the pocket
@@ -44,7 +44,7 @@ void main() {
   else if (uColoring == 3) {
     tint = uCutTint;
     int touched = int(vTouched + 0.5);
-    for (int i = 0; i < 6; i++) if (uPartnerShown[i] > 0.5 && (touched & (1 << i)) != 0) tint = uPartnerColors[i];
+    for (int i = 0; i < ${PARTNERS.length}; i++) if (uPartnerShown[i] > 0.5 && (touched & (1 << i)) != 0) tint = uPartnerColors[i];
   }
   // Where the resin ended without a protein beside it, no scheme has anything to say
   if (open_face && uColoring > 0) tint = uClassColors[4];
@@ -65,7 +65,7 @@ function createPocketStage(canvas, files, colors) {
   const wide = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 50, 2000);
   const close = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 1000);
   const scene = new THREE.Scene();
-  const { scene: sceneFile, partners: partnerFile, pockets: pocketFile, marks, features: featureFiles } = files;
+  const { scene: sceneFile, partners: partnerFile, pockets: pocketFile, marks, features: featureFiles, open: openFile } = files;
   const chains = collectChains();
   const featureParts = featureFiles.flatMap(([file, fileMarks]) => collectFeature(file, fileMarks));
   const shapes = featureParts.filter(part => part.kind !== 'pocket');
@@ -88,7 +88,8 @@ function createPocketStage(canvas, files, colors) {
   }
 
   function draw({ view, group, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off }) {
-    // SUB-CONTROLLER: The ring on the left, one pocket, one partner or the pockets of a feature on the right;
+    // SUB-CONTROLLER: The ring on the left, one pocket, one partner or the pockets of a feature on the right,
+    // or a ring with its gate shut on the left and one with its gate open on the right;
     // group names that feature, and shades holds a color for each of its pockets while the reader is on it;
     // returns the length of 10 Angstroms on the page
     const half = Math.floor(size.width / 2);
@@ -101,6 +102,7 @@ function createPocketStage(canvas, files, colors) {
     renderer.clear();
     renderer.setScissorTest(true);
     shapes.forEach(part => { part.group.visible = false; });
+    if (view === 'open') return drawGates();
     if (partnerView) showReachedOnRing();
     else if (view === 'feature') showFeatureOnRings();
     else showRing();
@@ -112,6 +114,49 @@ function createPocketStage(canvas, files, colors) {
     const span = partnerView ? placeOnPartner() : view === 'feature' ? placeOnFeature() : placeClose();
     drawPanel(half, close);
     return half * 10 / span;
+
+    function drawGates() {
+      // SUB-CONTROLLER: Ring 1 of this structure and the open ring, by one camera so that they share angle and scale
+      const span = placeOnRing();
+      showGate(entry);
+      drawPanel(0, wide);
+      showGate(OPEN_RING.entry);
+      drawPanel(half, wide);
+      return half * 10 / span;
+    }
+
+    function showGate(shownEntry) {
+      // VIEW: One ring as glass, with the two subunits of the gate in their own colors (TERMINAL)
+      [...pockets, ...partners].forEach(part => { part.group.visible = false; });
+      chains.forEach(chain => {
+        const beside = isSide(chain);
+        chain.group.visible = chain.entry === shownEntry && chain.ring !== 2 && !hidden(beside ? `side:${chain.subunit}` : 'ring:1');
+        paint(chain, beside ? colors[chain.subunit] : ringColor(1), beside ? 0.92 : 0.1, beside ? 0.1 : 0.5);
+        chain.uniforms.uNearReach.value = 0;
+        chain.uniforms.uBehindOn.value = 0;
+      });
+    }
+
+    function placeOnRing() {
+      // VIEW: Fit one ring in a panel; returns the panel's width in Angstroms at the middle of the ring (TERMINAL)
+      const both = new THREE.Box3();
+      chains.filter(chain => chain.entry === entry && chain.ring !== 2).forEach(chain => both.union(chain.geometry.boundingBox));
+      const aim = new THREE.Vector3(0, both.getCenter(new THREE.Vector3()).y, 0);
+      const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
+      wide.aspect = half / size.height;
+      wide.updateProjectionMatrix();
+      const distance = RING_REACH / (slope * Math.min(1, wide.aspect)) + 20;
+      wide.position.copy(aim).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(distance));
+      wide.lookAt(aim);
+      wide.updateMatrixWorld();
+      return 2 * slope * distance * wide.aspect;
+    }
+
+    function isSide(chain) {
+      // MODEL: Whether a chain is one of the two subunits of the gate while the gate is on show (TERMINAL)
+      const { sides } = FEATURES.find(one => one.id === group) || {};
+      return Boolean(sides) && chain.ring !== 2 && sides.includes(chain.subunit);
+    }
 
     function glassColor(chain) {
       // MODEL: The glass of one chain: its subunit's color where the reader asked for that, else its ring's (TERMINAL)
@@ -166,10 +211,12 @@ function createPocketStage(canvas, files, colors) {
 
     function showFeatureOnRings() {
       // VIEW: The rings as glass, with the feature as one shape, or its pockets, or the shape inside them (TERMINAL)
-      const together = !hidden('feature:pockets'), inside = !hidden('feature');
+      const { shape } = FEATURES.find(one => one.id === group);
+      const together = !hidden(shape ? 'feature:pockets' : 'pocket'), inside = shape && !hidden('feature');
       chains.forEach(chain => {
-        chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
-        paint(chain, glassColor(chain), 0.05, 0.45);
+        const beside = isSide(chain);
+        chain.group.visible = chain.entry === entry && !hidden(beside ? `side:${chain.subunit}` : `ring:${chain.ring}`);
+        paint(chain, beside ? colors[chain.subunit] : glassColor(chain), beside ? 0.14 : 0.05, 0.45);
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
@@ -180,7 +227,7 @@ function createPocketStage(canvas, files, colors) {
       });
       shapes.filter(part => part.entry === entry).forEach(part => {
         const mine = part.kind === group;
-        part.group.visible = mine ? inside : !hidden('other');
+        part.group.visible = mine ? inside : !hidden(`other:${part.kind}`);
         paint(part, FEATURES.find(one => one.id === part.kind).color, 1, 0);
         inFront(part, mine && together);  // its pockets share its walls, so it is drawn over them
       });
@@ -284,7 +331,7 @@ function createPocketStage(canvas, files, colors) {
       chains.filter(chain => chain.entry === entry).forEach(chain => both.union(chain.geometry.boundingBox));
       const heart = both.getCenter(new THREE.Vector3());
       const aim = gathered.length ? heart : new THREE.Vector3(0, heart.y, 0);       // a single ring sits in the middle too
-      const reach = gathered.length ? Math.max(...both.getSize(new THREE.Vector3()).toArray()) / 2 * PAIR_ROOM : RING_REACH;
+      const reach = gathered.length ? Math.max(...both.getSize(new THREE.Vector3()).toArray()) / 2 * PAIR_ROOM : Math.max(RING_REACH, ...partnersReach(aim));
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       wide.aspect = half / size.height;
       wide.updateProjectionMatrix();
@@ -292,6 +339,14 @@ function createPocketStage(canvas, files, colors) {
       wide.position.copy(aim).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(distance));
       wide.lookAt(aim);
       wide.updateMatrixWorld();
+    }
+
+    function partnersReach(aim) {
+      // MODEL: How far each partner on show stretches from the middle of the picture, so that Cdt1, which stands clear of the ring, fits (TERMINAL)
+      return partners.filter(part => part.group.visible).map(part => {
+        const { min, max } = part.geometry.boundingBox;
+        return Math.max(...[min.x, max.x].flatMap(x => [min.z, max.z].map(z => Math.hypot(x - aim.x, z - aim.z))));
+      });
     }
 
     function placeClose() {
@@ -363,16 +418,17 @@ function createPocketStage(canvas, files, colors) {
   function collectChains() {
     // MODEL: One Mcm2-7 ring per state: ring 1 of the first cast, and the fitted rings beside it (TERMINAL)
     const first = sceneFile.parts.filter(part => part.kind === 'chain')
-      .map(part => createPart({ ...part, entry: STATES[0].entry }, 5));
+      .map(part => createPart({ ...part, entry: FIRST }, 5));
     const fitted = partnerFile.parts.filter(part => part.kind === 'scaffold').map(part => createPart(part, 5));
-    return [...first, ...fitted];
+    const open = openFile.parts.map(part => createPart(part, 5));       // the ring with its gate open
+    return [...first, ...fitted, ...open];
   }
 
   function collectPockets() {
     // MODEL: Every pocket of every state, in front of the glass, with its surface marks (TERMINAL)
     const source = pocketFile
       ? pocketFile.parts
-      : sceneFile.parts.filter(part => part.kind === 'pocket').map(part => ({ ...part, entry: STATES[0].entry }));
+      : sceneFile.parts.filter(part => part.kind === 'pocket').map(part => ({ ...part, entry: FIRST }));
     let point = 0;
     return source.map(part => {
       const mine = marks.subarray(point * 2, (point + part.points) * 2);

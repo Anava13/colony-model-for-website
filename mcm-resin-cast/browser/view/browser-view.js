@@ -1,7 +1,7 @@
 /* Browser view: the step bar, captions, facts, filters and list. */
 
 import { el } from '../../../shared/view/dom.js';
-import { CLASSES, COLORINGS, FEATURES, PARTNERS, SHOWN_PARTNERS, STATES, headOf, nameOf, titleOf } from '../model/palette.js';
+import { CLASSES, COLORINGS, FEATURES, PARTNERS, OPEN_RING, SHOWN_PARTNERS, STATES, headOf, nameOf, titleOf } from '../model/palette.js';
 import { ORIGIN_STEPS } from '../model/origin-steps.js';
 
 function buildPage(root, { guide, orders, subunits, colors, featured }, actions) {
@@ -11,11 +11,8 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
     const picture = el('span', { class: 'origin-art' });
     picture.innerHTML = step.art;                  // fixed drawings from this file, no text from the data
     const words = el('span', { class: 'structure-words' }, [
-      el('strong', { text: step.entry ? headOf(step.entry) : step.name }),
-      el('span', { text: step.entry ? step.name : 'No cast' })]);
-    return step.entry
-      ? el('button', { type: 'button', class: 'structure', title: step.note, 'data-entry': step.entry, onclick: () => actions.onState(step.entry) }, [picture, words])
-      : el('div', { class: 'structure no-cast', title: step.note }, [picture, words]);
+      el('strong', { text: headOf(step.entry) }), el('span', { text: step.name })]);
+    return el('button', { type: 'button', class: 'structure', title: step.note, 'data-entry': step.entry, onclick: () => actions.onState(step.entry) }, [picture, words]);
   });
   const stateNote = el('p', { class: 'figure-caption' });
   const steps = guide.map((step, i) => el('button', { type: 'button', text: `${i + 1} ${step.label}`, onclick: () => actions.onStep(i) }));
@@ -57,6 +54,16 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
     el('label', { class: 'check' }, [only, 'Only pockets with partner atoms']),
     note, list]);
 
+  const options = el('div', { class: 'explorer-options' }, [
+    el('div', {}, [
+      el('span', { class: 'filter-name', text: 'Color the surface by' }),
+      el('div', { class: 'choices', role: 'group', 'aria-label': 'Color the surface by' }, colorings),
+      legend, boundaryNote]),
+    featured ? null : el('div', {}, [
+      el('span', { class: 'filter-name', text: 'Partner proteins in this structure' }),
+      el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
+      partnerNote])].filter(Boolean));
+
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'explorer' }, [
@@ -69,18 +76,9 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
           el('span', { class: 'view-hint', text: 'Drag to turn both' }),
           el('div', { class: 'panel-names' }, [leftName, rightName]), message]),
         el('div', { class: 'explorer-side' }, [guideText, picker, el('div', { class: 'cast-controls' }, [back, next])])]),
-      el('div', { class: 'explorer-options' }, [
-        el('div', {}, [
-          el('span', { class: 'filter-name', text: 'Color the surface by' }),
-          el('div', { class: 'choices', role: 'group', 'aria-label': 'Color the surface by' }, colorings),
-          legend, boundaryNote]),
-        featured ? null : el('div', {}, [
-          el('span', { class: 'filter-name', text: 'Partner proteins in this structure' }),
-          el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
-          partnerNote])].filter(Boolean)),
-      facts]));
+      options, facts]));
   return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, partnerNote, cells, stateNote,
-    picker, title, text, back, next, facts, tabs, featureTabs, subunits, only, note, list };
+    options, picker, title, text, back, next, facts, tabs, featureTabs, subunits, only, note, list };
 }
 
 function showStep(page, guide, index) {
@@ -115,13 +113,13 @@ function showPanelKeys(page, panels, off, onToggle) {
 
 function showState(page, entries, entry, open) {
   // VIEW: Which structure the pockets on show were cast from. open names the feature on show and the
-  //       structures that have it, and then only those are offered (TERMINAL)
+  //       structures that have it, and then only those are offered; ajar is true while the open gate is on show (TERMINAL)
   const chosen = STATES.find(state => state.entry === entry);
   page.only.parentElement.hidden = Boolean(open) || !PARTNERS.some(one => one.source === entry);
+  page.options.hidden = Boolean(open && open.ajar);     // no pocket is on show to color
   page.cells.forEach(cell => {
     const mine = cell.dataset.entry;
     cell.hidden = Boolean(open) && !open.entries.includes(mine);
-    if (!mine) return;
     cell.disabled = !entries.includes(mine);
     cell.setAttribute('aria-pressed', String(mine === entry));
   });
@@ -130,7 +128,8 @@ function showState(page, entries, entry, open) {
     gap: 'The gap lies between two rings, so only the two double hexamers have it.',
     channel: chosen.rings > 1
       ? 'Each ring has a side channel of its own. Both are drawn as shapes, and the pockets listed are those of ring 1.'
-      : 'Every ring has a side channel, including the active single hexamer.'
+      : 'Every ring has a side channel, including the active single hexamer.',
+    gate: 'Every ring has a gate, between Mcm2 and Mcm5. It is partly open in the loading single hexamer and shut in the other three.'
   }[open.feature];
 }
 
@@ -146,7 +145,7 @@ function showColoring(page, coloring, shown, here) {
   });
   page.partnerNote.textContent = here.length
     ? 'Switch one on to list the pockets it reaches. CST is missing because it has no solved structure with MCM.'
-    : 'This structure was solved without partner proteins. Cdc7 and Dbf4 are on the DDK-bound double hexamer (7P5Z). Cdc45 and GINS are on the active single hexamer (3JC5).';
+    : 'This structure was solved without partner proteins. Cdt1 is on the loading single hexamer (5V8F). Cdc7 and Dbf4 are on the DDK-bound double hexamer (7P5Z). Cdc45 and GINS are on the active single hexamer (3JC5).';
   const keys = {
     subunit: [],
     class: CLASSES.map(entry => [entry.color, `${entry.name}: ${entry.holds}`]),
@@ -193,7 +192,7 @@ function showFeatureFacts(page, feature, found, entries, colors, actions) {
   const home = nameOf(found.entry), number = value => value.toLocaleString('en-US');
   const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][found.pockets.length] || found.pockets.length;
   const classes = CLASSES.map((entry, i) => [entry, found.classes[i]]).filter(([, share]) => share > 0);
-  const told = { gap: tellGap, channel: tellChannel }[feature]();
+  const told = { gap: tellGap, channel: tellChannel, gate: tellGate }[feature]();
   page.facts.classList.add('of-feature');
   page.facts.replaceChildren(...[
     el('div', { class: 'fact-head' }, [el('h3', { text: told.title }), el('p', { class: 'fact-note', text: told.place })]),
@@ -201,9 +200,9 @@ function showFeatureFacts(page, feature, found, entries, colors, actions) {
     el('div', {}, [el('p', { class: 'fact-name', text: 'Open one of its pockets' }),
       el('div', { class: 'partner-row' }, found.pockets.map(row => el('button', {
         type: 'button', class: 'feature-pocket', style: `--mark:${colors.get(row.key)}`, 'data-key': row.key,
-        onclick: () => actions.onPocket(row) }, [el('i', {}), `${row.id}${feature === 'gap' ? `, ring ${row.ring}` : ''}: ${row.shares[feature]}%`]))),
+        onclick: () => actions.onPocket(row) }, [el('i', {}), `${row.id}${feature === 'gap' ? `, ring ${row.ring}` : ''}: ${feature === 'gate' ? row.sides.map(share => `${share}%`).join(' and ') : `${row.shares[feature]}%`}`]))),
       ...told.shares.map(text => el('p', { class: 'fact-note', text }))]),
-    fact(...told.way),
+    el('div', {}, [fact(...told.way), feature === 'gate' ? el('div', { class: 'partner-row' }, [el('button', { type: 'button', class: 'show-open', text: 'Show the gate open', onclick: actions.onOpen })]) : null].filter(Boolean)),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Amino acids around it' }),
       el('div', { class: 'share-bar' }, classes.map(([entry, share]) => el('i', {
         style: `background:${entry.color};flex:${share}`, title: `${entry.name} ${share}%` }))),
@@ -235,6 +234,24 @@ function showFeatureFacts(page, feature, found, entries, colors, actions) {
     };
   }
 
+  function tellGate() {
+    // MODEL: What is said of the gate between Mcm2 and Mcm5 (TERMINAL)
+    const { 10: loose, 30: strict } = found.counts, chosen = STATES.find(state => state.entry === found.entry);
+    return {
+      title: 'The gate between Mcm2 and Mcm5',
+      place: `The seam where the ring opens during loading, ${chosen.gate || 'shut'} in the ${titleOf(found.entry)}. Mcm2 and Mcm5 of the ring shown are in color.`,
+      sizes: [['Pockets in the gate', String(found.pockets.length), [
+        `Mcm2 and Mcm5 each supply at least ${found.cutoff}% of the lining of these pockets. That cutoff is a choice. At 10% the gate would hold ${loose} pockets, and at 30% it would hold ${strict}.`]],
+      ['Volume of those pockets', `${number(found.volume)} Å³`, [
+        'A seam has no single space to measure, so this is the sum of whole pockets, including the parts that reach past the gate.']]],
+      shares: ['The two percentages are how much of the lining Mcm2 and Mcm5 supply, in that order.'],
+      way: ['Amino acids touching across it', `${found.seam.tip.touching} and ${found.seam.motor.touching}`, [
+        `The first count is for the N-terminal tier, the second for the motor tier. An amino acid counts when its backbone lies within 6 Å of the other subunit. At each of the other five seams of this ring, at least ${Math.min(found.seam.tip.fewest, found.seam.motor.fewest)} touch in either tier.`]],
+      across: 'The gate in the four structures',
+      compared: 'The gate holds 7 pockets in the loading single hexamer, 12 in the inactive double hexamer, 10 in the DDK-bound one and 17 in the active single hexamer. The four were solved separately, so the differences in count cannot be credited to a partner or to activation.'
+    };
+  }
+
   function tellChannel() {
     // MODEL: What is said of the side channel (TERMINAL)
     return {
@@ -255,6 +272,22 @@ function showFeatureFacts(page, feature, found, entries, colors, actions) {
   }
 }
 
+function showOpenGate(page, shut, open, actions) {
+  // VIEW: How far apart Mcm2 and Mcm5 stand in the open ring, against the structure beside it (TERMINAL)
+  const fact = (name, value, note) => el('div', {}, [
+    el('p', { class: 'fact-name', text: name }), el('p', { class: 'fact-value', text: value }), el('p', { class: 'fact-note', text: note })]);
+  page.facts.classList.add('of-feature');
+  page.facts.replaceChildren(
+    el('div', { class: 'fact-head' }, [el('h3', { text: `The gate ${STATES.find(state => state.entry === shut.entry).gate || 'shut'}, then open` }),
+      el('div', { class: 'partner-row' }, [el('button', { type: 'button', class: 'whole-feature', text: 'The pockets of the gate on the left', onclick: actions.onShut })]),
+      el('p', { class: 'fact-note', text: `On the left, one ring of the ${titleOf(shut.entry)}. On the right, the ${OPEN_RING.name} (${OPEN_RING.entry}), a single ring with Cdt1 attached, solved before it meets DNA. Cdt1 is not drawn.` })]),
+    fact('N-terminal tier', `${shut.seam.tip.touching} left, ${open.seam.tip.touching} right`, `Amino acids whose backbone lies within 6 Å of the other subunit, in the tier where two rings meet. In the open ring, the two backbones come no closer than ${open.seam.tip.gate} Å.`),
+    fact('Motor tier', `${shut.seam.motor.touching} left, ${open.seam.motor.touching} right`, `The same count in the tier of the motor domains. In the open ring, the two backbones come within ${open.seam.motor.gate} Å.`),
+    fact('The other five seams', `at least ${Math.min(open.seam.tip.fewest, open.seam.motor.fewest)}`, 'The same count at each of the other seams of the open ring, in either tier. Only the seam between Mcm2 and Mcm5 is open.'),
+    fact('Pockets of the open gate', 'not cast', `The model of ${OPEN_RING.entry} holds the backbone of each chain with only the first atom of its side chains. A cast of it would show pockets that side chains fill, so its pockets could not be compared with the others.`));
+  page.canvas.setAttribute('aria-label', `One ring of the ${nameOf(shut.entry)}, beside the ${OPEN_RING.name} with its gate open, at the same angle and scale.`);
+}
+
 function showFacts(page, row, partner, places, parts, actions) {
   // VIEW: What is known about the chosen pocket, the features it holds part of, and the way to its neighbors in the list (TERMINAL)
   const fact = (name, value, note) => el('div', {}, [
@@ -271,7 +304,9 @@ function showFacts(page, row, partner, places, parts, actions) {
         partner && actions.onWhole ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null,
         ...parts.map(feature => el('button', { type: 'button', class: 'whole-feature',
           text: `The whole ${FEATURES.find(one => one.id === feature).name}`, onclick: () => actions.onFeature(feature) }))].filter(Boolean)),
-      ...parts.map(feature => el('p', { class: 'fact-note', text: feature === 'channel'
+      ...parts.map(feature => el('p', { class: 'fact-note', text: feature === 'gate'
+        ? `Part of the gate between Mcm2 and Mcm5, which supply ${row.sides[0]}% and ${row.sides[1]}% of its lining.`
+        : feature === 'channel'
         ? `Part of the side channel between the two tiers. It holds ${row.shares.channel}% of that space.`
         : row.entry === '5BK4'
           ? `Part of the gap between the two rings. It holds ${row.shares.gap}% of that space.`
@@ -330,7 +365,7 @@ function showAcross(row, places, actions) {
           : 'No pocket of the first ring is lined by mostly the same amino acids.'}`
         : `Only the ones that DDK reaches or that hold part of the gap are shown. The pocket of the same name on the first ring lies against the same part of Mcm${row.subunit}, although the two casts do not divide it identically.`}`
       : `Pockets are matched by the amino acids lining them. Each number compares the resin facing those amino acids there with the resin facing them here, so 1.00 means no change.` }),
-    row.ring === 1 ? el('button', { type: 'button', class: 'compare-link', text: `Compare ${row.id} across structures`, onclick: () => actions.onCompare(row) }) : null,
+    row.ring === 1 && STATES.find(state => state.entry === row.entry).compared !== false ? el('button', { type: 'button', class: 'compare-link', text: `Compare ${row.id} across structures`, onclick: () => actions.onCompare(row) }) : null,
     told.length ? el('p', { class: 'fact-note', text: told.map(place =>
       `${headOf(place.entry).replace(/ \(.*/, '')}: ${RELATIONS[place.relation] || place.relation}${place.relation === 'no counterpart' && place.reason ? ` (${place.reason})` : ''}${place.fate.pockets && place.fate.pockets.length > 1 ? ` as ${new Intl.ListFormat('en-US').format(place.fate.pockets)}` : ''}`).join('. ') + '.' }) : null,
     moved.length ? el('p', { class: 'fact-note', text: `This pocket changes by more than 1.55-fold in ${moved.map(place => `the ${nameOf(place.entry)}`).join(' and ')}. Between the two double hexamers, 95% of pockets stay within that limit. Six pockets of the inactive double hexamer and five of the active single hexamer pass it, ten in all because M5-018 is on both lists. Some of the ten are probably chance: the limit lets through one unchanged pocket in twenty, about seven of the 146 compared. The change could also come from an error in the structure of the active single hexamer, which was solved once at 4.7 Å.` }) : null,
@@ -354,7 +389,7 @@ function showList(page, rows, subunit, counts, onlyPartners, shown, features, on
   page.only.disabled = shown.length > 0;
   const kept = shown.length ? ` that ${shown.join(' or ')} reaches` : onlyPartners ? ' with partner atoms' : '';
   page.note.textContent = features
-    ? `${rows.length} pockets hold part of the ${FEATURES.find(one => one.id === features.open).name}, all drawn at one scale.`
+    ? `${rows.length} pockets ${features.open === 'gate' ? 'lie in' : 'hold part of'} the ${FEATURES.find(one => one.id === features.open).name}, all drawn at one scale.`
     : rows.length
     ? `${rows.length} ${rows.length === 1 ? 'pocket' : 'pockets'} on Mcm${subunit}${kept}, all drawn at one scale.`
     : `No pocket on Mcm${subunit}${kept}.`;
@@ -392,4 +427,4 @@ function showMessage(page, text) {
   page.message.hidden = text === '';
 }
 
-export { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showFacts, showList, markCard, showScale, showMessage };
+export { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showOpenGate, showFacts, showList, markCard, showScale, showMessage };

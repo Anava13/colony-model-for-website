@@ -21,7 +21,6 @@
 .structure .origin-art { flex: 0 0 74px; }
 .structure-words strong, .structure-words span { display: block; }
 .structure-words span { font-size: 13px; font-weight: 400; color: var(--mut); }
-.structure.no-cast { border-style: dashed; background: none; color: var(--mut); }
 button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: var(--link); box-shadow: 0 0 0 2px var(--link); }
 
 .pocket-view canvas { aspect-ratio: 2 / 1.4; max-height: none; flex: 1 1 auto; min-height: 0; }
@@ -33,7 +32,7 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
 .picker[hidden] { display: none; }
 .subunit-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .subunit-tabs button { padding: 6px 4px; text-align: center; font-size: 14px; min-height: 40px; border-bottom-width: 4px; }
-.feature-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.feature-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .feature-tabs button { padding: 6px 4px; text-align: center; font-size: 14px; min-height: 40px; border-bottom-width: 4px; }
 .picker select { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 14px; }
 .picker .check { display: flex; gap: 8px; align-items: center; min-height: 28px; font-size: 14px; }
@@ -49,6 +48,7 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
 
 .explorer-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; padding: 14px 16px; border-top: 1px solid var(--line); background: var(--soft); }
 .explorer-options .choices button { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+.explorer-options[hidden] { display: none; }
 .explorer-options .legend-row:empty { display: none; }
 
 .pocket-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px 32px; padding: 16px; border-top: 1px solid var(--line); }

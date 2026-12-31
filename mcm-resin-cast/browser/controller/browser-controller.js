@@ -6,8 +6,8 @@ import { loadSceneFile } from '../../animation/model/scene-file.js';
 import { ORDERS, loadCatalog, listPockets, countPockets, listFeature, shadePockets, listReached, findPocket, findById,
   acrossStates } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
-import { FEATURES, NEUTRAL, PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
-import { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showFacts,
+import { FEATURES, FIRST, NEUTRAL, OPEN_RING, PARTNERS, SHOWN_PARTNERS, STATES, titleOf } from '../model/palette.js';
+import { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showOpenGate, showFacts,
   showList,
   markCard, showScale, showMessage } from '../view/browser-view.js';
 
@@ -25,12 +25,12 @@ async function loadMarks(url) {
     : packed);
 }
 const SUBUNITS = [2, 3, 4, 5, 6, 7].map(subunit => ({ subunit }));
-const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
+const PITCH = 0.32, GATE_PITCH = 0.15, TURN_TIME = 700, CARDS_PER_FRAME = 8;
 const RING_WORDS = [{ id: 'ring:1', label: 'ring 1, as glass', color: '#4a74a8' },
   { id: 'ring:2', label: 'ring 2', color: '#9c6f28' }];
 const ONE_RING = [{ id: 'ring:1', label: 'the ring, as glass', color: '#6b7585' }];
 const SUBUNIT_WORD = { id: 'subunits', label: 'each subunit in its own color' };
-const OFF_AT_FIRST = ['subunits', 'feature:pockets', 'other'];   // switches that start struck through, because the plain picture is the calmer one
+const OFF_AT_FIRST = ['subunits', 'feature:pockets', ...FEATURES.map(one => `other:${one.id}`)];   // switches that start struck through, because the plain picture is the calmer one
 
 async function startBrowser(root, sceneFile, { guide, featured = false, onLastStep, onCompare, onFeature }) {
   // CONTROLLER: Build the page, load the data, then follow the reader
@@ -40,7 +40,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   //             featured opens the features that span several subunits in place of the subunits;
   //             without it, onFeature takes a feature and a structure to the part that shows them
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { view: 'pocket', group: featured ? FEATURES[0].id : 'subunit', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
+  const state = { view: 'pocket', group: featured ? FEATURES[0].id : 'subunit', step: 0, entry: FIRST, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit', off: new Set(OFF_AT_FIRST),
     order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
   let stage = null, catalog = null;
@@ -59,14 +59,15 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   });
   showStep(page, guide, 0);
   try {
-    const [scene, partners, pocketFile, marks, gapFile, gapMarks, channelFile, channelMarks, rows] = await Promise.all([
+    const [scene, partners, pocketFile, marks, gapFile, gapMarks, channelFile, channelMarks, openFile, rows] = await Promise.all([
       sceneFile || loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')),
       loadSceneFile(DATA('states/pockets.bin.gz')), loadMarks(DATA('states/surface.bin.gz')),
       loadSceneFile(DATA('states/gap.bin.gz')), loadMarks(DATA('states/gap_surface.bin.gz')),
       loadSceneFile(DATA('states/channel.bin.gz')), loadMarks(DATA('states/channel_surface.bin.gz')),
-      loadCatalog(DATA('states/details.json'), DATA('states/gap.json'), DATA('states/channel.json'))]);
+      loadSceneFile(DATA('states/gate.bin.gz')),
+      loadCatalog(DATA('states/details.json'), DATA('states/gap.json'), DATA('states/channel.json'), DATA('states/gate.json'))]);
     catalog = rows;
-    stage = createPocketStage(page.canvas, { scene, partners, pockets: pocketFile, marks, features: [[gapFile, gapMarks], [channelFile, channelMarks]] }, SUBUNIT_COLORS);
+    stage = createPocketStage(page.canvas, { scene, partners, pockets: pocketFile, marks, features: [[gapFile, gapMarks], [channelFile, channelMarks]], open: openFile }, SUBUNIT_COLORS);
     await stage.prepare();
   } catch (error) {
     showMessage(page, `The 3D view could not start. ${error.message}`);
@@ -91,7 +92,11 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     if (index === guide.length - 1 && onLastStep) onLastStep();
     const step = guide[index];
     if (step.entry !== state.entry) setState(step.entry);
-    if (step.feature) { state.coloring = 'subunit'; openFeature(step.feature); return; }
+    if (step.feature) {
+      state.coloring = 'subunit';
+      if (step.open) openGate(); else openFeature(step.feature);
+      return;
+    }
     const row = findById(catalog, state.entry, step.id, step.ring || 1);
     if (!row) return;
     if (state.only && !row.atoms) state.only = false;
@@ -155,7 +160,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
 
   function refreshStructures() {
     // SUB-CONTROLLER: Bring the structure buttons to the current choice
-    showState(page, catalog.entries, state.entry, featured ? { feature: state.group, entries: featureEntries(state.group) } : null);
+    showState(page, catalog.entries, state.entry, featured ? { feature: state.group, entries: featureEntries(state.group), ajar: state.view === 'open' } : null);
   }
 
   function featureEntries(feature) {
@@ -166,8 +171,9 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   function goToState(entry, id) {
     // SUB-CONTROLLER: Show the pocket this one became in another structure, or the nearest one
     if (!stage || entry === state.entry || !catalog.entries.includes(entry)) return;
-    const was = findPocket(catalog, keyOf(state)), whole = state.view === 'feature';
+    const was = findPocket(catalog, keyOf(state)), whole = state.view === 'feature', ajar = state.view === 'open';
     setState(entry);
+    if (ajar) { openGate(); return; }
     if (whole) { showFeature(state.group); return; }
     const here = was && findById(catalog, entry, id || was.id, was.ring);
     state.listing = '';
@@ -258,9 +264,21 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     refreshStructures();
     refreshColoring();
     showFeatureFacts(page, feature, catalog.features[feature][state.entry], featureEntries(feature), shadePockets(rows, SUBUNIT_COLORS),
-      { onPocket: row => chooseFreely(row), onState: entry => goToState(entry) });
+      { onPocket: row => chooseFreely(row), onState: entry => goToState(entry), onOpen: () => openGate() });
     refreshList();
-    turnTo(stage.faceOn(feature === 'gap' ? rows.map(row => row.key) : first.key));   // the channel goes all the way round, so its largest pocket faces the reader
+    turnTo(stage.faceOn(feature === 'channel' ? first.key : rows.map(row => row.key)));   // the channel goes all the way round, so its largest pocket faces the reader
+  }
+
+  function openGate() {
+    // SUB-CONTROLLER: The gate of the structure on show, beside the ring that was solved with it open
+    const rows = listFeature(catalog, 'gate', state.entry), [first] = rows;
+    Object.assign(state, { view: 'open', group: 'gate', partner: null, partners: [], only: false, coloring: 'subunit',
+      ring: first.ring, subunit: first.subunit, pocket: first.pocket, listing: '' });
+    refreshStructures();
+    refreshColoring();
+    showOpenGate(page, catalog.features.gate[state.entry], catalog.open, { onShut: () => showFeature('gate') });
+    refreshList();
+    turnTo(stage.faceOn(rows.map(row => row.key)), GATE_PITCH);
   }
 
   function refreshFacts() {
@@ -296,7 +314,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
       row => chooseFreely(row));
     const shades = featured ? shadePockets(listFeature(catalog, state.group, state.entry), SUBUNIT_COLORS) : new Map();
     const [first] = waiting;
-    markCard(page, state.view === 'feature' ? null : keyOf(state));
+    markCard(page, ['feature', 'open'].includes(state.view) ? null : keyOf(state));
     requestAnimationFrame(drawSome);
 
     function drawSome() {
@@ -306,19 +324,19 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     }
   }
 
-  function turnTo(yaw) {
+  function turnTo(yaw, pitch = PITCH) {
     // SUB-CONTROLLER: Turn the short way round until the pocket faces the reader
     const from = { yaw: state.yaw, pitch: state.pitch };
     const way = Math.atan2(Math.sin(yaw - from.yaw), Math.cos(yaw - from.yaw));
     const started = performance.now(), turn = ++state.turning;
-    if (still) { Object.assign(state, { yaw, pitch: PITCH }); refresh(); return; }
+    if (still) { Object.assign(state, { yaw, pitch }); refresh(); return; }
     requestAnimationFrame(tick);
 
     function tick(now) {
       if (turn !== state.turning) return;
       const x = Math.min(1, Math.max(0, now - started) / TURN_TIME), eased = x * x * (3 - 2 * x);
       state.yaw = from.yaw + way * eased;
-      state.pitch = from.pitch + (PITCH - from.pitch) * eased;
+      state.pitch = from.pitch + (pitch - from.pitch) * eased;
       refresh();
       if (x < 1) requestAnimationFrame(tick);
     }
@@ -362,16 +380,26 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
           right: { lead: 'Close up, same angle:', items: [reachedItem, ...partnerItem] }
         };
       }
+      const sides = (FEATURES.find(one => one.id === state.group) || {}).sides || [];
+      const sideItems = sides.map(subunit => ({ id: `side:${subunit}`, label: `Mcm${subunit}`, color: SUBUNIT_COLORS[subunit] }));
+      if (state.view === 'open') {
+        const rest = { id: 'ring:1', label: 'the other four, as glass', color: '#6b7585' };
+        return {
+          left: { lead: `Gate ${STATES.find(one => one.entry === state.entry).gate || 'shut'}, ${titleOf(state.entry)}:`, items: [...sideItems, rest] },
+          right: { lead: `Gate open, ${OPEN_RING.name} (${OPEN_RING.entry}):`, items: [...sideItems, rest] }
+        };
+      }
       if (state.view === 'feature') {
         const plain = state.coloring === 'subunit', shown = FEATURES.find(one => one.id === state.group);
-        const other = FEATURES.find(one => one.id !== state.group), several = STATES.find(one => one.entry === state.entry).rings > 1;
-        const otherItem = featureEntries(other.id).includes(state.entry) ? [{ id: 'other', label: `the ${other.name}`, color: other.color }] : [];
+        const others = FEATURES.filter(one => one.id !== state.group && one.shape && featureEntries(one.id).includes(state.entry)), several = STATES.find(one => one.entry === state.entry).rings > 1;
+        const otherItems = others.map(one => ({ id: `other:${one.id}`, label: `the ${one.name}`, color: one.color }));
+        const shapeItems = shown.shape
+          ? [{ id: 'feature', label: `the ${shown.name} as one shape`, color: plain ? shown.color : null }, { id: 'feature:pockets', label: `the ${gathered.length} pockets there` }]
+          : [...sideItems, { id: 'pocket', label: `the ${gathered.length} pockets there` }];
         return {
-          left: { lead: several ? 'On the two rings:' : 'On the ring:', items: [...rings, SUBUNIT_WORD,
-            { id: 'feature', label: `the ${shown.name} as one shape`, color: plain ? shown.color : null },
-            { id: 'feature:pockets', label: `the ${gathered.length} pockets there` }, ...otherItem] },
+          left: { lead: several ? 'On the two rings:' : 'On the ring:', items: [...rings, SUBUNIT_WORD, ...shapeItems, ...otherItems] },
           right: { lead: 'The pockets there, same angle:', items: gathered.map(row => ({ id: `pocket:${row.key}`,
-            label: `${row.id}${state.group === 'channel' || row.id.startsWith('R2') ? '' : ` (ring ${row.ring})`}`, color: plain ? shades.get(row.key) : null })) }
+            label: `${row.id}${state.group !== 'gap' || row.id.startsWith('R2') ? '' : ` (ring ${row.ring})`}`, color: plain ? shades.get(row.key) : null })) }
         };
       }
       const pocketItem = { id: 'pocket', label: 'this pocket', color: cast };

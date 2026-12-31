@@ -2,7 +2,7 @@
 
     python build_states.py --states ../data/states --structures <folder> --results ../results/states --out ../data/states
 
-Writes, for 5BK4, 7P5Z and 3JC5 together:
+Writes, for 5BK4, 7P5Z, 3JC5 and 5V8F together:
 
     details.json        one list per PDB entry, and the error of the method under "method": volume, lining, classes, partners, and what became of the
                         pocket in each other state
@@ -27,11 +27,11 @@ from scipy.spatial import cKDTree
 
 from line_pockets import CLASSES
 from meshing import mesh_field, pack_scene, smooth_voxels
-from shared import CENTER, RING_CHAINS, SECOND_RING_CHAINS, find_structure_file, read_cif_atoms
+from shared import CENTER, RING_CHAINS, find_second_ring, find_structure_file, read_cif_atoms
 
-ENTRIES = ("5bk4", "7p5z", "3jc5")
+ENTRIES = ("5bk4", "7p5z", "3jc5", "5v8f")
 PARTNERS = {"Cdc45": ("3jc5", "c"), "PSF2": ("3jc5", "B"), "PSF3": ("3jc5", "C"),
-            "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G"), "PSF1": ("3jc5", "A")}
+            "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G"), "PSF1": ("3jc5", "A"), "Cdt1": ("5v8f", "8")}
 CONTACT_DISTANCE = 4.0   # Angstroms, pocket surface point to a partner atom
 OPEN_DISTANCE = 4.5      # Angstroms, beyond this from any Mcm atom a surface point is the resin's open face
 TOP_RESIDUES = 8
@@ -124,7 +124,7 @@ def main():
 
         def index_atoms():
             """MODEL: Mcm atoms in the common frame, with the class of each one's amino acid (TERMINAL)"""
-            names = list(RING_CHAINS) + [name for name in SECOND_RING_CHAINS.values() if "F" in chains]
+            names = list(RING_CHAINS) + list(find_second_ring(chains).values())
             order = {name: i for i, members in enumerate(CLASSES.values()) for name in members}
             atoms = np.vstack([chains[name]["xyz"] for name in names]) @ cast["rotation"].T + cast["translation"]
             return cKDTree(atoms), np.array([order[chains[name]["ca"][number][1]] for name in names

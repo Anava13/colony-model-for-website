@@ -108,6 +108,7 @@ def main():
         data = decode_scene(gzip.decompress(path.read_bytes()))
         length = int(np.frombuffer(data, "<u4", 1)[0])
         header = json.loads(data[4:4 + length])
+        header["parts"] = [part for part in header["parts"] if part["entry"].lower() in THREE]   # 5V8F comes last and is not compared
         total = sum(part["points"] for part in header["parts"])
         points = np.frombuffer(data, "<i2", total * 3, 4 + length).reshape(-1, 3) * header["unit"] + CENTER
         return points, np.repeat([part["entry"] for part in header["parts"]], [part["points"] for part in header["parts"]])

@@ -29,7 +29,8 @@ async function startCompare(root, sceneFile) {
       loadResidues(DATA('states/residues.bin.gz')), loadFates(DATA('states/fates.json'))]);
     fates = groups;
     noise = compareNoise(fates);
-    stage = createCompareStage(page.canvas, { scene, partners, pockets, residues }, UNCLAIMED);
+    stage = createCompareStage(page.canvas, { scene, partners, residues,
+      pockets: { ...pockets, parts: pockets.parts.filter(part => PAIRS[0].entries.includes(part.entry)) } }, UNCLAIMED);
     await stage.prepare();
   } catch (error) {
     showCompareMessage(page, `The comparison could not start. ${error.message}`);

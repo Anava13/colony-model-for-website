@@ -43,6 +43,7 @@ EXPOSURE_BINS = 5
 # first residue of the ATPase half, "MCM C-terminal AAA(+) ATPase" domain in UniProt release 2026_04
 ATPASE_START = {"MCM2": 476, "MCM3": 342, "MCM4": 501, "MCM5": 349, "MCM6": 508, "MCM7": 393}
 REAL_TOUCH = 10.0        # percent of the lining a partner must touch in the stricter test
+LATER = "5v8f"            # cast after these comparisons were made, and left out of them
 
 
 def main():
@@ -62,7 +63,7 @@ def main():
         def read_table(path):
             """MODEL: One CSV file as a list of rows (TERMINAL)"""
             with open(path, newline="") as handle:
-                return list(csv.DictReader(handle))
+                return [row for row in csv.DictReader(handle) if LATER not in (row.get("State"), row.get("Carried_To"))]
 
         def read_carbons(path):
             """MODEL: The C-alpha position of every Mcm residue by (ring, subunit, number) (TERMINAL)"""
