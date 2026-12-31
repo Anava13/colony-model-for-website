@@ -34,26 +34,26 @@
     <h2>Does the map hold when the machine moves?</h2>
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
-      <summary>The cast above captures one shape of a machine that changes shape as it works.</summary>
-      <p class="prose">MCM loads onto an origin as an open ring, then closes around the DNA as two rings back to back. An enzyme called DDK marks the pair, which later separates into two helicases with other proteins locked onto them. The 165 pockets above come from the closed pair, so they may describe that shape alone.</p>
+      <summary>The cast above shows the inactive form of MCM, a protein that changes shape once it becomes active.</summary>
+      <p class="prose">MCM loads onto an origin as an open ring, then closes around the DNA as two rings back to back. This pair is the inactive form. An enzyme called DDK marks it, other proteins lock on, and the two rings separate. Each ring is then active: it moves along the DNA as a helicase, opening the two strands so they can be copied. The 165 pockets above come from the inactive pair, so they may describe that form alone.</p>
     </details>
     <details class="point">
       <summary>The protein itself sets where the resin ends, so the same rule works on MCM in its other shapes.</summary>
-      <p class="prose">The rolling ball follows whatever surface it is given. The resin divides wherever the space narrows, with no lines drawn in advance. The rule was applied to three structures: the closed double hexamer, the same pair with DDK bound, and the activated helicase.</p>
+      <p class="prose">The rolling ball follows whatever surface it is given. The resin divides wherever the space narrows, with no lines drawn in advance. The rule was applied to three structures: the inactive pair of rings, the same pair with DDK bound, and a single active ring.</p>
     </details>
     <details class="point">
       <summary>Each pocket is identified by the amino acids that line it, which lets it be followed from one structure to the next.</summary>
       <p class="prose">Amino acids are the building blocks of a protein, numbered in order along its chain. A pocket can shift or change shape as the protein moves, but the amino acids around it keep their numbers. If a pocket splits in two, the same set of numbers turns up in two pieces.</p>
     </details>
     <details class="point">
-      <summary>The pockets hold: a typical one changes no more between two states of MCM than between two structures of the same state.</summary>
-      <p class="prose">The closed double hexamer was solved twice, once alone and once with DDK bound. Comparing those two structures shows how much the measurement varies when the shape of MCM stays the same. The amount of resin facing the same amino acids typically changes 1.12-fold. From the closed pair to the helicase, the typical change is also 1.12-fold, and no pocket disappears.</p>
+      <summary>The pockets hold: a typical one changes no more between the inactive and active forms of MCM than between two structures of the inactive form.</summary>
+      <p class="prose">The inactive pair was solved twice, once alone and once with DDK bound. Comparing those two structures shows how much the measurement varies when the shape of MCM stays the same. The amount of resin facing the same amino acids typically changes 1.12-fold. From the inactive pair to the active ring, the typical change is also 1.12-fold, and no pocket disappears.</p>
     </details>
     <p class="prose">The first three steps below explain how to read a pocket. The fourth opens the full set.</p>
     <div id="browser"></div>
     <details class="point">
       <summary>With partner proteins added, the map shows which pockets each one reaches.</summary>
-      <p class="prose">Two of the three structures were solved with partner proteins attached. On the helicase, Cdc45 and GINS reach eleven pockets. DDK, which is made of the proteins Cdc7 and Dbf4, reaches eight on the closed pair. It spans both rings: Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across to Mcm2 of the other.</p>
+      <p class="prose">Two of the three structures were solved with partner proteins attached. On the active ring, Cdc45 and GINS reach eleven pockets. DDK, which is made of the proteins Cdc7 and Dbf4, reaches eight on the inactive pair. It spans both rings: Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across to Mcm2 of the other.</p>
     </details>
     <details class="point">
       <summary>Those nineteen pockets make it possible to ask what sets a binding pocket apart, but four tests found nothing that does.</summary>
@@ -69,7 +69,7 @@
     </details>
     <details class="point sub-point">
       <summary>Stability: pockets that hold a partner change less, but so do other pockets of the same size.</summary>
-      <p class="prose">In the helicase, the eleven pockets that a partner reaches change less than the other 150, 1.07-fold against 1.17-fold. Those eleven also tend to be large, and large pockets change less whether or not a partner sits in them. Compared with unoccupied pockets of similar size, the eleven no longer stand out.</p>
+      <p class="prose">In the active ring, the eleven pockets that a partner reaches change less than the other 150, 1.07-fold against 1.17-fold. Those eleven also tend to be large, and large pockets change less whether or not a partner sits in them. Compared with unoccupied pockets of similar size, the eleven no longer stand out.</p>
     </details>
     <details class="point sub-point">
       <summary>Shape: pockets that hold a partner range from small to very large.</summary>
@@ -82,7 +82,7 @@
     </details>
     <details class="point">
       <summary>The nineteen pockets amount to three separate examples, too few to build a rule on.</summary>
-      <p class="prose">The partner proteins sit in three places on MCM, each covering a patch of pockets that share walls: eleven under Cdc45 and GINS on the helicase, five under DDK on one ring, and three where Dbf4 reaches the other ring. Pockets in the same patch are not independent evidence, so each patch counts as one example. Counted that way, the eleven shape measurements combined do slightly better than chance, but they give no rule that could be applied to a new pocket. Counting all nineteen separately would overstate the result.</p>
+      <p class="prose">The partner proteins sit in three places on MCM, each covering a patch of pockets that share walls: eleven under Cdc45 and GINS on the active ring, five under DDK on one ring of the inactive pair, and three where Dbf4 reaches the other ring. Pockets in the same patch are not independent evidence, so each patch counts as one example. Counted that way, the eleven shape measurements combined do slightly better than chance, but they give no rule that could be applied to a new pocket. Counting all nineteen separately would overstate the result.</p>
     </details>
     <h3>Back to the question in step 3</h3>
     <details class="point">
@@ -116,19 +116,19 @@
       </details>
       <details class="point">
         <summary>The three structures give 165, 150 and 172 pockets.</summary>
-        <p class="prose">The closed double hexamer (5BK4) gives 165 on the ring shown. The activated helicase (3JC5) gives 172. The double hexamer with DDK bound (7P5Z) gives 150: 147 on its first ring, plus the three on its second ring that Dbf4 reaches. Pockets smaller than 100 &Aring;&sup3; are left out.</p>
+        <p class="prose">The inactive double hexamer (5BK4) gives 165 on the ring shown. The active single hexamer (3JC5) gives 172. The inactive double hexamer with DDK bound (7P5Z) gives 150: 147 on its first ring, plus the three on its second ring that Dbf4 reaches. Pockets smaller than 100 &Aring;&sup3; are left out.</p>
       </details>
       <details class="point">
         <summary>Most pockets have a one-to-one match in the other structures.</summary>
-        <p class="prose">Two pockets match when each is the other&rsquo;s closest counterpart by the amino acids lining it. That holds for 71% of pockets between the two closed structures, compared with 65% between the closed double hexamer and the helicase. Pockets split or merge about as often in the first comparison as in the second, 52 groups against 57, so a split is not evidence that the machine moved.</p>
+        <p class="prose">Two pockets match when each is the other&rsquo;s closest counterpart by the amino acids lining it. That holds for 71% of pockets between the two inactive structures, compared with 65% between the inactive double hexamer (5BK4) and the active ring. Pockets split or merge about as often in the first comparison as in the second, 52 groups against 57, so a split is not evidence that activation changed the pocket.</p>
       </details>
       <details class="point">
         <summary>Nine pockets change by more than the error of the method.</summary>
-        <p class="prose">Between the two structures of the closed double hexamer, 95% of pockets stay within 1.57-fold. Nine pockets do change beyond that error between the closed pair and the helicase. The browser marks them, although the cutoff lets through about one unchanged pocket in twenty.</p>
+        <p class="prose">Between the two structures of the inactive double hexamer, 95% of pockets stay within 1.57-fold. Nine pockets do change beyond that error between the inactive pair and the active ring. The browser marks them, although the cutoff lets through about one unchanged pocket in twenty.</p>
       </details>
       <details class="point">
         <summary>Each partner has to be placed on the structure it was solved with.</summary>
-        <p class="prose">Placing all of the partners on the closed double hexamer moves Cdc45 and GINS 5 to 7 &Aring; from where their own structure puts them. An earlier cast of that structure alone, with a fixed outer radius, paired partners with pockets 41 times. In 12 of those pairs, the partner touches none of the amino acids lining the pocket in its own structure. The lesson therefore draws Cdc45, PSF1, PSF2 and PSF3 on 3JC5, with Cdc7 and Dbf4 on 7P5Z.</p>
+        <p class="prose">Placing all of the partners on the inactive double hexamer moves Cdc45 and GINS 5 to 7 &Aring; from where their own structure puts them. An earlier cast of that structure alone, with a fixed outer radius, paired partners with pockets 41 times. In 12 of those pairs, the partner touches none of the amino acids lining the pocket in its own structure. The lesson therefore draws Cdc45, PSF1, PSF2 and PSF3 on 3JC5, with Cdc7 and Dbf4 on 7P5Z.</p>
       </details>
     </div>
     <div>
@@ -143,7 +143,7 @@
       </details>
       <details class="point">
         <summary>The three structures are still pictures, so the movement between them is not shown.</summary>
-        <p class="prose">Any difference between two structures may come from the way each was reconstructed as well as from the protein. The helicase is represented here by a single structure, solved at 4.7 &Aring;.</p>
+        <p class="prose">Any difference between two structures may come from the way each was reconstructed as well as from the protein. The active form is represented here by a single structure, solved at 4.7 &Aring;.</p>
       </details>
       <details class="point">
         <summary>A pocket is colored by its nearest amino acids, which may play no part in binding.</summary>
@@ -151,7 +151,7 @@
       </details>
       <details class="point">
         <summary>Cdt1 and CST are left out because neither has a structure that could be used here.</summary>
-        <p class="prose">The structure of Cdt1 on the ring, 5XF8, has about five atoms per amino acid, with the side chains missing. Removing the side chains from the closed double hexamer loses more pockets than the change of state does, so a cast of 5XF8 could not be compared with the others. CST has no solved structure with MCM, so no position is shown for it.</p>
+        <p class="prose">The structure of Cdt1 on the ring, 5XF8, has about five atoms per amino acid, with the side chains missing. Removing the side chains from the inactive double hexamer loses more pockets than activation does, so a cast of 5XF8 could not be compared with the others. CST has no solved structure with MCM, so no position is shown for it.</p>
       </details>
     </div>
     <p class="cast-sources">This grew out of my dissertation work: Navarro A. <a href="https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf" target="_blank" rel="noopener">QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins</a>. PhD dissertation, University of California, Riverside, 2026; the two-hybrid screen is Chapter 6. Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. Structures in the Protein Data Bank: <a href="https://www.rcsb.org/structure/5BK4" target="_blank" rel="noopener">5BK4</a>, <a href="https://www.rcsb.org/structure/7P5Z" target="_blank" rel="noopener">7P5Z</a>, <a href="https://www.rcsb.org/structure/3JC5" target="_blank" rel="noopener">3JC5</a> and <a href="https://www.rcsb.org/structure/5XF8" target="_blank" rel="noopener">5XF8</a>.</p>
