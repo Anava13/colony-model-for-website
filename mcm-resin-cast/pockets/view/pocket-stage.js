@@ -124,7 +124,7 @@ function createPocketStage(canvas, sceneFile, partnerFile, marks, colors) {
       paint(chosen, colors[subunit], 1, 0);
       chosen.group.children.forEach(mesh => { mesh.renderOrder = 0; });
       partners.filter(part => part.name === partner).forEach(part => {
-        paint(part, PARTNER, 0.28, 0.35);   // a shell over the pocket, so the surface below it stays visible
+        paint(part, PARTNER, 0.2, 0.3);   // a shell over the pocket, so the surface below it stays visible
         part.uniforms.uNear.value.copy(chosen.center);
         part.uniforms.uNearReach.value = chosen.reach * 1.05;
       });

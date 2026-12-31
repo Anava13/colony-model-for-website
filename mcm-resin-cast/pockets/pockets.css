@@ -1,12 +1,13 @@
 /* Pocket browser: the two pictures, the details beside them, and the list. */
 
-.pocket-view canvas { aspect-ratio: 2 / 1.25; max-height: none; }
+.pocket-view canvas { aspect-ratio: 2 / 1.5; max-height: none; }
 .pocket-view .panel-name { opacity: 1; font-size: 14px; }
 .pocket-view::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--line); pointer-events: none; }
 .scale-bar { position: absolute; right: 14px; top: 12px; padding-top: 3px; border-top: 3px solid var(--ink); text-align: center;
              font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 .guide-text { min-height: 250px; }
-.pocket-facts { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.6fr; gap: 14px 30px; }
+.pocket-facts { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 30px; }
 .pocket-facts h3 { font-size: 21px; }
 .pocket-facts p { margin: 0; }
 .fact-name { font-weight: 600; font-size: 14px; }
@@ -32,7 +33,7 @@
 @media (max-width: 860px) {
   .guide-text { min-height: 0; }
   .pocket-facts { grid-template-columns: 1fr 1fr; }
-  .pocket-facts > :first-child, .pocket-facts > :last-child { grid-column: 1 / -1; }
+  .pocket-facts > :first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .pocket-view .panel-name { font-size: 13px; }
