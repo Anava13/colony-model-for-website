@@ -304,6 +304,16 @@ M6-006 (8,775 cubic A), M2-031 (5,552) and M5-016 (5,162). Four more belong to r
 one feature divided at its narrowings, measured as a whole in `results/states/state_ring_gap.csv` and by
 pocket in `state_ring_gap_pockets.csv`. Both 7P5Z and 3JC5 cast the same as before.
 
+**The gap in both double hexamers.** A 5 A ball fills space in separate pieces. The gap is the piece of
+pocket space that crosses the junction and reaches furthest into both rings, by the smaller of its two
+sides. The axis is no part of the rule, because in 7P5Z the ball cannot pass from the gap to the bore. The
+gap measures 36,425 cubic A in 5BK4 and 21,961 in 7P5Z, and 65% of the 7P5Z gap lies in the space of the
+5BK4 gap. Both volumes depend on narrow places. In 7P5Z the ball fills parts of three pockets (M6-006 on each ring, M2-037
+on ring 2), and the other three pockets in the same space lie behind openings it cannot pass. The two
+structures were solved separately, so the difference cannot be credited to DDK. The volumes move by under
+3% for balls of 4.8 to 5.2 A. At 4.6 A the 7P5Z piece floods into 24 pockets, and at 5.4 A the 5BK4 gap
+splits in two and the rule picks a different pocket (`results/states/state_ring_gap_radius.csv`).
+
 **The division.** Pockets divide where the resin narrows, and each belongs to the subunit that lines
 most of it. No wedges are cut, so one ring and two are treated alike. The original division could not
 be matched this way: rerun on both closed structures, 96% of its pockets share half their lining with

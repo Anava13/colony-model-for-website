@@ -9,8 +9,10 @@ files of their own:
     gap.json            the gap as a whole, then the pockets it was divided into. A pocket on ring 1 is named
                         and keeps its record in details.json; a pocket on ring 2 has its full record here. "elsewhere"
                         lists the 7P5Z pockets that fill the same space, with "listed" true where details.json
-                        already holds the record and pockets.bin.gz the surface
-    gap.bin.gz          the surface of the 5BK4 gap, then of each ring 2 pocket not in pockets.bin.gz, packed as the page's other 3D files are
+                        already holds the record and pockets.bin.gz the surface, and its own gap under "gap",
+                        measured by the same rule. "own" is the share of the 7P5Z gap a pocket holds
+    gap.bin.gz          the surface of the 5BK4 gap, then of each ring 2 pocket not in pockets.bin.gz, then of the 7P5Z gap,
+                        packed as the page's other 3D files are
     gap_surface.bin.gz  two bytes per surface point: the class of the nearest amino acid, as in surface.bin.gz,
                         then one bit per partner within 4 A. That byte is 0 in 5BK4, which has no partner bound
 
@@ -52,18 +54,30 @@ def main():
         with open(arguments.results / name, newline="") as handle:
             return list(csv.DictReader(handle))
 
-    def describe_gap(items, rows, residues):
-        """MODEL: The record of the gap, with one record per pocket inside it (TERMINAL)"""
+    def describe_space(entry, items, residues):
+        """MODEL: Volume, lining and classes of one structure's gap (TERMINAL)"""
+        value = {row["Item"]: row["Value"] for row in items}
+        facing = [row for row in residues if row["Pocket"] == "gap" and row["State"] == entry]
+        faced = {}
+        for row in facing:
+            subunit = int(row["Residue_Subunit"][3:])
+            faced[subunit] = faced.get(subunit, 0) + int(row["Voxels_Faced"])
+        return {"entry": entry.upper(), "volume": int(value[f"{entry} gap between the rings"]),
+                "total": int(value[f"{entry} whole volume of the pockets that hold it"]),
+                "radius": float(value[f"{entry} widest sphere from outside to the axis, radius"]),
+                "subunits": [[subunit, round(100 * count / sum(faced.values()))]
+                             for subunit, count in sorted(faced.items(), key=lambda item: -item[1])],
+                "lining": [f"{row['Residue']} {row['Residue_Number']} of Mcm{row['Residue_Subunit'][3:]} on ring {row['Ring']}"
+                           for row in facing[:TOP_RESIDUES]],
+                "residues": int(value[f"{entry} residues lining the gap"]),
+                "classes": [round(float(value[f"{entry} gap lining that is {name}"])) for name in CLASSES]}
+
+    def describe_pockets(rows, residues):
+        """MODEL: One record per pocket inside the 5BK4 gap (TERMINAL)"""
         facing = {}
         for row in residues:
             facing.setdefault(row["Pocket"], []).append(
                 f"{row['Residue']} {row['Residue_Number']} of Mcm{row['Residue_Subunit'][3:]} on ring {row['Ring']}")
-        faced = {}
-        for row in residues:
-            if row["Pocket"] == "gap":
-                subunit = int(row["Residue_Subunit"][3:])
-                faced[subunit] = faced.get(subunit, 0) + int(row["Voxels_Faced"])
-        held = sorted(faced.items(), key=lambda item: -item[1])
         pockets = []
         for row in rows:
             subunit, first = int(row["Subunit"][3:]), row["Home_Ring"] == "1"
@@ -74,14 +88,7 @@ def main():
                 "residues": int(row["Lining_Residues"]), "classes": [round(float(row[f"{name.capitalize()}_Percent"])) for name in CLASSES],
                 "partners": {}, "states": {}, "rank": int(row["Rank_On_Subunit"]), "of": int(row["Pockets_On_Subunit"]),
                 "match": row["Ring_1_Match"] or None})
-        value = {row["Item"]: row["Value"] for row in items}
-        return {"entry": ENTRY.upper(), "volume": int(value["5bk4 gap between the rings"]),
-                "total": int(value["5bk4 whole volume of the pockets that hold it"]),
-                "radius": float(value["5bk4 widest sphere from outside to the axis, radius"]),
-                "pocketed": {"7P5Z": float(value["5bk4 gap that is pocket in 7p5z"])},
-                "subunits": [[subunit, round(100 * count / sum(faced.values()))] for subunit, count in held],
-                "lining": facing["gap"][:TOP_RESIDUES], "residues": int(value["5bk4 residues lining the gap"]),
-                "classes": [round(float(value[f"5bk4 gap lining that is {name}"])) for name in CLASSES], "pockets": pockets}
+        return pockets
 
     def describe_elsewhere(items, rows, pockets, residues, details):
         """MODEL: The 7P5Z pockets that fill the same space, in full where the page has no record of them (TERMINAL)"""
@@ -92,7 +99,7 @@ def main():
         for row in rows:
             ring, name = int(row["Home_Ring"]), row["Pocket"]
             record = {"id": name, "ring": ring, "subunit": int(name[1]), "pocket": int(name[3:]), "volume": int(row["Volume_A3"]),
-                      "share": float(row["Percent_Of_Gap"]), "listed": (ring, name) in known}
+                      "share": float(row["Percent_Of_Gap"]), "own": float(row["Percent_Of_7P5Z_Gap"]), "listed": (ring, name) in known}
             if not record["listed"]:
                 source = table[ring, name]
                 peers = [int(one["Volume_A3"]) for (side, _), one in table.items() if side == ring and one["Pocket"][1] == name[1]]
@@ -119,9 +126,9 @@ def main():
             name: cKDTree(chains[chain]["xyz"] @ cast["rotation"].T + cast["translation"])
             for name, (source, chain) in PARTNERS.items() if source == entry}
 
-    def shape_gap(record):
+    def shape_gap(entry, record):
         """MODEL: Header, voxels, origin and triangle budget of the gap itself (TERMINAL)"""
-        whole = np.load(arguments.states / f"{ENTRY}_gap.npz")
+        whole = np.load(arguments.states / f"{entry}_gap.npz")
         return ({"kind": "gap", "entry": record["entry"], "volume": record["volume"]}, whole["voxels"].astype(int),
                 whole["origin"], GAP_TRIANGLES)
 
@@ -159,14 +166,20 @@ def main():
 
     arguments = read_arguments()
     items = read_table("state_ring_gap.csv")
-    record = describe_gap(items, read_table("state_ring_gap_pockets.csv"), read_table("state_ring_gap_residues.csv"))
+    facing = read_table("state_ring_gap_residues.csv")
+    record = describe_space(ENTRY, items, facing)
+    record["pocketed"] = {OTHER.upper(): next(float(row["Value"]) for row in items if row["Item"] == "5bk4 gap that is pocket in 7p5z")}
+    record["pockets"] = describe_pockets(read_table("state_ring_gap_pockets.csv"), facing)
     record["elsewhere"] = describe_elsewhere(items, read_table("state_ring_gap_elsewhere.csv"), read_table("state_pockets.csv"),
                                              read_table("state_residues.csv"), json.loads((arguments.states / "details.json").read_text()))
+    record["elsewhere"][OTHER.upper()]["gap"] = describe_space(OTHER, items, facing)
     parts, marks = [], []
     for entry, rows in ((ENTRY, record["pockets"]), (OTHER, record["elsewhere"][OTHER.upper()]["pockets"])):
         cast = dict(np.load(arguments.states / f"{entry}.npz"))
         tree, classes, reach = index_atoms(entry, cast)
-        shapes = ([shape_gap(record)] if entry == ENTRY else []) + shape_pockets(entry, rows, cast)
+        pockets = shape_pockets(entry, rows, cast)
+        shapes = ([shape_gap(ENTRY, record)] + pockets if entry == ENTRY
+                  else pockets + [shape_gap(OTHER, record["elsewhere"][OTHER.upper()]["gap"])])
         for header, voxels, origin, budget in shapes:
             points, faces = mesh_shape(voxels, origin, budget)
             parts.append((header, (points, faces)))

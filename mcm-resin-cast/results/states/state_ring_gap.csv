@@ -17,3 +17,14 @@ Item,Value,Unit
 5bk4 gap that is pocket in 7p5z,77.0,percent
 5bk4 gap that is protein in 7p5z,7.2,percent
 5bk4 gap that is channel in 7p5z,7.3,percent
+7p5z gap between the rings,21961,cubic A
+7p5z gap that lies in the 5bk4 gap,65.3,percent
+7p5z farthest the gap extends from the junction,21,A along the axis
+7p5z whole volume of the pockets that hold it,32309,cubic A
+7p5z pockets the gap was divided into,3,pockets
+7p5z residues lining the gap,120,residues
+7p5z gap lined by,MCM6 ring 1 31%; MCM6 ring 2 27%; MCM2 ring 2 24%; MCM2 ring 1 10%; MCM4 ring 1 6%; MCM4 ring 2 1%,
+7p5z gap lining that is hydrophobic,31.6,percent
+7p5z gap lining that is polar,20.7,percent
+7p5z gap lining that is acidic,18.4,percent
+7p5z gap lining that is basic,29.3,percent

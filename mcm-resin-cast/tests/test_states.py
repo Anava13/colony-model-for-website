@@ -60,6 +60,20 @@ class Casts(unittest.TestCase):
         self.assertGreater(items["5bk4 widest sphere from outside to the axis, radius"], 5)
         self.assertLess(items["7p5z widest sphere from outside to the axis, radius"], 5)
 
+    def test_one_rule_measures_the_gap_in_both_structures(self):
+        items = {row["Item"]: float(row["Value"]) for row in read_table("state_ring_gap.csv") if row["Unit"]}
+        radii = {(row["State"], row["Sphere_Radius_A"]): int(row["Gap_A3"]) for row in read_table("state_ring_gap_radius.csv")}
+        for entry in ("5bk4", "7p5z"):
+            volume = items[f"{entry} gap between the rings"]
+            self.assertEqual(volume, radii[entry, "5.0"])
+            for radius in ("4.8", "5.2"):
+                self.assertLess(abs(radii[entry, radius] - volume), 0.03 * volume)
+        rows = read_table("state_ring_gap_elsewhere.csv")
+        counts = np.bincount(np.load(STATES / "7p5z.npz")["voxels"][:, 0])
+        held = [row for row in rows if float(row["Percent_Of_7P5Z_Gap"]) >= 1]
+        self.assertEqual(len(held), items["7p5z pockets the gap was divided into"])
+        self.assertEqual(sum(counts[int(row["Cast_Number"])] for row in held), items["7p5z whole volume of the pockets that hold it"])
+
     def test_the_gap_files_agree_with_the_tables(self):
         gap = json.loads((STATES / "gap.json").read_text())
         rows = {row["Pocket"]: row for row in read_table("state_ring_gap_pockets.csv")}
@@ -74,7 +88,12 @@ class Casts(unittest.TestCase):
                 self.assertEqual(int(row["Rank_On_Subunit"]), 1 + sum(one["volume"] > int(row["Volume_A3"]) for one in peers))
         content = gzip.decompress((STATES / "gap.bin.gz").read_bytes())
         parts = json.loads(content[4:4 + int(np.frombuffer(content, "<u4", 1)[0])])["parts"]
-        self.assertEqual([part["kind"] for part in parts], ["gap"] + ["pocket"] * 6)
+        self.assertEqual([(part["kind"], part["entry"]) for part in parts],
+                         [("gap", "5BK4")] + [("pocket", "5BK4")] * 4 + [("pocket", "7P5Z")] * 2 + [("gap", "7P5Z")])
+        second = gap["elsewhere"]["7P5Z"]["gap"]
+        self.assertEqual(second["volume"], int(items["7p5z gap between the rings"]))
+        self.assertEqual(second["volume"], len(np.load(STATES / "7p5z_gap.npz")["voxels"]))
+        self.assertEqual(parts[-1]["volume"], second["volume"])
         other = {(row["ring"], row["id"]): row["listed"] for row in gap["elsewhere"]["7P5Z"]["pockets"]}
         known = {(row["ring"], row["id"]) for row in json.loads((STATES / "details.json").read_text())["7P5Z"]}
         self.assertEqual(other, {(int(row["Home_Ring"]), row["Pocket"]): (int(row["Home_Ring"]), row["Pocket"]) in known
