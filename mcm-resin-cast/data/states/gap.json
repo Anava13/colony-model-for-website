@@ -3,9 +3,6 @@
  "volume": 36425,
  "total": 54866,
  "radius": 5.6,
- "pocketed": {
-  "7P5Z": 77.0
- },
  "subunits": [
   [
    6,
@@ -45,6 +42,9 @@
   18,
   23
  ],
+ "pocketed": {
+  "7P5Z": 77.0
+ },
  "pockets": [
   {
    "id": "R2-005",
@@ -207,6 +207,7 @@
      "pocket": 6,
      "volume": 12338,
      "share": 17.4,
+     "own": 37.2,
      "listed": false,
      "home": 6,
      "cast": 8,
@@ -239,6 +240,7 @@
      "pocket": 6,
      "volume": 12578,
      "share": 15.9,
+     "own": 40.0,
      "listed": true
     },
     {
@@ -248,6 +250,7 @@
      "pocket": 37,
      "volume": 7393,
      "share": 14.5,
+     "own": 21.4,
      "listed": true
     },
     {
@@ -257,6 +260,7 @@
      "pocket": 31,
      "volume": 6761,
      "share": 13.3,
+     "own": 0.7,
      "listed": true
     },
     {
@@ -266,6 +270,7 @@
      "pocket": 16,
      "volume": 7045,
      "share": 7.7,
+     "own": 0.0,
      "listed": true
     },
     {
@@ -275,6 +280,7 @@
      "pocket": 16,
      "volume": 5276,
      "share": 6.6,
+     "own": 0.4,
      "listed": false,
      "home": 5,
      "cast": 36,
@@ -300,7 +306,44 @@
      "rank": 6,
      "of": 22
     }
-   ]
+   ],
+   "gap": {
+    "entry": "7P5Z",
+    "volume": 21961,
+    "total": 32309,
+    "radius": 4.7,
+    "subunits": [
+     [
+      6,
+      59
+     ],
+     [
+      2,
+      35
+     ],
+     [
+      4,
+      7
+     ]
+    ],
+    "lining": [
+     "ARG 205 of Mcm2 on ring 2",
+     "VAL 100 of Mcm6 on ring 1",
+     "ASN 320 of Mcm6 on ring 1",
+     "ILE 317 of Mcm6 on ring 1",
+     "ILE 317 of Mcm6 on ring 2",
+     "ASN 320 of Mcm6 on ring 2",
+     "PRO 201 of Mcm2 on ring 2",
+     "LYS 102 of Mcm6 on ring 1"
+    ],
+    "residues": 120,
+    "classes": [
+     32,
+     21,
+     18,
+     29
+    ]
+   }
   }
  }
 }
