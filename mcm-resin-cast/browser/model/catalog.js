@@ -8,13 +8,13 @@ const ORDERS = [
   { id: 'number', label: 'Pocket number' }
 ];
 
-async function loadCatalog(url, gapUrl) {
-  // SUB-CONTROLLER: Pocket records for every state the pockets were cast from, and the gap between the rings
-  const [tables, gap] = await Promise.all([readJson(url), readJson(gapUrl)]);
+async function loadCatalog(url, gapUrl, channelUrl) {
+  // SUB-CONTROLLER: Pocket records for every state the pockets were cast from, and the features that span several subunits
+  const [tables, gap, channel] = await Promise.all([url, gapUrl, channelUrl].map(readJson));
   const entries = STATES.map(state => state.entry).filter(entry => Array.isArray(tables[entry]));
   entries.forEach(entry => rankWithinRing(tables[entry], entry));
-  const gaps = gatherGaps(gap);
-  return { tables, entries, gaps, method: tables.method || null };
+  const features = { gap: joinPockets('gap', gatherGaps(gap)), channel: joinPockets('channel', channel) };
+  return { tables, entries, features, method: tables.method || null };
 
   async function readJson(address) {
     // MODEL: One data file (TERMINAL)
@@ -24,17 +24,23 @@ async function loadCatalog(url, gapUrl) {
   }
 
   function gatherGaps({ elsewhere, ...measured }) {
-    // MODEL: The gap in each structure that has one, with its pockets, largest share first. A pocket
-    // the tables already hold keeps its record there; the others are kept with the gap, so the
-    // counts on the subunits stay those of the ring shown. (TERMINAL)
+    // MODEL: The gap in each structure that has one. The first is the one the others are read against (TERMINAL)
     const found = { [measured.entry]: { ...measured, reference: true } };
     Object.entries(elsewhere).forEach(([entry, one]) => { found[entry] = { ...one.gap, ...one, entry, reference: false }; });
+    return found;
+  }
+
+  function joinPockets(feature, found) {
+    // MODEL: One feature in each structure with its pockets, largest share first. A pocket the tables
+    // already hold keeps its record there; the others are kept with the feature, so the counts on the
+    // subunits stay those of the ring shown. A pocket can hold part of both features. (TERMINAL)
     Object.entries(found).forEach(([entry, one]) => {
       one.pockets = one.pockets.map(row => {
         const listed = tables[entry].find(other => other.id === row.id && other.ring === row.ring);
-        return Object.assign(listed || { ...row, entry, key: `${entry}/${row.ring}/${row.subunit}/${row.pocket}`,
-          atoms: 0, showRing: true, gapOnly: true }, { share: row.share });
-      }).sort((a, b) => b.share - a.share);
+        const record = listed || { ...row, entry, key: `${entry}/${row.ring}/${row.subunit}/${row.pocket}`,
+          atoms: 0, showRing: true, extra: true };
+        return Object.assign(record, { shares: { ...record.shares, [feature]: row.share } });
+      }).sort((a, b) => b.shares[feature] - a.shares[feature]);
     });
     return found;
   }
@@ -96,16 +102,17 @@ function countPockets(catalog, entry, onlyPartners, shown) {
   return counts;
 }
 
-function listGap(catalog, entry, order = 'share') {
-  // MODEL: The pockets that hold the gap between the rings in one structure, or none (TERMINAL)
-  const compare = { share: (a, b) => b.share - a.share, volume: (a, b) => b.volume - a.volume,
+function listFeature(catalog, feature, entry, order = 'share') {
+  // MODEL: The pockets that hold one feature in one structure, or none (TERMINAL)
+  const compare = { share: (a, b) => b.shares[feature] - a.shares[feature], volume: (a, b) => b.volume - a.volume,
     atoms: (a, b) => b.atoms - a.atoms || b.volume - a.volume,
     number: (a, b) => a.ring - b.ring || a.subunit - b.subunit || a.pocket - b.pocket }[order];
-  return catalog.gaps[entry] ? [...catalog.gaps[entry].pockets].sort(compare) : [];
+  const found = catalog.features[feature][entry];
+  return found ? [...found.pockets].sort(compare) : [];
 }
 
-function shadeGap(rows, colors) {
-  // MODEL: One color per pocket of the gap: its subunit's, shifted for each further pocket of that subunit (TERMINAL)
+function shadePockets(rows, colors) {
+  // MODEL: One color per pocket of a feature: its subunit's, shifted for each further pocket of that subunit (TERMINAL)
   const met = {};
   return new Map(rows.map(row => {
     const shift = SHADES[met[row.subunit] || 0];
@@ -124,8 +131,9 @@ function listReached(catalog, entry, partner) {
 
 function findPocket(catalog, key) {
   // MODEL: One record, by the address that names its state, ring, subunit and number (TERMINAL)
-  return [...Object.values(catalog.tables).filter(Array.isArray), ...Object.values(catalog.gaps).map(gap => gap.pockets)]
-    .flat().find(row => row.key === key);
+  const beside = Object.values(catalog.features).flatMap(found => Object.values(found).map(one => one.pockets));
+  return [...Object.values(catalog.tables).filter(Array.isArray), ...beside].flat()
+    .find(row => row.key === key);
 }
 
 function findById(catalog, entry, id, ring = 1) {
@@ -151,4 +159,4 @@ function acrossStates(catalog, row) {
   });
 }
 
-export { ORDERS, loadCatalog, tableFor, listPockets, countPockets, listGap, shadeGap, listReached, findPocket, findById, acrossStates };
+export { ORDERS, loadCatalog, tableFor, listPockets, countPockets, listFeature, shadePockets, listReached, findPocket, findById, acrossStates };

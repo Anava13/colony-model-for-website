@@ -1,0 +1,335 @@
+{
+ "5BK4": {
+  "entry": "5BK4",
+  "volume": 31539,
+  "arc": 350,
+  "unbroken": 260,
+  "radius": 2.7,
+  "between": [
+   2,
+   6
+  ],
+  "total": 120867,
+  "residues": 262,
+  "classes": [
+   33,
+   23,
+   14,
+   31
+  ],
+  "lining": [
+   "VAL 473 of Mcm2",
+   "VAL 337 of Mcm5",
+   "ILE 462 of Mcm6",
+   "ARG 339 of Mcm3",
+   "HIS 330 of Mcm3",
+   "MET 264 of Mcm3",
+   "SER 475 of Mcm2",
+   "ASN 344 of Mcm5"
+  ],
+  "pockets": [
+   {
+    "id": "M3-001",
+    "ring": 1,
+    "share": 17.8
+   },
+   {
+    "id": "M6-001",
+    "ring": 1,
+    "share": 11.9
+   },
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 11.8
+   },
+   {
+    "id": "M4-002",
+    "ring": 1,
+    "share": 8.4
+   },
+   {
+    "id": "M3-003",
+    "ring": 1,
+    "share": 7.4
+   },
+   {
+    "id": "M5-001",
+    "ring": 1,
+    "share": 6.9
+   },
+   {
+    "id": "M7-003",
+    "ring": 1,
+    "share": 6.3
+   },
+   {
+    "id": "M5-003",
+    "ring": 1,
+    "share": 5.1
+   },
+   {
+    "id": "M6-003",
+    "ring": 1,
+    "share": 4.4
+   },
+   {
+    "id": "M4-001",
+    "ring": 1,
+    "share": 4.3
+   },
+   {
+    "id": "M7-002",
+    "ring": 1,
+    "share": 3.9
+   },
+   {
+    "id": "M2-004",
+    "ring": 1,
+    "share": 3.4
+   },
+   {
+    "id": "M2-007",
+    "ring": 1,
+    "share": 2.9
+   },
+   {
+    "id": "M4-005",
+    "ring": 1,
+    "share": 2.0
+   },
+   {
+    "id": "M2-012",
+    "ring": 1,
+    "share": 1.8
+   }
+  ]
+ },
+ "7P5Z": {
+  "entry": "7P5Z",
+  "volume": 31962,
+  "arc": 360,
+  "unbroken": 345,
+  "radius": 2.1,
+  "between": [
+   2,
+   6
+  ],
+  "total": 119977,
+  "residues": 257,
+  "classes": [
+   33,
+   24,
+   14,
+   29
+  ],
+  "lining": [
+   "VAL 473 of Mcm2",
+   "VAL 337 of Mcm5",
+   "ASP 336 of Mcm5",
+   "PHE 405 of Mcm4",
+   "SER 475 of Mcm2",
+   "GLY 463 of Mcm6",
+   "ARG 339 of Mcm3",
+   "ARG 382 of Mcm7"
+  ],
+  "pockets": [
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 12.1
+   },
+   {
+    "id": "M2-007",
+    "ring": 1,
+    "share": 11.1
+   },
+   {
+    "id": "M3-001",
+    "ring": 1,
+    "share": 11.0
+   },
+   {
+    "id": "M4-002",
+    "ring": 1,
+    "share": 10.1
+   },
+   {
+    "id": "M5-001",
+    "ring": 1,
+    "share": 6.8
+   },
+   {
+    "id": "M7-002",
+    "ring": 1,
+    "share": 6.6
+   },
+   {
+    "id": "M6-001",
+    "ring": 1,
+    "share": 6.4
+   },
+   {
+    "id": "M3-003",
+    "ring": 1,
+    "share": 5.7
+   },
+   {
+    "id": "M6-003",
+    "ring": 1,
+    "share": 5.4
+   },
+   {
+    "id": "M5-003",
+    "ring": 1,
+    "share": 5.2
+   },
+   {
+    "id": "M3-027",
+    "ring": 1,
+    "share": 4.4
+   },
+   {
+    "id": "M4-001",
+    "ring": 1,
+    "share": 3.5
+   },
+   {
+    "id": "M7-013",
+    "ring": 1,
+    "share": 3.5
+   },
+   {
+    "id": "M2-032",
+    "ring": 1,
+    "share": 3.5
+   },
+   {
+    "id": "M6-027",
+    "ring": 1,
+    "share": 2.2
+   },
+   {
+    "id": "M4-005",
+    "ring": 1,
+    "share": 1.4
+   }
+  ]
+ },
+ "3JC5": {
+  "entry": "3JC5",
+  "volume": 30995,
+  "arc": 360,
+  "unbroken": 330,
+  "radius": 3.3,
+  "between": [
+   4,
+   6
+  ],
+  "total": 124348,
+  "residues": 287,
+  "classes": [
+   34,
+   26,
+   11,
+   28
+  ],
+  "lining": [
+   "HIS 330 of Mcm3",
+   "LYS 386 of Mcm7",
+   "ILE 462 of Mcm6",
+   "VAL 473 of Mcm2",
+   "ASN 366 of Mcm6",
+   "LYS 468 of Mcm4",
+   "GLN 320 of Mcm7",
+   "TRP 343 of Mcm5"
+  ],
+  "pockets": [
+   {
+    "id": "M6-003",
+    "ring": 1,
+    "share": 14.6
+   },
+   {
+    "id": "M6-001",
+    "ring": 1,
+    "share": 10.3
+   },
+   {
+    "id": "M4-002",
+    "ring": 1,
+    "share": 10.2
+   },
+   {
+    "id": "M3-001",
+    "ring": 1,
+    "share": 9.7
+   },
+   {
+    "id": "M3-037",
+    "ring": 1,
+    "share": 8.7
+   },
+   {
+    "id": "M5-003",
+    "ring": 1,
+    "share": 7.6
+   },
+   {
+    "id": "M7-003",
+    "ring": 1,
+    "share": 5.6
+   },
+   {
+    "id": "M2-001",
+    "ring": 1,
+    "share": 4.7
+   },
+   {
+    "id": "M5-001",
+    "ring": 1,
+    "share": 4.5
+   },
+   {
+    "id": "M2-004",
+    "ring": 1,
+    "share": 4.3
+   },
+   {
+    "id": "M7-002",
+    "ring": 1,
+    "share": 3.5
+   },
+   {
+    "id": "M2-012",
+    "ring": 1,
+    "share": 3.5
+   },
+   {
+    "id": "M5-037",
+    "ring": 1,
+    "share": 3.2
+   },
+   {
+    "id": "M5-038",
+    "ring": 1,
+    "share": 3.1
+   },
+   {
+    "id": "M5-039",
+    "ring": 1,
+    "share": 2.8
+   },
+   {
+    "id": "M4-045",
+    "ring": 1,
+    "share": 1.5
+   },
+   {
+    "id": "M7-009",
+    "ring": 1,
+    "share": 1.1
+   }
+  ]
+ }
+}

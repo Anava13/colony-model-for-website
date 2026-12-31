@@ -4,10 +4,10 @@
    change what is drawn. It holds no page state. */
 
 import * as THREE from '../../vendor/three.module.min.js';
-import { CLASSES, GAP_COLOR, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
+import { CLASSES, FEATURES, PARTNERS, STATES, NEUTRAL } from '../model/palette.js';
 
 const FIELD_OF_VIEW = 26, RING_REACH = 82;      // degrees; Angstroms from the ring's middle to its edge
-const PAIR_ROOM = 1.12;                         // margin around both rings when the gap between them is on show
+const PAIR_ROOM = 1.12;                         // margin around the rings when a feature that spans several subunits is on show
 const THUMB_SPAN = 54, THUMB_PIXELS = 168;      // Angstroms across every thumbnail, so sizes compare
 const RINGS = ['#8fb0d9', '#d9a96b'];           // the two hexamers, drawn as glass behind everything else
 
@@ -65,11 +65,11 @@ function createPocketStage(canvas, files, colors) {
   const wide = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 50, 2000);
   const close = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 1000);
   const scene = new THREE.Scene();
-  const { scene: sceneFile, partners: partnerFile, pockets: pocketFile, marks, gap: gapFile, gapMarks } = files;
+  const { scene: sceneFile, partners: partnerFile, pockets: pocketFile, marks, features: featureFiles } = files;
   const chains = collectChains();
-  const gapParts = collectGap();
-  const gapShapes = gapParts.filter(part => part.kind === 'gap');
-  const pockets = [...collectPockets(), ...gapParts.filter(part => part.kind === 'pocket')];
+  const featureParts = featureFiles.flatMap(([file, fileMarks]) => collectFeature(file, fileMarks));
+  const shapes = featureParts.filter(part => part.kind !== 'pocket');
+  const pockets = [...collectPockets(), ...featureParts.filter(part => part.kind === 'pocket')];
   const byKey = new Map(pockets.map(part => [part.key, part]));
   const partners = collectPartners();
   const sample = createSample();
@@ -87,9 +87,9 @@ function createPocketStage(canvas, files, colors) {
     return new THREE.Scene().add(...[depth, color].map(mesh => new THREE.Mesh(mesh.geometry, mesh.material.clone())));
   }
 
-  function draw({ view, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off }) {
-    // SUB-CONTROLLER: The ring on the left, one pocket, one partner or the pockets of the gap on the right;
-    // shades holds a color for each pocket of the gap while the reader is on it;
+  function draw({ view, group, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off }) {
+    // SUB-CONTROLLER: The ring on the left, one pocket, one partner or the pockets of a feature on the right;
+    // group names that feature, and shades holds a color for each of its pockets while the reader is on it;
     // returns the length of 10 Angstroms on the page
     const half = Math.floor(size.width / 2);
     const chosen = byKey.get(`${entry}/${ring}/${subunit}/${pocket}`);
@@ -100,16 +100,16 @@ function createPocketStage(canvas, files, colors) {
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
-    gapShapes.forEach(part => { part.group.visible = false; });
+    shapes.forEach(part => { part.group.visible = false; });
     if (partnerView) showReachedOnRing();
-    else if (view === 'gap') showGapOnRings();
+    else if (view === 'feature') showFeatureOnRings();
     else showRing();
     placeWide();
     drawPanel(0, wide);
     if (partnerView) showPartner();
-    else if (view === 'gap') showGapPockets();
+    else if (view === 'feature') showFeaturePockets();
     else showPocket();
-    const span = partnerView ? placeOnPartner() : view === 'gap' ? placeOnGap() : placeClose();
+    const span = partnerView ? placeOnPartner() : view === 'feature' ? placeOnFeature() : placeClose();
     drawPanel(half, close);
     return half * 10 / span;
 
@@ -125,8 +125,8 @@ function createPocketStage(canvas, files, colors) {
 
     function setColoring() {
       // VIEW: Which scheme every pocket's surface follows, and which partners it may show (TERMINAL)
-      [...pockets, ...gapShapes].forEach(part => {
-        const isChosen = view === 'gap' ? gathered.includes(part) || part.kind === 'gap' : part === chosen;
+      [...pockets, ...shapes].forEach(part => {
+        const isChosen = view === 'feature' ? gathered.includes(part) || part.kind === group : part === chosen;
         part.uniforms.uColoring.value = isChosen ? ['subunit', 'class', 'charge', 'contact'].indexOf(coloring) : 0;
         PARTNERS.forEach((entry, i) => { part.uniforms.uPartnerShown.value[i] = shown.includes(entry.name) ? 1 : 0; });
       });
@@ -160,14 +160,13 @@ function createPocketStage(canvas, files, colors) {
     }
 
     function castColor(part) {
-      // MODEL: The color of one cast: its shade in the gap, or its subunit's (TERMINAL)
+      // MODEL: The color of one cast: its shade in the feature, or its subunit's (TERMINAL)
       return shades.get(part.key) || colors[part.subunit];
     }
 
-    function showGapOnRings() {
-      // VIEW: Both rings as glass, with the gap as one shape, or its pockets, or the shape inside them (TERMINAL)
-      const whole = gapShapes.find(part => part.entry === entry);
-      const together = !hidden('gap:pockets'), inside = !hidden('gap');
+    function showFeatureOnRings() {
+      // VIEW: The rings as glass, with the feature as one shape, or its pockets, or the shape inside them (TERMINAL)
+      const together = !hidden('feature:pockets'), inside = !hidden('feature');
       chains.forEach(chain => {
         chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
         paint(chain, glassColor(chain), 0.05, 0.45);
@@ -179,22 +178,25 @@ function createPocketStage(canvas, files, colors) {
         part.group.visible = together && gathered.includes(part) && !hidden(`pocket:${part.key}`);
         paint(part, castColor(part), inside ? 0.3 : 1, inside ? 0.3 : 0);
       });
-      whole.group.visible = inside;
-      paint(whole, GAP_COLOR, 1, 0);
-      inFront(whole, together);           // its pockets share its walls, so it is drawn over them
+      shapes.filter(part => part.entry === entry).forEach(part => {
+        const mine = part.kind === group;
+        part.group.visible = mine ? inside : !hidden('other');
+        paint(part, FEATURES.find(one => one.id === part.kind).color, 1, 0);
+        inFront(part, mine && together);  // its pockets share its walls, so it is drawn over them
+      });
       partners.forEach(part => { part.group.visible = false; });
     }
 
-    function showGapPockets() {
-      // VIEW: The pockets of the gap alone, each in its own shade (TERMINAL)
+    function showFeaturePockets() {
+      // VIEW: The pockets of the feature alone, each in its own shade (TERMINAL)
       chains.forEach(chain => { chain.group.visible = false; });
-      gapShapes.forEach(part => { part.group.visible = false; });
+      shapes.forEach(part => { part.group.visible = false; });
       pockets.forEach(part => { part.group.visible = gathered.includes(part) && !hidden(`pocket:${part.key}`); });
       gathered.forEach(part => paint(part, castColor(part), 1, 0));
     }
 
-    function placeOnGap() {
-      // VIEW: Fit the pockets of the gap in the right panel; returns the panel's width in Angstroms (TERMINAL)
+    function placeOnFeature() {
+      // VIEW: Fit the pockets of the feature in the right panel; returns the panel's width in Angstroms (TERMINAL)
       const box = new THREE.Box3();
       gathered.forEach(part => box.union(part.geometry.boundingBox));
       const middleOf = box.getCenter(new THREE.Vector3()), reach = box.getSize(new THREE.Vector3()).length() / 2 * 0.86;
@@ -277,12 +279,12 @@ function createPocketStage(canvas, files, colors) {
     }
 
     function placeWide() {
-      // VIEW: Fit the structure on show in the left panel, closer in for the gap between two rings (TERMINAL)
+      // VIEW: Fit the structure on show in the left panel, closer in for a feature that spans several subunits (TERMINAL)
       const both = new THREE.Box3();
       chains.filter(chain => chain.entry === entry).forEach(chain => both.union(chain.geometry.boundingBox));
       const heart = both.getCenter(new THREE.Vector3());
       const aim = gathered.length ? heart : new THREE.Vector3(0, heart.y, 0);       // a single ring sits in the middle too
-      const reach = gathered.length ? both.getSize(new THREE.Vector3()).y / 2 * PAIR_ROOM : RING_REACH;
+      const reach = gathered.length ? Math.max(...both.getSize(new THREE.Vector3()).toArray()) / 2 * PAIR_ROOM : RING_REACH;
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       wide.aspect = half / size.height;
       wide.updateProjectionMatrix();
@@ -380,11 +382,11 @@ function createPocketStage(canvas, files, colors) {
     });
   }
 
-  function collectGap() {
-    // MODEL: The gap as one shape, and those of its pockets the main file does not hold (TERMINAL)
+  function collectFeature(file, fileMarks) {
+    // MODEL: One feature as a shape, and those of its pockets the main file does not hold (TERMINAL)
     let point = 0;
-    return gapFile.parts.map(part => {
-      const mine = gapMarks.subarray(point * 2, (point + part.points) * 2);
+    return file.parts.map(part => {
+      const mine = fileMarks.subarray(point * 2, (point + part.points) * 2);
       point += part.points;
       return createPart({ ...part, key: `${part.entry}/${part.ring}/${part.subunit}/${part.pocket}` }, 3, mine);
     });

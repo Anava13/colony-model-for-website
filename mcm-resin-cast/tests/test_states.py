@@ -125,6 +125,56 @@ class Casts(unittest.TestCase):
         self.assertEqual((rows["7p5z", "4.6"]["Pockets"], rows["5bk4", "5.4"]["Pockets"]), ("24", "1"))
         self.assertIn("At 4.6 Å the ball floods into 24 pockets", view)
 
+    def test_the_side_channel_files_agree_with_the_tables(self):
+        channel = json.loads((STATES / "channel.json").read_text())
+        items = {row["Item"]: row["Value"] for row in read_table("state_side_channel.csv")}
+        table = read_table("state_side_channel_pockets.csv")
+        details = json.loads((STATES / "details.json").read_text())
+        self.assertEqual(set(channel), set(ENTRIES))
+        for entry, one in channel.items():
+            name = f"{entry.lower()} ring 1"
+            self.assertEqual(one["volume"], int(items[f"{name} side channel"]))
+            self.assertEqual(one["volume"], len(np.load(STATES / f"{entry.lower()}_channel.npz")["ring1"]))
+            self.assertEqual(one["arc"], int(items[f"{name} way round the ring it covers"]))
+            self.assertEqual(one["unbroken"], int(items[f"{name} way round the ring that piece covers"]))
+            self.assertEqual(one["radius"], float(items[f"{name} widest sphere from outside to the central channel, radius"]))
+            self.assertEqual(" and ".join(f"MCM{i}" for i in one["between"]), items[f"{name} that sphere passes between"])
+            listed = {(row["id"], row["ring"]): row["volume"] for row in details[entry]}
+            self.assertEqual(one["total"], sum(listed[row["id"], row["ring"]] for row in one["pockets"]))
+            self.assertTrue(all(row["share"] >= 1 for row in one["pockets"]))
+            self.assertEqual({row["id"] for row in one["pockets"]},
+                             {row["Pocket"] for row in table if row["State"] == entry.lower()})
+        content = decode_scene(gzip.decompress((STATES / "channel.bin.gz").read_bytes()))
+        parts = json.loads(content[4:4 + int(np.frombuffer(content, "<u4", 1)[0])])["parts"]
+        self.assertEqual([(part["kind"], part["entry"], part["ring"]) for part in parts],
+                         [("channel", "5BK4", 1), ("channel", "5BK4", 2), ("channel", "7P5Z", 1), ("channel", "7P5Z", 2), ("channel", "3JC5", 1)])
+        marks = gzip.decompress((STATES / "channel_surface.bin.gz").read_bytes())
+        self.assertEqual(len(marks), 2 * sum(part["points"] for part in parts))
+
+    def test_the_lesson_states_the_side_channel_as_measured(self):
+        channel = json.loads((STATES / "channel.json").read_text())
+        page, view, guide = [(ROOT / name).read_text() for name in ("index.html", "browser/view/browser-view.js", "browser/model/guide.js")]
+        inactive, bound, active = [channel[entry] for entry in ("5BK4", "7P5Z", "3JC5")]
+        self.assertIn(f"passes {inactive['arc']}&deg; of the way around ring 1, holds {inactive['volume']:,} cubic", page)
+        self.assertIn(f"{bound['volume']:,} in the DDK-bound double hexamer (7P5Z) and {active['volume']:,} in the active", page)
+        self.assertEqual([len(one["pockets"]) for one in (inactive, bound, active)], [15, 16, 17])
+        self.assertIn("into 15, 16 and 17 pockets. Eight of those pockets keep the same name in all three", page)
+        self.assertEqual(len(set.intersection(*({row["id"] for row in one["pockets"]} for one in channel.values()))), 8)
+        self.assertIn(f"{inactive['volume']:,} Å³ in the inactive double hexamer, {bound['volume']:,} Å³ in the DDK-bound one and {active['volume']:,} Å³", view)
+        self.assertEqual((inactive["pockets"][0]["id"], round(inactive["pockets"][0]["share"]), active["arc"]), ("M3-001", 18, 360))
+        missing = read_table("state_side_channel_missing.csv")
+        fewest = [min(int(row["Residues"]) for row in missing if row["Subunit"] == name) for name in ("MCM2", "MCM6")]
+        self.assertEqual({row["State"] for row in missing if row["Subunit"] == "MCM2"}, {"5bk4", "7p5z", "3jc5"})
+        self.assertIn("at least {} amino acids of Mcm2 and {} of Mcm6".format(*fewest), view)
+        self.assertIn(f"holds {active['volume']:,} Å³, compared with {inactive['volume']:,} Å³", guide)
+        rows = {(row["State"], float(row["Sphere_Radius_A"]), float(row["Reach_A"])): row for row in read_table("state_side_channel_radius.csv")}
+        self.assertIn(f"8 &Aring; gives {int(rows['5bk4', 5.0, 8.0]['Channel_A3']):,} &Aring;&sup3;, whereas 12 &Aring; gives {int(rows['5bk4', 5.0, 12.0]['Channel_A3']):,}", page)
+        for entry, one in channel.items():
+            at = lambda radius, reach: int(rows[entry.lower(), radius, reach]["Channel_A3"]) / one["volume"]
+            self.assertTrue(all(abs(at(radius, 10.0) - 1) < 0.04 for radius in (4.8, 5.2)))
+            self.assertTrue(0.45 < at(5.0, 8.0) < 0.55 and 1.45 < at(5.0, 12.0) < 1.55)          # "halves" and "raises it by half"
+            self.assertTrue(all(int(rows[entry.lower(), 5.0, reach]["Way_Round_Degrees"]) >= 350 for reach in (8.0, 10.0, 12.0)))
+
 
 class Matches(unittest.TestCase):
     def test_every_pocket_is_accounted_for(self):

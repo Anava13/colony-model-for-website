@@ -43,7 +43,7 @@ class Loading(unittest.TestCase):
 
     def test_the_recoded_3d_files_return_their_exact_bytes(self):
         """The smaller form must hold the same surfaces to the last bit"""
-        for name in ("scene.bin.gz", "partners.bin.gz", "states/pockets.bin.gz", "states/gap.bin.gz"):
+        for name in ("scene.bin.gz", "partners.bin.gz", "states/pockets.bin.gz", "states/gap.bin.gz", "states/channel.bin.gz"):
             coded = gzip.decompress((ROOT / "data" / name).read_bytes())
             plain = decode_scene(coded)
             self.assertTrue(np.frombuffer(coded, "<u4", 1)[0] & CODED, name)
@@ -245,7 +245,7 @@ class BrowserPages(unittest.TestCase):
         self.assertIn("1.55-fold", page)
 
     def test_page_fates_match_the_table(self):
-        """What became of the 161 pockets, and the gap between the rings, as part 2 and part 3 state them."""
+        """What became of the 161 pockets, and the gap between the rings, as parts 3 and 4 state them."""
         page = (ROOT / "index.html").read_text()
         rows = [row for row in read_table("states/state_fates.csv")
                 if row["State"] == "5bk4" and row["Other_State"] == "3jc5"]
@@ -270,7 +270,7 @@ class BrowserPages(unittest.TestCase):
     def test_the_page_is_in_parts_with_one_open(self):
         page = (ROOT / "index.html").read_text()
         self.assertEqual(re.findall(r'<details class="unit" id="(\w+)" name="unit"', page),
-                         ["make", "explore", "follow", "answer", "detail"])
+                         ["make", "explore", "features", "follow", "answer", "detail"])
         self.assertEqual(len(re.findall(r'name="unit" open>', page)), 1)
 
     def test_page_chemistry_matches_the_state_comparison(self):

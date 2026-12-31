@@ -1,0 +1,36 @@
+State,Ring,Between,Widest_Sphere_Radius_A,Narrowest_Point_From_Axis_A,Narrowest_Point_Height_A,To_N_Tier_A,To_Motor_Tier_A
+5bk4,1,whole ring,2.7,19,-51,4.8,4.4
+5bk4,1,MCM3 and MCM7,2.1,20,-28,3.8,7.2
+5bk4,1,MCM3 and MCM5,1.6,28,-39,3.3,8.0
+5bk4,1,MCM2 and MCM5,1.4,30,-34,3.1,13.5
+5bk4,1,MCM2 and MCM6,2.7,19,-51,4.8,4.4
+5bk4,1,MCM4 and MCM6,1.1,25,-53,2.8,4.0
+5bk4,1,MCM4 and MCM7,1.5,24,-24,3.2,10.1
+5bk4,2,whole ring,2.8,16,55,8.5,4.5
+5bk4,2,MCM3 and MCM5,1.6,31,39,3.3,8.6
+5bk4,2,MCM3 and MCM7,2.1,35,35,3.8,13.7
+5bk4,2,MCM4 and MCM7,1.5,44,25,3.2,20.9
+5bk4,2,MCM4 and MCM6,1.2,26,55,3.8,2.9
+5bk4,2,MCM2 and MCM6,2.8,16,55,8.5,4.5
+5bk4,2,MCM2 and MCM5,1.5,30,35,3.2,14.1
+7p5z,1,whole ring,2.1,20,-55,8.3,3.8
+7p5z,1,MCM3 and MCM7,1.3,35,-35,3.0,13.8
+7p5z,1,MCM3 and MCM5,1.1,29,-35,2.8,11.7
+7p5z,1,MCM2 and MCM5,1.1,30,-35,2.8,13.5
+7p5z,1,MCM2 and MCM6,2.1,20,-55,8.3,3.8
+7p5z,1,MCM4 and MCM6,0.9,34,-40,2.6,13.0
+7p5z,1,MCM4 and MCM7,1.5,36,-42,3.2,8.1
+7p5z,2,whole ring,2.4,20,53,7.8,4.1
+7p5z,2,MCM3 and MCM5,1.3,21,40,3.1,4.8
+7p5z,2,MCM3 and MCM7,1.6,36,34,3.3,15.2
+7p5z,2,MCM4 and MCM7,1.4,44,23,3.1,21.8
+7p5z,2,MCM4 and MCM6,1.1,17,50,6.6,2.8
+7p5z,2,MCM2 and MCM6,2.4,20,53,7.8,4.1
+7p5z,2,MCM2 and MCM5,1.5,24,53,4.1,3.2
+3jc5,1,whole ring,3.3,23,-64,5.0,5.4
+3jc5,1,MCM3 and MCM7,1.6,31,-61,10.9,3.3
+3jc5,1,MCM3 and MCM5,2.4,31,-56,10.2,4.1
+3jc5,1,MCM2 and MCM5,1.9,21,-48,8.9,3.6
+3jc5,1,MCM2 and MCM6,1.3,19,-50,3.2,3.0
+3jc5,1,MCM4 and MCM6,3.3,23,-64,5.0,5.4
+3jc5,1,MCM4 and MCM7,1.8,27,-57,3.5,4.2

@@ -2,7 +2,7 @@
 
 /* One framed element, read from the top down: the structure, then its pockets beside
    the pictures of them, then the coloring, then the facts. A choice sits above or
-   beside whatever it changes. Part 3 uses the same frame. */
+   beside whatever it changes. Parts 3 and 4 use the same frame. */
 .explorer { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
 .explorer-bar { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--soft); }
 .explorer-bar .figure-caption { max-width: none; margin-top: 8px; }
@@ -14,6 +14,7 @@
 .filter-name { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 
 .structures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.structures[data-shown="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .structures[data-shown="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .structure { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px;
              background: #fff; text-align: left; font-size: 14px; line-height: 1.3; }
@@ -25,16 +26,15 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
 
 .pocket-view canvas { aspect-ratio: 2 / 1.4; max-height: none; flex: 1 1 auto; min-height: 0; }
 .pocket-view::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--line); pointer-events: none; }
-.scale-bar { position: absolute; right: 14px; top: 12px; padding-top: 3px; border-top: 3px solid var(--ink); text-align: center;
+.scale-bar { display: flex; justify-content: flex-end; position: absolute; right: 14px; top: 12px; padding-top: 3px; border-top: 3px solid var(--ink); text-align: center;
              font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 
 .picker { display: flex; flex: 1 1 auto; flex-direction: column; gap: 10px; min-height: 0; }
 .picker[hidden] { display: none; }
 .subunit-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .subunit-tabs button { padding: 6px 4px; text-align: center; font-size: 14px; min-height: 40px; border-bottom-width: 4px; }
-.picker .gap-tab { border-bottom: 4px solid #4b5a72; font-size: 14px; min-height: 40px; padding: 6px 12px; }
-.picker-row { display: flex; gap: 14px; align-items: end; }
-.picker-row > :last-child { flex: 1; }
+.feature-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.feature-tabs button { padding: 6px 4px; text-align: center; font-size: 14px; min-height: 40px; border-bottom-width: 4px; }
 .picker select { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font-size: 14px; }
 .picker .check { display: flex; gap: 8px; align-items: center; min-height: 28px; font-size: 14px; }
 .picker .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--link); }
@@ -55,8 +55,9 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
 .pocket-facts > .fact-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
 .fact-head > .fact-note { flex-basis: 100%; }
 .pocket-facts > :nth-child(3), .pocket-facts > :nth-child(4) { grid-row: span 2; }   /* the middle and right columns, beside two short facts */
-.pocket-facts.of-gap > * { grid-row: auto; }
-.pocket-facts.of-gap > :last-child { grid-column: span 2; }
+.pocket-facts.of-feature > * { grid-row: auto; }
+.pocket-facts.of-feature > :last-child { grid-column: span 2; }
+.fact-stack { display: grid; gap: 18px; align-content: start; }
 .pocket-facts h3 { margin: 0; font-size: 19px; }
 .pocket-facts p { margin: 0; }
 .pocket-facts .fact-note + .fact-note { margin-top: 6px; }
@@ -65,8 +66,8 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
 .fact-note { font-size: 14px; color: var(--mut); }
 .partner-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
 .partner-row button { min-height: 38px; padding: 6px 12px; font-size: 14px; }
-.partner-row .gap-pocket { display: inline-flex; gap: 7px; align-items: center; }
-.partner-row .gap-pocket i { width: 12px; height: 12px; border-radius: 2px; background: var(--mark); }
+.partner-row .feature-pocket { display: inline-flex; gap: 7px; align-items: center; }
+.partner-row .feature-pocket i { width: 12px; height: 12px; border-radius: 2px; background: var(--mark); }
 .compare-link { margin: 6px 0; font-size: 14px; }
 
 /* Color schemes and partner switches */
@@ -129,7 +130,7 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
   .explorer-options { grid-template-columns: minmax(0, 1fr); }
   .pocket-facts { grid-template-columns: minmax(0, 1fr); }
   .pocket-facts > * { grid-row: auto !important; grid-column: auto !important; }
-  .subunit-tabs button, .picker .gap-tab, .picker select { min-height: 44px; }
+  .subunit-tabs button, .feature-tabs button, .picker select { min-height: 44px; }
   /* one row of cards, so the picture stays in sight above them */
   .pocket-list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; flex: none; min-height: 0; overflow: auto hidden; }
   .panel-name button.part-word { line-height: 32px; }
@@ -142,13 +143,13 @@ button.structure[aria-pressed="true"] { background: #fff; color: var(--ink); bor
   .structure .origin-art { flex: none; width: 74px; }
 }
 .partner-row button[aria-pressed="true"]:disabled { opacity: 1; }   /* the one on show, not a choice that is missing */
-@media (min-width: 861px) { .pocket-facts:not(.of-gap) { grid-template-rows: auto auto 1fr; } }
+@media (min-width: 861px) { .pocket-facts:not(.of-feature) { grid-template-rows: auto auto 1fr; } }
 /* On a phone the captions take the full width and the cards come first, so both stay in sight of the picture */
 @media (max-width: 860px) {
   .explorer-side:has(> .picker:not([hidden])) > .guide-text { display: none; }
   .picker > .list-note, .picker > .pocket-list { order: -1; }
 }
 @media (max-width: 560px) {
-  #browser .panel-names { position: relative; z-index: 1; grid-template-columns: minmax(0, 1fr); gap: 2px; background: #fff; }
+  .explorer .panel-names { position: relative; z-index: 1; grid-template-columns: minmax(0, 1fr); gap: 2px; background: #fff; }
 }
-@media (min-width: 861px) and (max-width: 1040px) { #browser .structures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 861px) and (max-width: 1040px) { .explorer .structures:not([data-shown="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

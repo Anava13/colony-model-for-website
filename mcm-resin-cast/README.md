@@ -62,6 +62,8 @@ pipeline/check_assignments.py     tests the partner pockets found on 5BK4 agains
 pipeline/measure_boundary.py      how much partner contact the resin reaches at four rolling-sphere radii
 pipeline/measure_ring_gap.py      the gap between the two rings as one feature, and the pockets it was divided into
 pipeline/build_gap.py             the browser's files for the gap and its ring 2 pockets
+pipeline/measure_side_channel.py  the side channel between the two tiers of each ring, and the pockets that hold it
+pipeline/build_channel.py         the browser's files for the side channel
 pipeline/align_mcm.py             one fungal genome per genus, aligned to each yeast Mcm protein
 pipeline/score_conservation.py    conservation, exposure and contacts of every Mcm residue
 pipeline/compare_conservation.py  pocket linings against the surface, occupied pockets against the rest
@@ -86,7 +88,7 @@ pipeline/packing.py               exact recoding of the 3D files, which makes th
 tests/test_pipeline.py            tests of the fitting code and the result tables
 tests/test_states.py              tests of the pockets of each state and their matching
 index.html, cast.css              the page, in five collapsible parts with one open at a time
-page/                             opens and closes the parts, and loads the browser's geometry when part 2 first opens
+page/                             opens and closes the parts, and loads the browser's geometry when part 2 or 3 first opens
 preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
 browser/                          the pocket act of the lesson: one pocket at a time, same code layout
@@ -326,6 +328,16 @@ structures were solved separately, so the difference cannot be credited to DDK. 
 3% for balls of 4.8 to 5.2 A. At 4.6 A the 7P5Z piece floods into 24 pockets, and at 5.4 A the 5BK4 gap
 splits in two and the rule picks a different pocket (`results/states/state_ring_gap_radius.csv`).
 
+**The side channel.** Each ring has two tiers, the N-terminal domains and the motor domains. The side channel is
+the pocket space that a 5 A ball fills within 10 A of atoms of both. Each chain is cut once, at the first residue of
+its motor domain in 5BK4 (`state_side_channel_tiers.csv`). On ring 1 it measures 31,539 cubic A in 5BK4, 31,962 in
+7P5Z and 30,995 in 3JC5, spread over 15, 16 and 17 pockets that each hold at least 1% of it. The volume follows the
+10 A limit (8 A halves it, 12 A raises it by half) and barely follows the ball: 4.8 to 5.2 A changes it by less than
+4% (`state_side_channel_radius.csv`). Papers use "side channel" for the openings that lead from the central channel out
+between the tiers. The cast measures the whole space around the ring that those openings lie in. The widest ball that
+gets through has a radius of 2.1 to 3.3 A (`state_side_channel_openings.csv`), and could be narrower in life,
+because all three models lack residues of Mcm2 and Mcm6 there (`state_side_channel_missing.csv`).
+
 **The division.** Pockets divide where the resin narrows, and each belongs to the subunit that lines
 most of it. No wedges are cut, so one ring and two are treated alike. The original division could not
 be matched this way: rerun on both closed structures, 96% of its pockets share half their lining with
@@ -446,6 +458,8 @@ python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/measure_boundary.py --structures <folder> --out results/states
 python pipeline/measure_ring_gap.py --states data/states --results results/states --structures <folder> --out results/states
 python pipeline/build_gap.py --states data/states --structures <folder> --results results/states --out data/states
+python pipeline/measure_side_channel.py --states data/states --results results/states --structures <folder> --out results/states
+python pipeline/build_channel.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/trace_pockets.py --states data/states --structures <folder> --results results/states
 python pipeline/build_fates.py --states data/states --structures <folder> --results results/states --out data/states

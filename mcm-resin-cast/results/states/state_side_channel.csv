@@ -1,0 +1,83 @@
+Item,Value,Unit
+5bk4 ring 1 side channel,31539,cubic A
+5bk4 ring 1 way round the ring it covers,350,degrees
+5bk4 ring 1 largest unbroken piece,24338,cubic A
+5bk4 ring 1 way round the ring that piece covers,260,degrees
+5bk4 ring 1 nearest it comes to the junction,26,A along the axis
+5bk4 ring 1 farthest it lies from the junction,72,A along the axis
+"5bk4 ring 1 widest sphere from outside to the central channel, radius",2.7,A
+5bk4 ring 1 that sphere passes between,MCM2 and MCM6,
+5bk4 ring 2 side channel,31877,cubic A
+5bk4 ring 2 way round the ring it covers,350,degrees
+5bk4 ring 2 largest unbroken piece,24663,cubic A
+5bk4 ring 2 way round the ring that piece covers,260,degrees
+5bk4 ring 2 nearest it comes to the junction,30,A along the axis
+5bk4 ring 2 farthest it lies from the junction,73,A along the axis
+"5bk4 ring 2 widest sphere from outside to the central channel, radius",2.8,A
+5bk4 ring 2 that sphere passes between,MCM2 and MCM6,
+5bk4 pockets the channel was divided into,15,pockets
+5bk4 whole volume of those pockets,120867,cubic A
+5bk4 residues lining the channel,262,residues
+5bk4 lining on the motor tier,50.9,percent
+5bk4 channel lined by MCM2,18.2,percent
+5bk4 channel lined by MCM3,17.8,percent
+5bk4 channel lined by MCM4,15.9,percent
+5bk4 channel lined by MCM5,15.9,percent
+5bk4 channel lined by MCM6,16.6,percent
+5bk4 channel lined by MCM7,15.6,percent
+5bk4 channel lining that is hydrophobic,32.6,percent
+5bk4 channel lining that is polar,23.2,percent
+5bk4 channel lining that is acidic,13.5,percent
+5bk4 channel lining that is basic,30.6,percent
+7p5z ring 1 side channel,31962,cubic A
+7p5z ring 1 way round the ring it covers,360,degrees
+7p5z ring 1 largest unbroken piece,30367,cubic A
+7p5z ring 1 way round the ring that piece covers,345,degrees
+7p5z ring 1 nearest it comes to the junction,30,A along the axis
+7p5z ring 1 farthest it lies from the junction,67,A along the axis
+"7p5z ring 1 widest sphere from outside to the central channel, radius",2.1,A
+7p5z ring 1 that sphere passes between,MCM2 and MCM6,
+7p5z ring 2 side channel,32164,cubic A
+7p5z ring 2 way round the ring it covers,360,degrees
+7p5z ring 2 largest unbroken piece,30186,cubic A
+7p5z ring 2 way round the ring that piece covers,335,degrees
+7p5z ring 2 nearest it comes to the junction,26,A along the axis
+7p5z ring 2 farthest it lies from the junction,65,A along the axis
+"7p5z ring 2 widest sphere from outside to the central channel, radius",2.4,A
+7p5z ring 2 that sphere passes between,MCM2 and MCM6,
+7p5z pockets the channel was divided into,16,pockets
+7p5z whole volume of those pockets,119977,cubic A
+7p5z residues lining the channel,257,residues
+7p5z lining on the motor tier,49.2,percent
+7p5z channel lined by MCM2,20.6,percent
+7p5z channel lined by MCM3,16.1,percent
+7p5z channel lined by MCM4,15.8,percent
+7p5z channel lined by MCM5,15.1,percent
+7p5z channel lined by MCM6,16.5,percent
+7p5z channel lined by MCM7,15.9,percent
+7p5z channel lining that is hydrophobic,33.3,percent
+7p5z channel lining that is polar,23.8,percent
+7p5z channel lining that is acidic,14.0,percent
+7p5z channel lining that is basic,28.8,percent
+3jc5 ring 1 side channel,30995,cubic A
+3jc5 ring 1 way round the ring it covers,360,degrees
+3jc5 ring 1 largest unbroken piece,25751,cubic A
+3jc5 ring 1 way round the ring that piece covers,330,degrees
+3jc5 ring 1 nearest it comes to the junction,26,A along the axis
+3jc5 ring 1 farthest it lies from the junction,69,A along the axis
+"3jc5 ring 1 widest sphere from outside to the central channel, radius",3.3,A
+3jc5 ring 1 that sphere passes between,MCM4 and MCM6,
+3jc5 pockets the channel was divided into,17,pockets
+3jc5 whole volume of those pockets,124348,cubic A
+3jc5 residues lining the channel,287,residues
+3jc5 lining on the motor tier,48.2,percent
+3jc5 channel lined by MCM2,15.5,percent
+3jc5 channel lined by MCM3,11.7,percent
+3jc5 channel lined by MCM4,19.6,percent
+3jc5 channel lined by MCM5,19.3,percent
+3jc5 channel lined by MCM6,17.0,percent
+3jc5 channel lined by MCM7,16.8,percent
+3jc5 channel lining that is hydrophobic,34.0,percent
+3jc5 channel lining that is polar,26.5,percent
+3jc5 channel lining that is acidic,11.3,percent
+3jc5 channel lining that is basic,28.1,percent

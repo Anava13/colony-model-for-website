@@ -48,11 +48,15 @@ const COLORINGS = [
 
 const NEUTRAL = '#c3c9d2';
 
-/* The gap between the two rings, drawn as one shape, and how far each further pocket of one
-   subunit is moved toward white or black, so that neighbors named for the same subunit
-   still read apart. */
-const GAP_COLOR = '#4b5a72';
-const SHADES = [0, -0.4, 0.35];
+/* The features that span several subunits, each drawn as one shape. `rings` is how many
+   rings a structure needs to have it. SHADES is how far each
+   further pocket of one subunit is moved toward white or black, so that neighbors named for the
+   same subunit still read apart. */
+const FEATURES = [
+  { id: 'gap', name: 'gap', title: 'The gap between the two rings', tab: 'Gap between the rings', color: '#4b5a72', rings: 2 },
+  { id: 'channel', name: 'side channel', title: 'The side channel', tab: 'Side channel', color: '#8a2f6b', rings: 1 }
+];
+const SHADES = [0, -0.4, 0.35, -0.2, 0.6];
 
 function nameOf(entry) {
   // MODEL: A structure by what it is, for use after its first mention (TERMINAL)
@@ -70,4 +74,4 @@ function headOf(entry) {
   return `${name[0].toUpperCase()}${name.slice(1)} (${entry})`;
 }
 
-export { nameOf, titleOf, headOf, GAP_COLOR, SHADES, CLASSES, OPEN_FACE, PARTNERS, SHOWN_PARTNERS, STATES, COLORINGS, NEUTRAL };
+export { nameOf, titleOf, headOf, FEATURES, SHADES, CLASSES, OPEN_FACE, PARTNERS, SHOWN_PARTNERS, STATES, COLORINGS, NEUTRAL };

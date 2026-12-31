@@ -3,12 +3,11 @@
 
 import { SUBUNIT_COLORS } from '../../animation/model/chapters.js';
 import { loadSceneFile } from '../../animation/model/scene-file.js';
-import { GUIDE } from '../model/guide.js';
-import { ORDERS, loadCatalog, listPockets, countPockets, listGap, shadeGap, listReached, findPocket, findById,
+import { ORDERS, loadCatalog, listPockets, countPockets, listFeature, shadePockets, listReached, findPocket, findById,
   acrossStates } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
-import { GAP_COLOR, NEUTRAL, PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
-import { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showGapFacts, showFacts,
+import { FEATURES, NEUTRAL, PARTNERS, SHOWN_PARTNERS, STATES } from '../model/palette.js';
+import { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showFacts,
   showList,
   markCard, showScale, showMessage } from '../view/browser-view.js';
 
@@ -31,24 +30,26 @@ const RING_WORDS = [{ id: 'ring:1', label: 'ring 1, as glass', color: '#4a74a8' 
   { id: 'ring:2', label: 'ring 2', color: '#9c6f28' }];
 const ONE_RING = [{ id: 'ring:1', label: 'the ring, as glass', color: '#6b7585' }];
 const SUBUNIT_WORD = { id: 'subunits', label: 'each subunit in its own color' };
-const OFF_AT_FIRST = ['subunits', 'gap:pockets'];   // switches that start struck through, because the plain picture is the calmer one
+const OFF_AT_FIRST = ['subunits', 'feature:pockets', 'other'];   // switches that start struck through, because the plain picture is the calmer one
 
-async function startBrowser(root, sceneFile, onLastStep, onCompare) {
+async function startBrowser(root, sceneFile, { guide, featured = false, onLastStep, onCompare, onFeature }) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   //             sceneFile is the ring geometry the lesson above has already loaded
   //             onLastStep runs when the reader reaches the step that opens the whole set
   //             onCompare takes a structure and a pocket ID to the side-by-side comparison
+  //             featured opens the features that span several subunits in place of the subunits;
+  //             without it, onFeature takes a feature and a structure to the part that shows them
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { view: 'pocket', group: 'subunit', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
+  const state = { view: 'pocket', group: featured ? FEATURES[0].id : 'subunit', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit', off: new Set(OFF_AT_FIRST),
     order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
   let stage = null, catalog = null;
-  const page = buildPage(root, GUIDE, ORDERS, SUBUNITS, SUBUNIT_COLORS, {
+  const page = buildPage(root, { guide, orders: ORDERS, subunits: SUBUNITS, colors: SUBUNIT_COLORS, featured }, {
     onStep: goToStep,
     onBack: () => goToStep(state.step - 1),
     onNext: () => goToStep(state.step + 1),
     onSubunit: subunit => { state.only = false; browse(subunit); },
-    onGap: () => showGap(),
+    onTab: feature => showFeature(feature),
     onOrder: order => { state.order = order; refreshList(); },
     onOnly: only => { state.only = only; browse(state.subunit); },
     onColoring: coloring => { state.coloring = coloring; refreshColoring(); refresh(); },
@@ -56,15 +57,16 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     onState: entry => goToState(entry),
     onToggle: id => togglePart(id)
   });
-  showStep(page, GUIDE, 0);
+  showStep(page, guide, 0);
   try {
-    const [scene, partners, pocketFile, marks, gapFile, gapMarks, rows] = await Promise.all([
+    const [scene, partners, pocketFile, marks, gapFile, gapMarks, channelFile, channelMarks, rows] = await Promise.all([
       sceneFile || loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')),
       loadSceneFile(DATA('states/pockets.bin.gz')), loadMarks(DATA('states/surface.bin.gz')),
       loadSceneFile(DATA('states/gap.bin.gz')), loadMarks(DATA('states/gap_surface.bin.gz')),
-      loadCatalog(DATA('states/details.json'), DATA('states/gap.json'))]);
+      loadSceneFile(DATA('states/channel.bin.gz')), loadMarks(DATA('states/channel_surface.bin.gz')),
+      loadCatalog(DATA('states/details.json'), DATA('states/gap.json'), DATA('states/channel.json'))]);
     catalog = rows;
-    stage = createPocketStage(page.canvas, { scene, partners, pockets: pocketFile, marks, gap: gapFile, gapMarks }, SUBUNIT_COLORS);
+    stage = createPocketStage(page.canvas, { scene, partners, pockets: pocketFile, marks, features: [[gapFile, gapMarks], [channelFile, channelMarks]] }, SUBUNIT_COLORS);
     await stage.prepare();
   } catch (error) {
     showMessage(page, `The 3D view could not start. ${error.message}`);
@@ -76,6 +78,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
   goToStep(0);
   new ResizeObserver(fitStage).observe(page.canvas);
   watchPointer();
+  return { showFeature };
 
   // === SUB-CONTROLLERS ===
 
@@ -84,12 +87,11 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     if (!stage) return;
     state.step = index;
     resetSwitches();
-    showStep(page, GUIDE, index);
-    if (index === GUIDE.length - 1 && onLastStep) onLastStep();
-    const step = GUIDE[index];
+    showStep(page, guide, index);
+    if (index === guide.length - 1 && onLastStep) onLastStep();
+    const step = guide[index];
     if (step.entry !== state.entry) setState(step.entry);
-    if (step.view === 'gap') { state.coloring = 'subunit'; openGap(); return; }
-    state.group = 'subunit';
+    if (step.feature) { state.coloring = 'subunit'; openFeature(step.feature); return; }
     const row = findById(catalog, state.entry, step.id, step.ring || 1);
     if (!row) return;
     if (state.only && !row.atoms) state.only = false;
@@ -108,7 +110,6 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
   function browse(subunit) {
     // SUB-CONTROLLER: Open one subunit at the first pocket of its list
     if (!stage) return;
-    state.group = 'subunit';
     const rows = chosenList(subunit);
     if (rows.length) { state.listing = 0; chooseFreely(rows[0]); }
     else { state.subunit = subunit; refreshStructures(); refreshList(); }
@@ -116,17 +117,16 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
 
   function chooseFreely(row) {
     // SUB-CONTROLLER: A pocket the reader picked, which ends the guide
-    if (state.step !== GUIDE.length - 1) {
-      state.step = GUIDE.length - 1;
-      showStep(page, GUIDE, state.step);
+    if (state.step !== guide.length - 1) {
+      state.step = guide.length - 1;
+      showStep(page, guide, state.step);
     }
     choose(row, null);
   }
 
   function choose(row, partner) {
     // SUB-CONTROLLER: Bring the pictures, facts and list to one pocket
-    if (!row.share) state.group = 'subunit';
-    const listed = `${state.entry} ${state.group === 'gap' ? 'gap' : row.subunit} ${state.only} ${state.partners}`;
+    const listed = `${state.entry} ${featured ? state.group : row.subunit} ${state.only} ${state.partners}`;
     const moved = row.key !== keyOf(state);
     Object.assign(state, { view: 'pocket', ring: row.ring, subunit: row.subunit, pocket: row.pocket });
     state.partner = partner || state.partners.find(name => name in row.partners) || null;
@@ -155,23 +155,24 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
 
   function refreshStructures() {
     // SUB-CONTROLLER: Bring the structure buttons to the current choice
-    showState(page, catalog.entries, state.entry, state.group === 'gap' ? gapEntries() : null);
+    showState(page, catalog.entries, state.entry, featured ? { feature: state.group, entries: featureEntries(state.group) } : null);
   }
 
-  function gapEntries() {
-    // MODEL: The structures with two rings, which are the only ones with a gap between them
-    return catalog.entries.filter(entry => listGap(catalog, entry).length > 0);
+  function featureEntries(feature) {
+    // MODEL: The structures that have this feature; the gap needs two rings
+    return catalog.entries.filter(entry => listFeature(catalog, feature, entry).length > 0);
   }
 
   function goToState(entry, id) {
     // SUB-CONTROLLER: Show the pocket this one became in another structure, or the nearest one
     if (!stage || entry === state.entry || !catalog.entries.includes(entry)) return;
-    const was = findPocket(catalog, keyOf(state)), whole = state.view === 'gap';
+    const was = findPocket(catalog, keyOf(state)), whole = state.view === 'feature';
     setState(entry);
-    if (whole && listGap(catalog, entry).length) { showGap(); return; }
+    if (whole) { showFeature(state.group); return; }
     const here = was && findById(catalog, entry, id || was.id, was.ring);
     state.listing = '';
-    if (here) chooseFreely(here);
+    if (here && (!featured || here.shares && state.group in here.shares)) chooseFreely(here);
+    else if (featured) showFeature(state.group);
     else browse(bestSubunit());
   }
 
@@ -188,6 +189,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
   function togglePartner(name) {
     // SUB-CONTROLLER: Switch one partner on or off, and show where it touches the surface
     if (!partnerBelongs(name, state.entry)) return;
+    if (featured) { showBeside(name); return; }
     state.partners = state.partners.includes(name)
       ? state.partners.filter(entry => entry !== name) : [...state.partners, name];
     if (state.partners.length && state.coloring === 'subunit') state.coloring = 'contact';
@@ -195,6 +197,15 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     refreshColoring();
     if (state.partners.includes(name)) showWhole(name); else browse(bestSubunit());
     
+  }
+
+  function showBeside(name) {
+    // SUB-CONTROLLER: One partner over the pocket on show, on or off, while the reader stays on the feature
+    const on = state.partner !== name;
+    Object.assign(state, { partner: on ? name : null, partners: on ? [name] : [], coloring: on ? 'contact' : 'subunit' });
+    refreshColoring();
+    refreshFacts();
+    refresh();
   }
 
   function bestSubunit() {
@@ -206,21 +217,21 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
 
   function chosenList(subunit) {
     // MODEL: The pockets the list shows for one subunit
-    if (state.group === 'gap') return listGap(catalog, state.entry, state.order);
+    if (featured) return listFeature(catalog, state.group, state.entry, state.order);
     return listPockets(catalog, state.entry, subunit, state.order, state.only, state.partners);
   }
 
   function refreshColoring() {
     // SUB-CONTROLLER: Bring the scheme buttons and the key to the current choice
-    showColoring(page, state.coloring, state.partners, partnersHere());
+    showColoring(page, state.coloring, state.partners, featured ? state.partners : partnersHere());
   }
 
   function showWhole(partner) {
     // SUB-CONTROLLER: One partner in place, with every pocket its atoms reach
     const rows = listReached(catalog, state.entry, partner);
     if (!rows.length) return;
-    Object.assign(state, { view: 'partner', group: 'subunit', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
-    if (state.step !== GUIDE.length - 1) { state.step = GUIDE.length - 1; showStep(page, GUIDE, state.step); }
+    Object.assign(state, { view: 'partner', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
+    if (state.step !== guide.length - 1) { state.step = guide.length - 1; showStep(page, guide, state.step); }
     refreshStructures();
     showPartnerFacts(page, partner, rows, { onPocket: row => chooseFreely(row) });
     state.listing = '';
@@ -228,39 +239,41 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     turnTo(stage.faceOn(rows[0].key));
   }
 
-  function showGap() {
-    // SUB-CONTROLLER: The gap as the reader asked for it, which ends the guide
-    if (!stage || !listGap(catalog, state.entry).length) return;
-    if (state.step !== GUIDE.length - 1) { state.step = GUIDE.length - 1; showStep(page, GUIDE, state.step); }
-    openGap();
+  function showFeature(feature, entry = state.entry) {
+    // SUB-CONTROLLER: One feature as the reader asked for it, which ends the guide
+    if (!stage) return;
+    if (state.step !== guide.length - 1) { state.step = guide.length - 1; showStep(page, guide, state.step); }
+    if (!featureEntries(feature).includes(entry)) [entry] = featureEntries(feature);
+    if (entry !== state.entry) setState(entry);
+    openFeature(feature);
   }
 
-  function openGap() {
-    // SUB-CONTROLLER: The gap between the two rings, with every pocket that holds part of it
-    const rows = listGap(catalog, state.entry), [first] = rows;
-    Object.assign(state, { view: 'gap', group: 'gap', partner: null, partners: [], only: false,
+  function openFeature(feature) {
+    // SUB-CONTROLLER: One feature that spans several subunits, with every pocket that holds part of it
+    const rows = listFeature(catalog, feature, state.entry), [first] = rows;
+    Object.assign(state, { view: 'feature', group: feature, partner: null, partners: [], only: false,
       ring: first.ring, subunit: first.subunit, pocket: first.pocket, listing: '' });
     if (state.coloring === 'contact') state.coloring = 'subunit';
     rows.forEach(row => state.off.delete(`pocket:${row.key}`));
     refreshStructures();
     refreshColoring();
-    showGapFacts(page, catalog.gaps[state.entry],
-      gapEntries().map(entry => ({ entry })), shadeGap(rows, SUBUNIT_COLORS),
+    showFeatureFacts(page, feature, catalog.features[feature][state.entry], featureEntries(feature), shadePockets(rows, SUBUNIT_COLORS),
       { onPocket: row => chooseFreely(row), onState: entry => goToState(entry) });
     refreshList();
-    turnTo(stage.faceOn(rows.map(row => row.key)));
+    turnTo(stage.faceOn(feature === 'gap' ? rows.map(row => row.key) : first.key));   // the channel goes all the way round, so its largest pocket faces the reader
   }
 
   function refreshFacts() {
     // SUB-CONTROLLER: Facts for the chosen pocket, with its buttons
     const row = findPocket(catalog, keyOf(state));
-    const places = acrossStates(catalog, row).filter(place => state.group !== 'gap' || gapEntries().includes(place.entry));
-    showFacts(page, row, state.partner, places, {
+    const places = acrossStates(catalog, row).filter(place => !featured || featureEntries(state.group).includes(place.entry));
+    const parts = Object.keys(row.shares || {}).filter(feature => !featured || feature === state.group);
+    showFacts(page, row, state.partner, places, parts, {
       onPrevious: () => stepThroughList(-1),
       onFollowing: () => stepThroughList(1),
       onPartner: name => togglePartner(name),
-      onWhole: () => showWhole(state.partner),
-      onGap: () => showGap(),
+      onWhole: featured ? null : () => showWhole(state.partner),
+      onFeature: feature => (featured ? showFeature(feature) : onFeature(feature, state.entry)),
       onState: (entry, id) => goToState(entry, id),
       onCompare: one => onCompare(one.entry, one.id)
     });
@@ -279,11 +292,11 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
     const { subunit } = state;
     const rows = chosenList(subunit);
     const waiting = showList(page, rows, subunit, countPockets(catalog, state.entry, state.only, state.partners),
-      state.only, state.partners, { open: state.group === 'gap', count: listGap(catalog, state.entry).length },
+      state.only, state.partners, featured ? { open: state.group, counts: FEATURES.map(one => listFeature(catalog, one.id, state.entry).length) } : null,
       row => chooseFreely(row));
-    const shades = state.group === 'gap' ? shadeGap(listGap(catalog, state.entry), SUBUNIT_COLORS) : new Map();
+    const shades = featured ? shadePockets(listFeature(catalog, state.group, state.entry), SUBUNIT_COLORS) : new Map();
     const [first] = waiting;
-    markCard(page, state.view === 'gap' ? null : keyOf(state));
+    markCard(page, state.view === 'feature' ? null : keyOf(state));
     requestAnimationFrame(drawSome);
 
     function drawSome() {
@@ -324,8 +337,8 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
   function refresh() {
     // SUB-CONTROLLER: Draw both pictures with their captions, then size the scale bar to match
     const reached = state.view === 'partner' ? listReached(catalog, state.entry, state.partner) : [];
-    const gathered = state.group === 'gap' ? listGap(catalog, state.entry) : [];
-    const shades = shadeGap(gathered, SUBUNIT_COLORS);
+    const gathered = featured ? listFeature(catalog, state.group, state.entry) : [];
+    const shades = shadePockets(gathered, SUBUNIT_COLORS);
     showPanelKeys(page, panels(reached), state.off, id => togglePart(id));
     showScale(page, stage.draw({ ...state, reached, shades }));
 
@@ -349,21 +362,23 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
           right: { lead: 'Close up, same angle:', items: [reachedItem, ...partnerItem] }
         };
       }
-      if (state.view === 'gap') {
-        const { reference } = catalog.gaps[state.entry], plain = state.coloring === 'subunit';
-        const together = { id: 'gap:pockets', label: reference ? `its ${gathered.length} pockets` : `the ${gathered.length} pockets there` };
+      if (state.view === 'feature') {
+        const plain = state.coloring === 'subunit', shown = FEATURES.find(one => one.id === state.group);
+        const other = FEATURES.find(one => one.id !== state.group), several = STATES.find(one => one.entry === state.entry).rings > 1;
+        const otherItem = featureEntries(other.id).includes(state.entry) ? [{ id: 'other', label: `the ${other.name}`, color: other.color }] : [];
         return {
-          left: { lead: 'On the two rings:', items: [...rings, SUBUNIT_WORD,
-            { id: 'gap', label: 'the gap as one shape', color: plain ? GAP_COLOR : null }, together] },
-          right: { lead: reference ? 'Its pockets, same angle:' : 'The pockets there, same angle:', items: gathered.map(row => ({ id: `pocket:${row.key}`,
-            label: `${row.id}${row.id.startsWith('R2') ? '' : ` (ring ${row.ring})`}`, color: plain ? shades.get(row.key) : null })) }
+          left: { lead: several ? 'On the two rings:' : 'On the ring:', items: [...rings, SUBUNIT_WORD,
+            { id: 'feature', label: `the ${shown.name} as one shape`, color: plain ? shown.color : null },
+            { id: 'feature:pockets', label: `the ${gathered.length} pockets there` }, ...otherItem] },
+          right: { lead: 'The pockets there, same angle:', items: gathered.map(row => ({ id: `pocket:${row.key}`,
+            label: `${row.id}${state.group === 'channel' || row.id.startsWith('R2') ? '' : ` (ring ${row.ring})`}`, color: plain ? shades.get(row.key) : null })) }
         };
       }
       const pocketItem = { id: 'pocket', label: 'this pocket', color: cast };
       return {
         left: { lead: 'On the ring:', items: [...rings, SUBUNIT_WORD, pocketItem,
-          state.group === 'gap'
-            ? { id: 'neighbors', label: 'the other pockets of the gap', faint: true, color: null }
+          featured
+            ? { id: 'neighbors', label: `the other pockets of the ${FEATURES.find(one => one.id === state.group).name}`, faint: true, color: null }
             : { id: 'neighbors', label: `the other pockets on Mcm${state.subunit}`, faint: true, color: SUBUNIT_COLORS[state.subunit] }, ...touchItem, ...partnerItem] },
         right: { lead: 'Close up, same angle:', items: [pocketItem, ...touchItem, ...partnerItem] }
       };
@@ -402,7 +417,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
       from = null;
       if (!clicked) return;
       const box = page.canvas.getBoundingClientRect();
-      const shown = chosenList(state.subunit).filter(row => state.group === 'gap' || row.ring === state.ring);
+      const shown = chosenList(state.subunit).filter(row => featured || row.ring === state.ring);
       const key = stage.pick(event.clientX - box.left, event.clientY - box.top, shown.map(row => row.key));
       if (key === null || (key === keyOf(state) && state.view === 'pocket')) return;
       chooseFreely(findPocket(catalog, key));

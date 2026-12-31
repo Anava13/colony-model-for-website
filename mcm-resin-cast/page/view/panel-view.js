@@ -30,7 +30,7 @@ function showPartFailure(part, error) {
   Object.assign(again, { type: 'button', textContent: 'Reload the page' });
   again.addEventListener('click', () => location.reload());
   note.append(again);
-  part.querySelector('#browser, #compare').append(note);
+  part.querySelector('#browser, #feature-browser, #compare').append(note);
 }
 
 export { findParts, openPart, closeOthers, bringUp, showPartFailure };
