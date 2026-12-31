@@ -139,11 +139,13 @@ function createStage(canvas, sceneFile, colors, wedges) {
   }
 
   function resize(width, height, density) {
-    // VIEW: Match the drawing buffers to the canvas (TERMINAL)
+    // VIEW: Match the drawing buffers to the canvas, and say whether anything moved (TERMINAL)
+    if (canvasSize.width === width && canvasSize.height === height && canvasSize.density === density) return false;
     Object.assign(canvasSize, { width, height, density });
     renderer.setPixelRatio(density);
     renderer.setSize(width, height, false);
     [protein, pockets].forEach(layer => layer.target.setSize(Math.round(width * density), Math.round(height * density)));
+    return true;
   }
 
   function createRenderer() {

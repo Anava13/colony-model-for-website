@@ -212,11 +212,12 @@ void main() {
     : uStream > 0.0 ? cylinderSpan(uEye, ray, CAN, -HALF, HALF + 60.0)
     : cylinderSpan(uEye, ray, uRadius + uSpread, uFloor, uShowsProtein ? uLevel : max(uLevel, min(uCore, 100.0)));
   float t = span.x, stepSize = clamp((span.y - span.x) / 16.0, 0.05, 1.7);
+  float march = stepSize;      // how far the next step reaches: further where the resin is far off
   bool inside = false;
   float since = t;
   for (int i = 0; i < 210; i++) {
     if (t > span.y || clear < 0.03) break;
-    float next = min(t + stepSize, span.y + 0.01);
+    float next = min(t + march, span.y + 0.01);
     float d = resinDistance(uEye + ray * next);
     bool nowInside = d < 0.0 && next < span.y;
     float reach = next;
@@ -260,6 +261,8 @@ void main() {
       since = reach; inside = nowInside;
     }
     t = next;
+    // Outside the resin nothing is being absorbed, so the next step can clear the distance the field reports
+    march = !nowInside && nowInside == inside ? clamp(d * 0.7, stepSize, 8.0) : stepSize;
   }
   // Solid surfaces the march did not reach, nearest first
   for (int pass = 0; pass < 3; pass++) {
