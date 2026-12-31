@@ -24,6 +24,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from cast_states import collect_mcm
+from packing import decode_scene
 from shared import CENTER, find_structure_file, read_cif_atoms
 
 PAIRS = (("5bk4", "3jc5"), ("5bk4", "7p5z"), ("7p5z", "3jc5"))
@@ -104,7 +105,7 @@ def main():
 
     def read_surfaces(path):
         """MODEL: The points of every pocket surface with the structure each belongs to (TERMINAL)"""
-        data = gzip.decompress(path.read_bytes())
+        data = decode_scene(gzip.decompress(path.read_bytes()))
         length = int(np.frombuffer(data, "<u4", 1)[0])
         header = json.loads(data[4:4 + length])
         total = sum(part["points"] for part in header["parts"])

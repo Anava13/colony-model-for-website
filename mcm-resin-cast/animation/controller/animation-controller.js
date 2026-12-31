@@ -15,7 +15,7 @@ async function startAnimation(root, sceneFile, onEnd) {
   //             sceneFile is the loaded geometry, where the page has already asked for it
   //             onEnd runs once, when the last step has played out
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0, ended: false };
+  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0, waiting: false, ended: false };
   const player = buildPlayer(root, CHAPTERS, DURATION, {
     onPlay: togglePlay,
     onChapter: goToChapter,
@@ -27,6 +27,7 @@ async function startAnimation(root, sceneFile, onEnd) {
   refresh();
   try {
     stage = createStage(player.canvas, await (sceneFile || loadSceneFile(DATA_URL)), SUBUNIT_COLORS);
+    await stage.prepare(['protein', 'mcm']);
   } catch (error) {
     showMessage(player, `The 3D view could not start. ${error.message}`);
     return null;
@@ -39,6 +40,7 @@ async function startAnimation(root, sceneFile, onEnd) {
   new ResizeObserver(fitStage).observe(player.canvas);
   fitStage();
   watchDragging();
+  prepareRest();
   if (still) goToChapter(0);
   else playWhenSeen();
   return { seek: time => { state.playing = false; stillAt(time); }, pause: () => { if (state.playing) togglePlay(); } };
@@ -55,6 +57,14 @@ async function startAnimation(root, sceneFile, onEnd) {
 
   // === SUB-CONTROLLERS ===
 
+  async function prepareRest() {
+    // SUB-CONTROLLER: Compile what the later steps draw while the first ones play, in the order they need it
+    for (const names of [['nuts', 'pockets'], ['mcmResin', 'nutsResin']]) {
+      await stage.prepare(names);
+      if (state.waiting) refresh();
+    }
+  }
+
   function refresh() {
     // SUB-CONTROLLER: Bring the picture, caption and controls to the current time
     const chapter = chapterAt(state.time);
@@ -62,6 +72,9 @@ async function startAnimation(root, sceneFile, onEnd) {
     showTime(player, state.time, state.playing, state.time >= DURATION);
     if (!stage) return;
     const scene = sceneAt(state.time);
+    const waiting = !stage.isReady(scene);
+    if (waiting !== state.waiting) { state.waiting = waiting; showMessage(player, waiting ? 'Preparing this view' : ''); }
+    if (waiting) return;                         // prepareRest draws it when its programs are in
     const began = performance.now();
     showLabels(player, stage.draw(scene, state.turn), scene.labels, SUBUNIT_COLORS, scene.split);
     state.cost = performance.now() - began;
@@ -131,6 +144,7 @@ async function startAnimation(root, sceneFile, onEnd) {
 
     function advance(step) {
       // Hold at the end of each chapter long enough to read its caption, then go on
+      if (state.waiting) return;
       const end = CHAPTERS[state.chapter].end;
       if (state.hold > 0) {
         state.hold -= step;

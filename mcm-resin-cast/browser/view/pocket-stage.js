@@ -72,7 +72,20 @@ function createPocketStage(canvas, files, colors) {
   const pockets = [...collectPockets(), ...gapParts.filter(part => part.kind === 'pocket')];
   const byKey = new Map(pockets.map(part => [part.key, part]));
   const partners = collectPartners();
-  return { draw, resize, pick, faceOn, drawThumbnail };
+  const sample = createSample();
+  return { draw, resize, pick, faceOn, drawThumbnail, prepare };
+
+  async function prepare() {
+    // VIEW: Compile the one program both canvases use beside the page, which stays free to scroll (TERMINAL)
+    await Promise.all([renderer, thumbnails].map(one => one.compileAsync(sample, close)));
+  }
+
+  function createSample() {
+    // MODEL: One part's materials, kept so that the thumbnails' program outlives each thumbnail.
+    //        Without a lasting user it was discarded and compiled again for every card (TERMINAL)
+    const [depth, color] = chains[0].group.children;
+    return new THREE.Scene().add(...[depth, color].map(mesh => new THREE.Mesh(mesh.geometry, mesh.material.clone())));
+  }
 
   function draw({ view, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off }) {
     // SUB-CONTROLLER: The ring on the left, one pocket, one partner or the pockets of the gap on the right;

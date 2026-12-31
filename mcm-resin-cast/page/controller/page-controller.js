@@ -8,14 +8,19 @@ import { startAnimation } from '../../animation/controller/animation-controller.
 import { reportHeight } from '../../animation/view/host-view.js';
 import { findParts, openPart, closeOthers, bringUp, showPartFailure } from '../view/panel-view.js';
 
-function startPage() {
+const LATER = ['partners.bin.gz', 'states/pockets.bin.gz', 'states/surface.bin.gz', 'states/gap.bin.gz', 'states/gap_surface.bin.gz',
+  'states/details.json', 'states/gap.json', 'states/residues.bin.gz', 'states/fates.json'];   // what parts 2 and 3 read
+
+function startPage(sceneDownload) {
   // CONTROLLER: Start the animation, then wait for the reader to open the other parts
+  //             sceneDownload is the animation's file, which the page asks for before any script is in
   const parts = findParts();
-  const sceneFile = loadSceneFile(new URL('../../data/scene.bin.gz', import.meta.url));
+  const sceneFile = loadSceneFile(new URL('../../data/scene.bin.gz', import.meta.url), sceneDownload);
   const started = new Map();
   reportHeight();
   window.castAnimation = startAnimation(document.getElementById('animation'), sceneFile, () => moveOn('explore'));
   Object.values(parts).forEach(watchPart);
+  window.castAnimation.then(fetchAhead);
 
   // === SUB-CONTROLLERS ===
 
@@ -24,6 +29,16 @@ function startPage() {
     part.addEventListener('toggle', () => settle(part));
     part.querySelector('summary').addEventListener('click', () => { if (!part.open) bringUp(part, true); });   // about to open
     if (part.open) settle(part);
+  }
+
+  async function fetchAhead() {
+    // MODEL: Bring the files of parts 2 and 3 into the browser's cache while part 1 plays, one at a time
+    //        and behind everything else. Skipped where the reader has asked to save data (TERMINAL)
+    if (navigator.connection && navigator.connection.saveData) return;
+    for (const name of LATER) {
+      try { await (await fetch(new URL(`../../data/${name}`, import.meta.url), { cache: 'no-cache', priority: 'low' })).arrayBuffer(); }
+      catch { return; }                          // the part asks again when it opens
+    }
   }
 
   function settle(part) {

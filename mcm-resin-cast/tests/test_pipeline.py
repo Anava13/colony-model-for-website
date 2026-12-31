@@ -16,6 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
+from packing import CODED, decode_scene, encode_scene  # noqa: E402
 from shared import find_atoms_near, fit_rigid  # noqa: E402
 
 
@@ -38,6 +39,16 @@ class Loading(unittest.TestCase):
                 waiting += [path.parent / name for name in re.findall(r"(?:from|import\()\s*'(\.[^']+)'", path.read_text())]
         listed = re.findall(r"'([^']+\.js)'", (ROOT / "index.html").read_text().split("function listFiles")[1].split("];")[0])
         self.assertEqual({(ROOT / name).resolve() for name in listed}, found)
+
+
+    def test_the_recoded_3d_files_return_their_exact_bytes(self):
+        """The smaller form must hold the same surfaces to the last bit"""
+        for name in ("scene.bin.gz", "partners.bin.gz", "states/pockets.bin.gz", "states/gap.bin.gz"):
+            coded = gzip.decompress((ROOT / "data" / name).read_bytes())
+            plain = decode_scene(coded)
+            self.assertTrue(np.frombuffer(coded, "<u4", 1)[0] & CODED, name)
+            self.assertFalse(np.frombuffer(plain, "<u4", 1)[0] & CODED, name)
+            self.assertEqual(encode_scene(plain), coded, name)
 
 
 class SharedMath(unittest.TestCase):
@@ -86,7 +97,7 @@ class CommittedResults(unittest.TestCase):
 
     def read_scene(self):
         """MODEL: Header and raw bytes of the page's 3D file (TERMINAL)"""
-        content = gzip.decompress((ROOT / "data" / "scene.bin.gz").read_bytes())
+        content = decode_scene(gzip.decompress((ROOT / "data" / "scene.bin.gz").read_bytes()))
         length = int(np.frombuffer(content, "<u4", 1)[0])
         return json.loads(content[4:4 + length]), length, content
 

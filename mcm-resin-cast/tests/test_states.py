@@ -6,6 +6,7 @@
 import csv
 import gzip
 import json
+import sys
 import unittest
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -15,6 +16,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 STATES, RESULTS = ROOT / "data" / "states", ROOT / "results" / "states"
 ENTRIES = ("5BK4", "7P5Z", "3JC5")
+sys.path.insert(0, str(ROOT / "pipeline"))
+
+from packing import decode_scene  # noqa: E402
 
 
 def read_table(name):
@@ -86,7 +90,7 @@ class Casts(unittest.TestCase):
             if row["Home_Ring"] == "1":
                 peers = [one for one in listed.values() if one["subunit"] == int(name[1])]
                 self.assertEqual(int(row["Rank_On_Subunit"]), 1 + sum(one["volume"] > int(row["Volume_A3"]) for one in peers))
-        content = gzip.decompress((STATES / "gap.bin.gz").read_bytes())
+        content = decode_scene(gzip.decompress((STATES / "gap.bin.gz").read_bytes()))
         parts = json.loads(content[4:4 + int(np.frombuffer(content, "<u4", 1)[0])])["parts"]
         self.assertEqual([(part["kind"], part["entry"]) for part in parts],
                          [("gap", "5BK4")] + [("pocket", "5BK4")] * 4 + [("pocket", "7P5Z")] * 2 + [("gap", "7P5Z")])
@@ -287,7 +291,7 @@ class Stability(unittest.TestCase):
 class PageFiles(unittest.TestCase):
     def test_meshes_marks_and_details_agree(self):
         details = json.loads((STATES / "details.json").read_text())
-        content = gzip.decompress((STATES / "pockets.bin.gz").read_bytes())
+        content = decode_scene(gzip.decompress((STATES / "pockets.bin.gz").read_bytes()))
         length = int(np.frombuffer(content, "<u4", 1)[0])
         parts = json.loads(content[4:4 + length])["parts"]
         records = [(entry, row["subunit"], row["pocket"], row["ring"], row["volume"]) for entry in ENTRIES for row in details[entry]]

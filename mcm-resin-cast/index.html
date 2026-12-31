@@ -220,13 +220,15 @@
     // CONTROLLER: Bring every file to one version, then start the page.
     // A browser keeps files for ten minutes. After an update it could join old files to new ones,
     // and a part whose files disagree does not start. So each file is checked before any is used.
-    const files = listFiles();
-    if (await refreshPage()) return;
-    await refreshFiles(files);
+    // The checks run side by side, with the animation's data on its way at the same time.
+    const sceneDownload = fetch('data/scene.bin.gz', { cache: 'no-cache' });
+    sceneDownload.catch(() => {});                    // the animation reports a failed download
+    const [reloading] = await Promise.all([refreshPage(), refreshFiles(listFiles())]);
+    if (reloading) return;
     refreshStyles();
     try {
       const { startPage } = await import('./page/controller/page-controller.js');
-      startPage();
+      startPage(sceneDownload);
     } catch (error) {
       showFailure(error);
     }

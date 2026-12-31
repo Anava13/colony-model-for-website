@@ -1,8 +1,8 @@
 /* Animation view: draws one state of the scene on a canvas with three.js.
 
    createStage is the only entry point. It builds the GPU objects once and
-   returns draw(scene, turn) and resize(). draw reports where each subunit is
-   on the canvas, so the page can label it. It holds no timing or page state. */
+   returns draw(scene, turn), resize(), isReady(scene) and prepare(). draw reports where
+   each subunit is on the canvas, so the page can label it. It holds no timing or page state. */
 
 import * as THREE from '../../vendor/three.module.min.js';
 import { MESH_VERTEX, MESH_FRAGMENT, CAST_VERTEX, CAST_FRAGMENT } from './shaders.js';
@@ -25,7 +25,32 @@ function createStage(canvas, sceneFile, colors) {
   pockets.material.side = THREE.DoubleSide;
   const centers = collectCenters();
   const cast = createCast(closed, createNutMap());
-  return { draw, resize };
+  const programs = listPrograms();
+  return { draw, resize, isReady, prepare };
+
+  function isReady(scene) {
+    // MODEL: Whether every program one moment needs has been compiled (TERMINAL)
+    const needed = ['protein', scene.mcm.resin > 0 ? 'mcmResin' : 'mcm'];
+    if (scene.core > -116) needed.push('pockets');
+    if (scene.nuts.object > 0 || scene.nuts.resin > 0) needed.push(scene.nuts.resin > 0 ? 'nutsResin' : 'nuts');
+    return needed.every(name => programs[name].ready);
+  }
+
+  async function prepare(names) {
+    // VIEW: Compile some programs beside the page, which stays free to draw and scroll (TERMINAL)
+    await Promise.all(names.map(async name => {
+      await renderer.compileAsync(programs[name].scene, camera);
+      programs[name].ready = true;
+    }));
+  }
+
+  function listPrograms() {
+    // MODEL: Every program with a scene that uses it. The resin's take seconds on Direct3D, so
+    //        the page starts on the short ones (TERMINAL)
+    const casts = Object.fromEntries(Object.entries(cast.materials).map(([name, material]) =>
+      [name, { scene: new THREE.Scene().add(new THREE.Mesh(cast.mesh.geometry, material)), ready: false }]));
+    return { protein: { scene: protein.scene, ready: false }, pockets: { scene: pockets.scene, ready: false }, ...casts };
+  }
 
   function draw(scene, turn) {
     // SUB-CONTROLLER: MCM fills the canvas, or the right half once the castle nuts share it
@@ -79,10 +104,10 @@ function createStage(canvas, sceneFile, colors) {
 
     function drawCast(panel, state, showsProtein) {
       // VIEW: Resin, castle nuts and glass in one panel, with the solid layers behind them (TERMINAL)
-      const u = cast.material.uniforms;
+      const u = cast.uniforms;
+      cast.mesh.material = cast.materials[(showsProtein ? 'mcm' : 'nuts') + (state.resin > 0 ? 'Resin' : '')];
       u.uUnproject.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
       u.uEye.value.copy(camera.position);
-      u.uShowsProtein.value = showsProtein;
       u.uScale.value.set(panel.width / canvasSize.width, 1);
       u.uNut.value = showsProtein ? 0 : state.object;
       u.uProtein.value = showsProtein ? state.object : 0;
@@ -261,23 +286,24 @@ function createStage(canvas, sceneFile, colors) {
   }
 
   function createCast(closedMap, nutMap) {
-    // MODEL: The full-screen pass that marches through the resin (TERMINAL)
+    // MODEL: The full-screen pass that marches through the resin, one program per picture with and without it (TERMINAL)
     const uniforms = {
       ...closedMap, uUnproject: { value: new THREE.Matrix4() }, uEye: { value: new THREE.Vector3() },
       uProteinColor: { value: protein.target.texture }, uProteinDepth: { value: protein.target.depthTexture },
       uPocketColor: { value: pockets.target.texture }, uPocketDepth: { value: pockets.target.depthTexture },
-      uShowsProtein: { value: false }, uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: 1.25 * Math.PI }, uNutTrim: { value: nutMap },
+      uScale: { value: new THREE.Vector2(1, 1) }, uCutTurn: { value: 1.25 * Math.PI }, uNutTrim: { value: nutMap },
       uTints: { value: [2, 6, 4, 7, 3, 5].map(subunit => new THREE.Color(colors[subunit])) }, uBall: { value: new THREE.Vector4() }
     };
     ['uNut', 'uProtein', 'uGhost', 'uResin', 'uGlass', 'uLevel', 'uFloor', 'uRadius', 'uStream', 'uCut', 'uSpread',
       'uSectors', 'uPockets', 'uCore', 'uWall', 'uTrim', 'uBallShow'].forEach(name => { uniforms[name] = { value: 0 }; });
-    const material = new THREE.ShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: CAST_VERTEX, fragmentShader: CAST_FRAGMENT,
-      uniforms, depthTest: false, depthWrite: false
-    });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    const materials = Object.fromEntries([['nuts', 0, 0], ['mcm', 1, 0], ['nutsResin', 0, 1], ['mcmResin', 1, 1]].map(([name, PICTURE, RESIN]) =>
+      [name, new THREE.ShaderMaterial({
+        glslVersion: THREE.GLSL3, vertexShader: CAST_VERTEX, fragmentShader: CAST_FRAGMENT, defines: { PICTURE, RESIN },
+        uniforms, depthTest: false, depthWrite: false
+      })]));
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), materials.mcm);
     mesh.frustumCulled = false;
-    return { scene: new THREE.Scene().add(mesh), material };
+    return { scene: new THREE.Scene().add(mesh), mesh, materials, uniforms };
   }
 }
 

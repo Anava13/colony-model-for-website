@@ -82,6 +82,7 @@ results/partner_check.csv         pocket overlaps next to the contacts in each p
 results/pocket_residues.csv       the residues lining each pocket, with the voxels each one faces
 results/pocket_chemistry.csv      each pocket's lining as shares of four amino acid classes
 results/chemistry_compare.csv     occupied pockets against the rest
+pipeline/packing.py               exact recoding of the 3D files, which makes the downloads smaller
 tests/test_pipeline.py            tests of the fitting code and the result tables
 tests/test_states.py              tests of the pockets of each state and their matching
 index.html, cast.css              the page, in five collapsible parts with one open at a time
@@ -216,6 +217,17 @@ The captions, timing and colors are in `animation/model/chapters.js`. The page
 draws the pockets on a 1 A grid and the cast on a 2 A grid. Resin, channel and pockets
 all come from `cast_states.py`, the one rule used for every structure. The castle nuts are
 trimmed by the same rolling ball.
+
+### How the page loads
+
+- The file check, the script downloads and `scene.bin.gz` run side by side.
+- The resin is drawn by one of four small programs (`defines` in `stage-view.js`). As a single
+  program, Direct3D took 12 to 23 seconds to compile it, with the page frozen meanwhile. The first
+  step waits for the shortest one, and `prepareRest` compiles the others while it plays. A step
+  opened before its program is in shows a message until it is.
+- The files of parts 2 and 3 are fetched into the browser's cache once part 1 is running, unless
+  the reader has asked to save data. A new data file for those parts goes in `LATER` in
+  `page-controller.js`.
 
 ## Embedding in the Showit site
 

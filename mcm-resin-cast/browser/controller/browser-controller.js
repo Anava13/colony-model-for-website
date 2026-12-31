@@ -65,6 +65,7 @@ async function startBrowser(root, sceneFile, onLastStep, onCompare) {
       loadCatalog(DATA('states/details.json'), DATA('states/gap.json'))]);
     catalog = rows;
     stage = createPocketStage(page.canvas, { scene, partners, pockets: pocketFile, marks, gap: gapFile, gapMarks }, SUBUNIT_COLORS);
+    await stage.prepare();
   } catch (error) {
     showMessage(page, `The 3D view could not start. ${error.message}`);
     return;

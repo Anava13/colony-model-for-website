@@ -47,7 +47,12 @@ function createCompareStage(canvas, files, unclaimed) {
   const middle = new THREE.Vector3(0, chains.filter(chain => chain.entry === '5BK4')
     .reduce((sum, chain, i, all) => sum + chain.center.y / all.length, 0), 0);
   let shown = null;
-  return { show, draw, resize, faceOn };
+  return { show, draw, resize, faceOn, prepare };
+
+  async function prepare() {
+    // VIEW: Compile the program every part uses beside the page, which stays free to scroll (TERMINAL)
+    await renderer.compileAsync(chains[0].group, close, scene);
+  }
 
   function show(entries, group, paint) {
     // SUB-CONTROLLER: Color and place the parts of one group, which draw then turns

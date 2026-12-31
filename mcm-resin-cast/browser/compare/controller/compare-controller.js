@@ -30,6 +30,7 @@ async function startCompare(root, sceneFile) {
     fates = groups;
     noise = compareNoise(fates);
     stage = createCompareStage(page.canvas, { scene, partners, pockets, residues }, UNCLAIMED);
+    await stage.prepare();
   } catch (error) {
     showCompareMessage(page, `The comparison could not start. ${error.message}`);
     return;

@@ -10,6 +10,7 @@ import numpy as np
 from scipy import ndimage
 from skimage.measure import marching_cubes
 
+from packing import encode_scene
 from shared import CENTER
 
 ATOM_RADIUS = 2.5        # Angstroms, atom center to protein surface
@@ -49,7 +50,7 @@ def mesh_field(field, corner, level, triangles):
 
 
 def pack_scene(parts, maps=None, extra=None):
-    """MODEL: JSON header, then positions, indices and, if given, byte maps with their placement (TERMINAL)
+    """MODEL: JSON header, then positions, indices and, if given, byte maps with their placement
 
     maps is {name: (cells in x, y, z order, step, origin)}; extra goes into the header as it is.
     """
@@ -64,5 +65,5 @@ def pack_scene(parts, maps=None, extra=None):
         cells += field.transpose(2, 1, 0).tobytes()
     text = json.dumps(header, separators=(",", ":")).encode()
     text += b" " * (-(4 + len(text)) % 4)
-    return b"".join([np.array([len(text)], "<u4").tobytes(), text,
-                     np.vstack(points).tobytes(), np.vstack(faces).tobytes(), cells])
+    return encode_scene(b"".join([np.array([len(text)], "<u4").tobytes(), text,
+                                  np.vstack(points).tobytes(), np.vstack(faces).tobytes(), cells]))
