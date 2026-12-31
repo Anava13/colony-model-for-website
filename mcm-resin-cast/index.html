@@ -42,6 +42,8 @@
 </main>
 <script type="module">
   import { startAnimation } from './animation/controller/animation-controller.js';
+  import { reportHeight } from './animation/view/host-view.js';
+  reportHeight();
   window.castAnimation = startAnimation(document.getElementById('animation'));
 </script>
 </body>

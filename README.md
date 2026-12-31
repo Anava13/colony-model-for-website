@@ -18,6 +18,9 @@ checks that they still do.
 Live page (after GitHub Pages is on): `https://anava13.github.io/colony-model-for-website/`
 Open the explorer directly: add `#explorer` to the address.
 
+The `mcm-resin-cast/` folder holds a second, separate lesson, on the surface of
+the Mcm2-7 double hexamer. It shares this site's styles and has its own README.
+
 ## How the code is organized
 
 Modules come first; inside each, files are split into model (data and

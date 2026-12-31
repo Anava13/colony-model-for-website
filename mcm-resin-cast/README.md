@@ -89,6 +89,29 @@ draws the pockets on a 1 A grid and the cast on a 2 A grid. Its channel was
 recomputed as the space inside the cylinder that is neither protein nor
 external cast.
 
+## Embedding in the Showit site
+
+Live page: `https://anava13.github.io/colony-model-for-website/mcm-resin-cast/`
+
+Add an Embed Code element with:
+
+```html
+<style>.shwt-element-content:has(>.mrc){width:100%!important}.mrc{background:#fff;width:100%}.mrc iframe{display:block;width:100%;height:1460px;border:0}@media(max-width:767px){.mrc{width:100vw;margin-left:calc(50% - 50vw)}.mrc iframe{height:2540px}}</style>
+<div class="mrc"><iframe title="MCM Resin Cast" src="https://anava13.github.io/colony-model-for-website/mcm-resin-cast/"></iframe></div>
+<script>(function(){
+var a=document.querySelector('.mrc'),f=a&&a.querySelector('iframe');if(!f)return;
+var c=a.closest('.shwt-canvas,.sib');
+function fit(){if(!c)return;var h=a.offsetHeight;if(!h)return;for(var x=a.parentElement;x;x=x.parentElement){x.style.setProperty('height',h+'px','important');if(x===c)break}}
+window.addEventListener('message',function(e){if(e.source!==f.contentWindow)return;var d=e.data;
+ if(d&&d.type==='mcm-resin-cast:height'&&d.height>0){f.style.height=d.height+'px';fit()}});
+window.addEventListener('load',fit);window.addEventListener('resize',fit);setTimeout(fit,1500);
+})();</script>
+```
+
+The page posts `mcm-resin-cast:height` whenever its content height changes, and
+the script sizes the frame and the Showit containers around it to match.
+Without the script, the frame keeps its fixed height and scrolls inside.
+
 ## Results
 
 Three structures (3JC5, 7P5Z and 5XF8) show MCM with partner proteins bound.
