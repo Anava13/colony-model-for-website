@@ -27,8 +27,9 @@ async function loadMarks(url) {
 const SUBUNITS = [2, 3, 4, 5, 6, 7].map(subunit => ({ subunit }));
 const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
 
-async function startBrowser(root) {
+async function startBrowser(root, sceneFile) {
   // CONTROLLER: Build the page, load the data, then follow the reader
+  //             sceneFile is the ring geometry the lesson above has already loaded
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { view: 'pocket', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit',
@@ -48,7 +49,7 @@ async function startBrowser(root) {
   showStep(page, GUIDE, 0);
   try {
     const [scene, partners, pocketFile, marks, rows] = await Promise.all([
-      loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')),
+      sceneFile || loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')),
       loadSceneFile(DATA('states/pockets.bin.gz')), loadMarks(DATA('states/surface.bin.gz')),
       loadCatalog(DATA('states/details.json'))]);
     catalog = rows;

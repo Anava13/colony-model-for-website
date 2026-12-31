@@ -5,50 +5,71 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCM Resin Cast | Alejandro Navarro</title>
 <link rel="icon" href="data:,">
-<meta name="description" content="What the MCM double hexamer does, and how its surface was mapped by filling the space around it, shown beside two castle nuts in resin.">
+<meta name="description" content="How the surface of the yeast MCM double hexamer was mapped by filling the space around it, shown beside two castle nuts in resin, then cast again on three structures and browsed pocket by pocket.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="../styles/site.css">
 <link rel="stylesheet" href="../styles/lesson.css">
 <link rel="stylesheet" href="cast.css">
+<link rel="stylesheet" href="browser/browser.css">
 </head>
 <body>
 <header class="tool-header">
   <div class="wrap">
     <h1>MCM Resin Cast</h1>
     <nav aria-label="Related pages">
-      <a href="https://alejandronavarrogenetics.showit.site/mcm-pocket-browser" target="_top">Pocket browser</a>
       <a href="https://alejandronavarrogenetics.showit.site/science-models" target="_top">Science Models</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
   <p class="cast-lede">Two proteins often bind where the surface of one fits the surface of the other. This lesson maps the hollows on a protein complex called MCM, to narrow down where a partner called CST could bind. All of the proteins here are from budding yeast, <i>Saccharomyces cerevisiae</i>.</p>
+  <p class="cast-lede cast-sense">Two things are called a pocket here. One is a lump of the cast: a piece of the space beside the protein that this method cuts out and measures. The other is what a biologist means by a binding pocket, a place where a partner protein sits. Everything measured on this page is the first kind. Where a partner is drawn inside one, its position comes from a structure of the two solved together.</p>
   <div id="animation"></div>
+  <section class="pocket-act">
+    <h2>The same surface, cast again</h2>
+    <p class="prose">The eight steps above cut the resin into six wedges, one for each subunit, and counted 475 pockets. Two things in that cast are choices and not features of the protein. The cast stops 54 Å from the central axis, which sets the outer face of every pocket, and the wedge boundaries set where one pocket ends and the next begins.</p>
+    <p class="prose">Casting the same surface again answers both. The resin now ends where a 15 Å sphere rolled over the protein stops, so the boundary follows the protein and not a cylinder, and the resin divides where it narrows, so a pocket ends where the space itself pinches. One rule runs on three structures of the ring, and pockets are matched between them by the amino acids lining them, because a residue keeps its number while the protein moves. The same pocket can then be followed from the licensed double hexamer, through the form with the kinase DDK bound, to the activated helicase.</p>
+    <p class="prose">The pockets below are that second cast, so they are numbered differently from the 475 above. Six short steps explain how to read one, and the last opens the full set.</p>
+    <div id="browser"></div>
+  </section>
   <section class="cast-notes">
     <div>
       <h2>Where the shapes come from</h2>
-      <p class="prose">The protein surface, the cast, and the pockets were computed from PDB entry 5BK4, a structure of the yeast proteins. The pockets are drawn on a 1 Å grid and the cast on a 2 Å grid. The castle nuts are a drawing, scaled to the size of the double hexamer.</p>
-      <p class="prose">The pockets cover one ring, out to 54 Å from the central axis. About a third of that ring’s atoms lie outside the trimmed cylinder, so the hollows around those atoms are missing from the map.</p>
-      <p class="prose">The channel is redrawn here as the space that the outer cast leaves open inside the rings. The original cast also ran into gaps between atoms that are too narrow for a water molecule. Those gaps are drawn closed in the cast, but they are still counted in the pockets.</p>
+      <p class="prose">The animation is PDB entry 5BK4, a structure of the yeast proteins. Its surface, the cast and the 475 pockets are drawn on a 1 Å grid, the cast on a 2 Å grid, and the castle nuts are a drawing scaled to the size of the double hexamer. That cast covers one ring out to 54 Å from the central axis, so about a third of the ring&rsquo;s atoms lie outside it and the hollows around them are missing. The channel is redrawn as the space the outer cast leaves open inside the rings.</p>
+      <p class="prose">The second cast runs on three structures: 5BK4, the closed double hexamer, which gives 165 pockets; 7P5Z, the same double hexamer with DDK bound, which gives 150, that is 147 on its first ring and the three on the second ring that Dbf4 reaches; and 3JC5, the activated helicase, which gives 172. The resin is the space a 1.4 Å water molecule can cover coming in from outside, with every protein atom a sphere of 1.7 Å, and it ends where a 15 Å sphere rolled over the protein stops. A water molecule is about 3 Å across, so that rolling sphere is the size of a small protein domain. The radius is still a choice: at 15 Å the resin comes within 2 Å of 81% of the Cdc45 atoms that touch MCM, against 61% at 8 Å.</p>
+      <p class="prose">Pockets are matched between structures by the residues lining them. Between the two closed structures 71% are each other&rsquo;s best match, and 65% between 5BK4 and 3JC5. 5BK4 and 7P5Z are the same closed double hexamer solved twice, so the difference between their pockets is the error of the method, and 95% of pockets stay within 1.57-fold. Carrying a pocket&rsquo;s lining into another structure and measuring the resin that faces the same residues gives a median change of 1.12-fold either way, and no pocket disappears. Pockets divide and join about as often between the two closed structures as between a closed one and the helicase, 52 groups against 57, so a division is not evidence of a change of state.</p>
+      <p class="prose">Each partner is drawn on the ring it was solved with: Cdc45, PSF1, PSF2 and PSF3 on 3JC5, and Cdc7 and Dbf4 on 7P5Z. An atom counts as inside a pocket when it lies within 2 Å of that pocket&rsquo;s resin. 7P5Z holds one copy of DDK, bound across the interface between the rings, and the double hexamer is symmetric about that interface, so an equivalent site lies on the opposite pair of subunits. Nothing here says that only one copy of a partner binds. Cdt1 is left out: its structure, 5XF8, carries about five atoms per residue and no side chains, and removing the side chains from 5BK4 alone loses more pockets than the change of state does.</p>
     </div>
     <div>
-      <h2>What came next</h2>
-      <p class="prose">Each pocket on this page has a shape, a position and a subunit, and no chemistry. Naming the amino acids that line a pocket and grouping them by charge and polarity gives it one, and the pockets that a known partner sits in can then be set against the rest, to ask whether a pocket at an interface looks different. No measure separates them. The 19 pockets that hold partner atoms are few, so a modest difference would go undetected, and what the comparison rules out is ranking pockets by a chemical profile strong enough to see at that number.</p>
-      <p class="prose">Two limits of this cast reach into that answer. It stops 54 Å from the axis, which sets the outer face of every pocket and where one pocket ends and the next begins, and it comes from one structure, the closed double hexamer, while Cdc45 and GINS were solved on the activated helicase and had to be carried across. Casting each structure out to where a 15 Å sphere stops rolling, dividing the resin at its narrowings and cutting no wedges, and matching pockets between structures by the residues lining them answers both. That division is not the one used here, so the two sets of pockets are numbered differently.</p>
-      <p class="prose">Pockets mostly survive the change of state. Carried into the activated helicase, the resin facing a pocket’s lining changes by a median 1.12-fold, the same as between two separate solutions of the closed ring, and no pocket disappears. Nine pockets change by more than that error, and the cutoff lets through about one unchanged pocket in twenty, so some of the nine are marked by chance. The <a href="https://alejandronavarrogenetics.showit.site/mcm-pocket-browser" target="_top">pocket browser</a> holds all three casts, with each partner on the ring it was solved with.</p>
-      <p class="prose">The two-hybrid result has its own limit. The test runs inside yeast cells, which have their own copies of these proteins, so a third protein could hold CST and MCM together without the two touching.</p>
-      <p class="prose">A pocket is still a place, not a binding site. Proteins change shape when they bind, so fitting CST into a pocket like a puzzle piece would be weak evidence that it binds there. Testing such a prediction would take docking that lets both proteins move, then binding measurements on versions of MCM with the pocket’s residues changed.</p>
+      <h2>How far this goes</h2>
+      <p class="prose">A pocket here is a place, not a binding site. The pockets were separated by shape alone. A pocket with no partner in it has not been tested for binding, and a pocket with a partner in it may contribute little to holding that partner on.</p>
+      <p class="prose">Each structure is one still picture, and three of them are three still pictures and not a path between them. A difference between two states is also a difference between two reconstructions, and there is one structure of the helicase here, at 4.7 Å. Nine pockets change by more than the method&rsquo;s own error, and that cutoff lets through about one unchanged pocket in twenty, so some of the nine are marked by chance.</p>
+      <p class="prose">Naming the amino acids that line a pocket gives it a chemistry, and the pockets a known partner sits in can then be set against the rest. No measure separates them. Counting each partner in its own structure, 19 pockets hold partner atoms, and their lining matches the other 443 on every measure, with every p value above 0.1 before correction. Nineteen pockets is a small set, so a modest difference would go undetected, and what this rules out is ranking pockets by a chemical profile strong enough to see at that number. The first cast put the same partners in 41 partner and pocket pairs, falling in 39 pockets, and came closest on hydrophobic lining at p 0.037 and basic lining at p 0.054, neither of which survived correction for five tests, and neither appears in these casts.</p>
+      <p class="prose">The two-hybrid result that started this has its own limit. The test runs inside yeast cells, which carry their own copies of these proteins, so a third protein could hold CST and MCM together without the two touching, and the result names a subunit and not a place on it. Fitting CST into a pocket like a puzzle piece would be weak evidence, since proteins change shape when they bind. Testing such a prediction would take docking that lets both proteins move, then binding measurements on versions of MCM with the pocket&rsquo;s residues changed.</p>
     </div>
-    <p class="cast-sources">Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. The two-hybrid screen is my own work, in Chapter 6 of my dissertation: Navarro A. <a href="https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf" target="_blank" rel="noopener">QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins</a>. PhD dissertation, University of California, Riverside, 2026.</p>
+    <p class="cast-sources">This grew out of my dissertation work: Navarro A. <a href="https://anava13.github.io/Resume/Alejandro-Navarro-Dissertation.pdf" target="_blank" rel="noopener">QuantaColony: Quantitative Analysis of Microbial Colonies and Studies of CST Function at Replication Origins</a>. PhD dissertation, University of California, Riverside, 2026; the two-hybrid screen is Chapter 6. Structure of the double hexamer on DNA: <a href="https://doi.org/10.1073/pnas.1712537114" target="_blank" rel="noopener">Noguchi et al. 2017</a>. Loading of two Mcm2-7 rings at an origin: <a href="https://doi.org/10.1073/pnas.0911500106" target="_blank" rel="noopener">Evrin et al. 2009</a>. Structures in the Protein Data Bank: <a href="https://www.rcsb.org/structure/5BK4" target="_blank" rel="noopener">5BK4</a>, <a href="https://www.rcsb.org/structure/7P5Z" target="_blank" rel="noopener">7P5Z</a>, <a href="https://www.rcsb.org/structure/3JC5" target="_blank" rel="noopener">3JC5</a> and <a href="https://www.rcsb.org/structure/5XF8" target="_blank" rel="noopener">5XF8</a>.</p>
   </section>
 </main>
 <script type="module">
   import { startAnimation } from './animation/controller/animation-controller.js';
+  import { loadSceneFile } from './animation/model/scene-file.js';
   import { reportHeight } from './animation/view/host-view.js';
   reportHeight();
-  window.castAnimation = startAnimation(document.getElementById('animation'));
+  const sceneFile = loadSceneFile(new URL('./data/scene.bin.gz', import.meta.url));
+  window.castAnimation = startAnimation(document.getElementById('animation'), sceneFile);
+  const act = document.getElementById('browser');
+  window.castAnimation.then(() => {        // the lesson has its geometry; the pockets can have the line now
+    const watcher = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      watcher.disconnect();
+      import('./browser/controller/browser-controller.js').then(module => {
+        window.pocketBrowser = module.startBrowser(act, sceneFile);
+      });
+    }, { rootMargin: '600px' });
+    watcher.observe(act);
+  });
 </script>
 </body>
 </html>

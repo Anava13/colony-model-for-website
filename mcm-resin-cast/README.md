@@ -77,7 +77,7 @@ tests/test_states.py              tests of the pockets of each state and their m
 index.html, cast.css              the page
 preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
-pockets/                          the pocket browser: all 475 pockets one at a time, same code layout
+browser/                          the pocket act of the lesson: one pocket at a time, same code layout
 vendor/                           three.js 0.170.0 (MIT license)
 ```
 
@@ -108,13 +108,13 @@ fast-simplification and the external cast (`mcm_external_mold_spheres.mrc`,
 python pipeline/build_scene.py --structure <folder>/5bk4.cif --mold <cast.mrc> --pockets data/pockets.npz --out data/scene.bin.gz
 ```
 
-The pocket browser at `/mcm-resin-cast/pockets/` adds two small files, built with:
+The pocket act, further down the same page, adds two small files, built with:
 
 ```
 python pipeline/build_browser.py --pockets data/pockets.npz --structures <folder> --intersections results/pocket_intersections.csv --out data
 ```
 
-Its guide names pockets by number in `pockets/model/guide.js`, so a new segmentation
+Its guide names pockets by number in `browser/model/guide.js`, so a new segmentation
 needs new guide text. The residue tables and the comparison come from:
 
 ```

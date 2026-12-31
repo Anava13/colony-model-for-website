@@ -10,8 +10,9 @@ import { buildPlayer, showChapter, showTime, showLabels, showMessage } from '../
 const DATA_URL = new URL('../../data/scene.bin.gz', import.meta.url);
 const SETTLE = 0.05;             // seconds before a chapter's end where it comes to rest
 
-async function startAnimation(root) {
+async function startAnimation(root, sceneFile) {
   // CONTROLLER: Build the player, load the stage, then wire up the reader's controls
+  //             sceneFile is the loaded geometry, where the page has already asked for it
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0 };
   const player = buildPlayer(root, CHAPTERS, DURATION, {
@@ -24,7 +25,7 @@ async function startAnimation(root) {
   let stage = null;
   refresh();
   try {
-    stage = createStage(player.canvas, await loadSceneFile(DATA_URL), SUBUNIT_COLORS, WEDGES);
+    stage = createStage(player.canvas, await (sceneFile || loadSceneFile(DATA_URL)), SUBUNIT_COLORS, WEDGES);
   } catch (error) {
     showMessage(player, `The 3D view could not start. ${error.message}`);
     return null;

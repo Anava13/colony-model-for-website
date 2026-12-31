@@ -171,34 +171,34 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual({entry: len(ids) for entry, ids in marked.items()}, {"5BK4": 5, "3JC5": 5})
         together = set(marked["5BK4"]) | set(marked["3JC5"])
         self.assertEqual(len(together), 9)
-        self.assertIn("Nine pockets change by more than that error", (ROOT / "index.html").read_text())
+        self.assertIn("Nine pockets change by more than the method", (ROOT / "index.html").read_text())
         self.assertIn("nine in all because M5-018 is on both lists",
-                      (ROOT / "pockets" / "view" / "browser-view.js").read_text())
-        self.assertIn("eight other pockets move that far", (ROOT / "pockets" / "model" / "guide.js").read_text())
+                      (ROOT / "browser" / "view" / "browser-view.js").read_text())
+        self.assertIn("eight other pockets move that far", (ROOT / "browser" / "model" / "guide.js").read_text())
 
     def test_pages_say_how_often_an_unchanged_pocket_is_marked(self):
         """The 1.57-fold cutoff is the 95th percentile, so one unchanged pocket in twenty passes it."""
         compared = len(json.loads((ROOT / "data" / "states" / "details.json").read_text())["7P5Z"])
         self.assertEqual(compared, 150)
         for text in ((ROOT / "index.html").read_text(),
-                     (ROOT / "pockets" / "view" / "browser-view.js").read_text(),
-                     (ROOT / "pockets" / "model" / "guide.js").read_text()):
+                     (ROOT / "browser" / "view" / "browser-view.js").read_text(),
+                     (ROOT / "browser" / "model" / "guide.js").read_text()):
             self.assertIn("one unchanged pocket in twenty", text)
         self.assertIn("about seven of the 150 compared",
-                      (ROOT / "pockets" / "view" / "browser-view.js").read_text())
+                      (ROOT / "browser" / "view" / "browser-view.js").read_text())
 
     def test_page_text_matches_the_state_counts(self):
         details = self.states()
-        page = (ROOT / "pockets" / "index.html").read_text()
+        page = (ROOT / "index.html").read_text()
         for entry, count in (("5BK4", 165), ("7P5Z", 150), ("3JC5", 172)):
             self.assertEqual(len(details[entry]), count)
-            self.assertIn(f"{count} ", page)
+            self.assertRegex(page, rf"\b{count}\b")
         self.assertEqual(details["method"]["error_factor"], 1.57)
         self.assertIn("1.57-fold", page)
 
     def test_page_chemistry_matches_the_state_comparison(self):
         rows = read_table("states/state_chemistry_compare.csv")
-        page = (ROOT / "pockets" / "index.html").read_text()
+        page = (ROOT / "index.html").read_text()
         self.assertEqual({int(row["Occupied_Pockets"]) for row in rows}, {19})
         self.assertEqual({int(row["Other_Pockets"]) for row in rows}, {443})
         self.assertTrue(all(float(row["P_Value"]) > 0.1 for row in rows))
