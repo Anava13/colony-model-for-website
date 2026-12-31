@@ -4,11 +4,11 @@
 
 const CHAPTERS = [
   { start: 0, end: 8, label: 'MCM', title: 'MCM opens DNA so that it can be copied',
-    text: 'Mcm2-7 is the core of the helicase, the machine that separates the two strands of DNA at a replication origin. Before a cell copies its DNA, two rings of Mcm2-7 load onto each origin and join end to end. This double hexamer stays inactive until other proteins bind it.' },
+    text: 'Mcm2-7 is the core of the helicase, the machine that separates the two strands of DNA at a replication origin. Before a yeast cell copies its DNA, two rings of Mcm2-7 load onto each origin and join end to end. This double hexamer stays inactive until other proteins bind it.' },
   { start: 8, end: 16, label: 'Surfaces', title: 'MCM has an inner surface and an outer surface',
     text: 'Each ring has one copy of Mcm2 through Mcm7 around a central channel. DNA runs through the channel, so the inner surface faces DNA and the outer surface faces the other proteins in the cell. The two surfaces were mapped separately.' },
   { start: 16, end: 25, label: 'Question', title: 'CST interacts with MCM, but where?',
-    text: 'CST is a complex of three proteins that works at telomeres. In a yeast two-hybrid screen, its subunits interacted with Mcm2 and Mcm5, shown in color. The screen names the subunits but not the part of each one that CST touches. Proteins often meet where a bulge on one surface fits a hollow in the other, so a map of the hollows on MCM would narrow the search.' },
+    text: 'CST is a complex of three proteins that works at telomeres. In a two-hybrid screen of the yeast proteins, done for my dissertation, its subunits interacted with Mcm2 and Mcm5, shown in color. The screen names the subunits but not the part of each one that CST touches. Proteins often meet where a bulge on one surface fits a hollow in the other, so a map of the hollows on MCM would narrow the search.' },
   { start: 25, end: 37, label: 'Castle nuts', title: 'How do you measure a hollow?',
     why: 'A protein structure lists the position of every atom. A hollow is a place with no atoms, so its shape is not in the list.',
     text: 'Two castle nuts have the same problem in a simpler form. Like MCM, they are six-sided rings stacked around a hole, with notches in the outside. A ruler can\u2019t follow the thread in the hole or the back of a notch. Resin can: poured into a hollow, it hardens into a solid copy of that hollow, which can be measured.' },
