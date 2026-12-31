@@ -145,5 +145,43 @@ class CommittedResults(unittest.TestCase):
             self.assertGreater(float(row["Holm_P_Value"]), 0.05, row["Measure"])
 
 
+class BrowserPages(unittest.TestCase):
+    """The numbers written into the browser's text, against the tables they came from."""
+
+    def states(self):
+        """MODEL: The per-state pocket records the browser reads (TERMINAL)"""
+        return json.loads((ROOT / "data" / "states" / "details.json").read_text())
+
+    def test_guide_numbers_match_the_state_details(self):
+        details = self.states()
+        by_id = {(entry, row["id"], row["ring"]): row for entry in ("5BK4", "7P5Z", "3JC5")
+                 for row in details[entry]}
+        self.assertEqual(max(details["5BK4"], key=lambda row: row["volume"])["id"], "M3-001")
+        self.assertEqual(by_id["5BK4", "M3-001", 1]["volume"], 23071)
+        self.assertEqual(by_id["7P5Z", "M4-001", 1]["partners"]["Cdc7"], 17)
+        self.assertEqual(by_id["7P5Z", "M2-010", 2]["partners"]["Dbf4"], 19)
+        self.assertEqual(by_id["3JC5", "M2-005", 1]["partners"]["Cdc45"], 121)
+        fate = by_id["5BK4", "M5-018", 1]["states"]["3JC5"]
+        self.assertEqual((fate["kept"], fate["relation"], fate["changed"]), (1.66, "divided", "beyond error"))
+
+    def test_page_text_matches_the_state_counts(self):
+        details = self.states()
+        page = (ROOT / "pockets" / "index.html").read_text()
+        for entry, count in (("5BK4", 165), ("7P5Z", 150), ("3JC5", 172)):
+            self.assertEqual(len(details[entry]), count)
+            self.assertIn(f"{count} ", page)
+        self.assertEqual(details["method"]["error_factor"], 1.57)
+        self.assertIn("1.57-fold", page)
+
+    def test_page_chemistry_matches_the_state_comparison(self):
+        rows = read_table("states/state_chemistry_compare.csv")
+        page = (ROOT / "pockets" / "index.html").read_text()
+        self.assertEqual({int(row["Occupied_Pockets"]) for row in rows}, {19})
+        self.assertEqual({int(row["Other_Pockets"]) for row in rows}, {443})
+        self.assertTrue(all(float(row["P_Value"]) > 0.1 for row in rows))
+        self.assertIn("19 pockets hold partner atoms", page)
+        self.assertIn("other 443", page)
+
+
 if __name__ == "__main__":
     unittest.main()

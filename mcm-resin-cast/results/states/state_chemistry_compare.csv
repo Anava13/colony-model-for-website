@@ -1,0 +1,6 @@
+Measure,Occupied_Pockets,Other_Pockets,Occupied_Median_Percent,Other_Median_Percent,Common_Language_Effect,P_Value,Holm_P_Value,Size_Matched_Pockets,Size_Matched_Other_Median_Percent,Size_Matched_P_Value
+hydrophobic,19,443,32.1,32.5,0.528,0.683,1.0,320,34.2,0.94
+polar,19,443,30.2,25.2,0.606,0.118,0.59,320,25.2,0.107
+acidic,19,443,13.0,17.4,0.41,0.183,0.732,320,17.3,0.223
+basic,19,443,20.7,22.4,0.436,0.345,1.0,320,22.0,0.472
+aromatic,19,443,8.8,8.0,0.545,0.502,1.0,320,8.7,0.807

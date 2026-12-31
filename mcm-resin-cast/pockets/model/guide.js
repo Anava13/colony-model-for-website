@@ -1,18 +1,28 @@
-/* Browser model: the guided steps. Each one shows a pocket, with a partner where it names one. */
+/* Browser model: the guided steps. Each one names a pocket by its persistent ID, the
+   structure to show it from, and a partner where it has one. */
 
 const GUIDE = [
-  { label: 'A pocket', subunit: 2, pocket: 1, partner: null, title: 'A pocket is the space inside a hollow',
-    text: 'The solid shape is Mcm2 pocket 1, the largest of the 475. It is the resin that filled one hollow of the ring, so a dent on its inner side matches a bulge on the protein. Its flat outer side is where the resin was trimmed. The left picture shows where the pocket sits, and the right picture shows it larger, with a scale bar.' },
-  { label: 'A partner', subunit: 2, pocket: 1, partner: 'Cdc45', title: 'Cdc45 reaches into this pocket',
-    text: 'Cdc45 joins MCM to form the working helicase, and a structure of that complex shows where it binds. Laying that structure\u2019s ring over this one puts 80 Cdc45 atoms inside pocket 1. Every partner count here was made the same way. It records where a partner sits, which leaves open how much the pocket matters to the contact.' },
-  { label: 'Many pockets', subunit: 5, pocket: 5, partner: 'PSF3', title: 'One partner can cover many pockets',
-    text: 'PSF3 is part of GINS, which also joins the working helicase. It has 142 atoms in pockets on Mcm5, spread over 15 of them, and pocket 5 holds the most with 21. The pockets were divided by shape alone, so one contact surface can fall across several.' },
-  { label: 'The cut', subunit: 2, pocket: 3, partner: null, title: 'Most pockets end where the resin was cut',
-    text: 'The resin was trimmed 54 Å from the center of the ring and to 80 Å of its height. Mcm2 pocket 3 runs into that cut, so part of its outer face was made by the trimming, and a wider cut would make it larger. The cut touches 461 of the 475 pockets. It also left out about a third of the ring\u2019s atoms, and the hollows around those atoms are missing.' },
-  { label: 'Sealed', subunit: 5, pocket: 55, partner: null, title: 'Some pockets are closed to water',
-    text: 'Water from outside can\u2019t reach Mcm5 pocket 55 in this structure. The space is there, but every way in is narrower than a water molecule. Nine pockets have less than a tenth of their volume open to water, so a partner could not enter them unless the protein moved.' },
-  { label: 'All 475', subunit: 2, pocket: 1, partner: null, title: 'Browse the pockets',
-    text: 'Choose a subunit, then a pocket from the list or from the left picture. Pockets that a partner reaches have a button that shows the partner in place.' }
+  { label: 'A pocket', entry: '5BK4', id: 'M3-001', partner: null,
+    title: 'A pocket is the space inside a hollow',
+    text: 'The solid shape is M3-001, the largest pocket of the closed double hexamer at 23,071 Å³. It is the resin that filled one hollow of the ring, so a dent on its inner side matches a bulge on the protein. The left picture shows where it sits, and the right picture shows it larger, with a scale bar.' },
+  { label: 'Where it ends', entry: '5BK4', id: 'M2-010', partner: null,
+    title: 'The resin ends where a sphere stops rolling',
+    text: 'A surface cast has no natural outer limit, so this one ends where a 15 Å sphere rolling over the protein can no longer pass. A fifth of the surface of M2-010 is that outer face, drawn pale under any coloring, and none of it carries the shape of the protein. One pocket ends and the next begins where the resin narrows, which is a feature of the resin rather than a line drawn through it.' },
+  { label: 'In another state', entry: '5BK4', id: 'M5-018', partner: null,
+    title: 'The same pocket, cast from a different structure',
+    text: 'Mcm2-7 takes different shapes as replication proceeds, so each structure is cast by the same rule and the pockets are matched by the residues lining them, which are the same residues in every structure. M5-018 lies between Mcm5 and Mcm3. In the helicase it divides in two, and the resin facing its lining grows 1.66-fold, further than the error of the method. Nine other pockets move that far, and most pockets move far less. The row of structures under the pictures carries any pocket into the others.' },
+  { label: 'A partner', entry: '7P5Z', id: 'M4-001', partner: 'Cdc7',
+    title: 'Cdc7 sits in a pocket of the ring it was solved with',
+    text: 'Cdc7 and Dbf4 make up DDK, the kinase that marks Mcm2-7 for firing, and 7P5Z holds them bound to the closed double hexamer. Because this cast comes from that same structure, the surface Cdc7 sits on is the surface it was solved against, and 17 of its atoms fall inside M4-001 on Mcm4.' },
+  { label: 'Both rings', entry: '7P5Z', id: 'M2-010', ring: 2, partner: 'Dbf4',
+    title: 'Dbf4 reaches the second ring',
+    text: 'The double hexamer holds two Mcm2-7 rings back to back, so the same subunit appears twice and a pocket is addressed by its ring as well as its number. Dbf4 puts 19 atoms in M2-010 of the second ring, which is how DDK tells a licensed origin, where two rings sit together, from a single one.' },
+  { label: 'After activation', entry: '3JC5', id: 'M2-005', partner: 'Cdc45',
+    title: 'Cdc45 sits on the activated helicase',
+    text: 'In 3JC5 one ring has separated from the other and taken on Cdc45 and GINS, and 121 Cdc45 atoms fall inside M2-005. Carrying the partners onto the closed double hexamer instead moves the backbone 5 to 7 Å where they sit, and 12 of the 41 partner and pocket pairs measured that way do not survive the move to the partner\u2019s own structure. This structure is one reconstruction at 4.7 Å.' },
+  { label: 'All of them', entry: '5BK4', id: 'M2-001', partner: null,
+    title: 'Browse the pockets',
+    text: 'Choose a structure, then a subunit, then a pocket from the list or from the left picture. The facts under the pictures carry each pocket into the other states, and the partners switch on for the structure they were solved with.' }
 ];
 
 export { GUIDE };

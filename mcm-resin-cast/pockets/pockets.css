@@ -51,3 +51,6 @@
 .partner-toggle[aria-pressed="true"] i { background: #fff; }
 .share-bar { display: flex; height: 13px; margin: 2px 0 5px; border-radius: 3px; overflow: hidden; }
 .share-bar i { display: block; }
+.state-toggle { min-height: 40px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
+.state-toggle[disabled] { opacity: 0.45; }
+.beyond-error { border-color: #c0392b; color: #8e2a1f; }

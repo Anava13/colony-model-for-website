@@ -246,6 +246,13 @@ three pockets on Mcm5 and Mcm3. The resin facing the lining of those pockets is 
 faces it in 5BK4. DDK spans the two rings of 7P5Z: Cdc7 reaches Mcm4 on one ring, and Dbf4
 reaches Mcm4 on that ring and Mcm2 on the other.
 
+**Chemistry, measured again.** Counting each partner in the structure it was solved in leaves 19
+pockets with partner atoms against 443 without, and their lining does not differ in any of the five
+measures (every p above 0.1 before correction, `results/states/state_chemistry_compare.csv`). On the
+first cast the same comparison came within p 0.02 on hydrophobic lining and p 0.03 on basic lining,
+and neither appears here, so both followed from the cut boundary and from partners laid on the wrong
+conformation rather than from the chemistry of an interface.
+
 **5XF8 is left out.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
 ring. Its model has about five atoms per residue and no side chains. Removing the side chains from 5BK4
 alone leaves 61% of its pockets matched, a larger loss than the change of state from 5BK4 to 3JC5 causes,
@@ -256,6 +263,7 @@ python pipeline/cast_states.py --entry 5bk4 --structures <folder> --out data/sta
 python pipeline/match_states.py --states data/states --structures <folder> --out results/states
 python pipeline/check_assignments.py --structures <folder> --results results
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
+python pipeline/states_chemistry.py --results results/states --out results/states
 ```
 
 These also need scipy, scikit-image and fast-simplification.

@@ -4,11 +4,12 @@
 import { SUBUNIT_COLORS } from '../../animation/model/chapters.js';
 import { loadSceneFile } from '../../animation/model/scene-file.js';
 import { GUIDE } from '../model/guide.js';
-import { ORDERS, loadCatalog, listPockets, countPockets, listReached, findPocket } from '../model/catalog.js';
+import { ORDERS, loadCatalog, listPockets, countPockets, listReached, findPocket, findById,
+  acrossStates } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
-import { PARTNERS } from '../model/palette.js';
-import { buildPage, showStep, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale,
-  showMessage } from '../view/browser-view.js';
+import { PARTNERS, STATES } from '../model/palette.js';
+import { buildPage, showStep, showState, showColoring, showPartnerFacts, showFacts, showList, markCard,
+  showScale, showMessage } from '../view/browser-view.js';
 
 const DATA = name => new URL(`../../data/${name}`, import.meta.url);
 
@@ -23,15 +24,16 @@ async function loadMarks(url) {
     ? await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
     : packed);
 }
-const SUBUNITS = [{ subunit: 2, count: 108 }, { subunit: 3, count: 97 }, { subunit: 4, count: 40 },
-  { subunit: 5, count: 114 }, { subunit: 6, count: 63 }, { subunit: 7, count: 53 }];
+const SUBUNITS = [2, 3, 4, 5, 6, 7].map(subunit => ({ subunit }));
 const PITCH = 0.32, TURN_TIME = 700, CARDS_PER_FRAME = 8;
 
 async function startBrowser(root) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { view: 'pocket', step: 0, subunit: 0, pocket: 0, partner: null, partners: [], coloring: 'subunit', markCut: true,
+  const state = { view: 'pocket', step: 0, entry: STATES[0].entry, ring: 1, subunit: 0, pocket: 0, partner: null,
+    partners: [], coloring: 'subunit',
     order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
+  let stage = null, catalog = null;
   const page = buildPage(root, GUIDE, ORDERS, SUBUNITS, SUBUNIT_COLORS, {
     onStep: goToStep,
     onBack: () => goToStep(state.step - 1),
@@ -40,22 +42,23 @@ async function startBrowser(root) {
     onOrder: order => { state.order = order; refreshList(); },
     onOnly: only => { state.only = only; browse(state.subunit); },
     onColoring: coloring => { state.coloring = coloring; refreshColoring(); refresh(); },
-    onCut: markCut => { state.markCut = markCut; refreshColoring(); refresh(); },
-    onPartner: name => togglePartner(name)
+    onPartner: name => togglePartner(name),
+    onState: entry => goToState(entry)
   });
-  let stage = null, catalog = null;
   showStep(page, GUIDE, 0);
   try {
-    const [scene, partners, marks, rows] = await Promise.all([
+    const [scene, partners, pocketFile, marks, rows] = await Promise.all([
       loadSceneFile(DATA('scene.bin.gz')), loadSceneFile(DATA('partners.bin.gz')),
-      loadMarks(DATA('pocket_surface.bin.gz')), loadCatalog(DATA('pocket_details.json'))]);
+      loadSceneFile(DATA('states/pockets.bin.gz')), loadMarks(DATA('states/surface.bin.gz')),
+      loadCatalog(DATA('states/details.json'))]);
     catalog = rows;
-    stage = createPocketStage(page.canvas, scene, partners, marks, SUBUNIT_COLORS);
+    stage = createPocketStage(page.canvas, { scene, partners, pockets: pocketFile, marks }, SUBUNIT_COLORS);
   } catch (error) {
     showMessage(page, `The 3D view could not start. ${error.message}`);
     return;
   }
   showMessage(page, '');
+  showState(page, catalog.entries, state.entry);
   refreshColoring();
   goToStep(0);
   new ResizeObserver(fitStage).observe(page.canvas);
@@ -68,44 +71,84 @@ async function startBrowser(root) {
     if (!stage) return;
     state.step = index;
     showStep(page, GUIDE, index);
-    const { subunit, pocket, partner } = GUIDE[index];
-    if (state.only && !findPocket(catalog, subunit, pocket).atoms) state.only = false;
-    choose(subunit, pocket, partner);
+    const step = GUIDE[index];
+    if (step.entry !== state.entry) setState(step.entry);
+    const row = findById(catalog, state.entry, step.id, step.ring || 1);
+    if (!row) return;
+    if (state.only && !row.atoms) state.only = false;
+    state.partners = step.partner ? [step.partner] : [];
+    state.coloring = step.partner ? 'contact' : 'subunit';
+    refreshColoring();
+    choose(row, step.partner);
   }
 
   function browse(subunit) {
     // SUB-CONTROLLER: Open one subunit at the first pocket of its list
     if (!stage) return;
     const rows = chosenList(subunit);
-    if (rows.length) { state.listing = 0; chooseFreely(subunit, rows[0].pocket); }
+    if (rows.length) { state.listing = 0; chooseFreely(rows[0]); }
     else { state.subunit = subunit; refreshList(); }
   }
 
-  function chooseFreely(subunit, pocket) {
+  function chooseFreely(row) {
     // SUB-CONTROLLER: A pocket the reader picked, which ends the guide
     if (state.step !== GUIDE.length - 1) {
       state.step = GUIDE.length - 1;
       showStep(page, GUIDE, state.step);
     }
-    choose(subunit, pocket, null);
+    choose(row, null);
   }
 
-  function choose(subunit, pocket, partner) {
+  function choose(row, partner) {
     // SUB-CONTROLLER: Bring the pictures, facts and list to one pocket
-    const listed = `${subunit} ${state.only} ${state.partners}`;
-    const moved = subunit !== state.subunit || pocket !== state.pocket;
-    Object.assign(state, { view: 'pocket', subunit, pocket });
-    const inside = findPocket(catalog, subunit, pocket).partners;
-    state.partner = partner || state.partners.find(name => name in inside) || null;
+    const listed = `${state.entry} ${row.subunit} ${state.only} ${state.partners}`;
+    const moved = row.key !== keyOf(state);
+    Object.assign(state, { view: 'pocket', ring: row.ring, subunit: row.subunit, pocket: row.pocket });
+    state.partner = partner || state.partners.find(name => name in row.partners) || null;
     if (listed !== state.listing) { state.listing = listed; refreshList(); }
-    else markCard(page, pocket);
+    else markCard(page, row.key);
     refreshFacts();
-    if (moved) turnTo(stage.faceOn(subunit, pocket));
+    if (moved) turnTo(stage.faceOn(row.key));
     else refresh();
+  }
+
+  function keyOf({ entry, ring, subunit, pocket }) {
+    // MODEL: The address of the pocket on show (TERMINAL)
+    return `${entry}/${ring}/${subunit}/${pocket}`;
+  }
+
+  function setState(entry) {
+    // SUB-CONTROLLER: Put one structure's cast in front, keeping only the partners solved with it
+    state.entry = entry;
+    state.partners = state.partners.filter(name => partnerBelongs(name, entry));
+    showState(page, catalog.entries, entry);
+    refreshColoring();
+  }
+
+  function goToState(entry, id) {
+    // SUB-CONTROLLER: Show the pocket this one became in another structure, or the nearest one
+    if (!stage || entry === state.entry || !catalog.entries.includes(entry)) return;
+    const was = findPocket(catalog, keyOf(state));
+    setState(entry);
+    const here = was && findById(catalog, entry, id || was.id, was.ring);
+    state.listing = '';
+    if (here) chooseFreely(here);
+    else browse(bestSubunit());
+  }
+
+  function partnerBelongs(name, entry) {
+    // MODEL: Whether a partner was solved with the structure now on show (TERMINAL)
+    return PARTNERS.find(one => one.name === name).source === entry;
+  }
+
+  function partnersHere() {
+    // MODEL: The partners this structure holds, which are the only ones with a place in it (TERMINAL)
+    return PARTNERS.filter(one => partnerBelongs(one.name, state.entry)).map(one => one.name);
   }
 
   function togglePartner(name) {
     // SUB-CONTROLLER: Switch one partner on or off, and show where it touches the surface
+    if (!partnerBelongs(name, state.entry)) return;
     state.partners = state.partners.includes(name)
       ? state.partners.filter(entry => entry !== name) : [...state.partners, name];
     if (state.partners.length && state.coloring === 'subunit') state.coloring = 'contact';
@@ -117,46 +160,49 @@ async function startBrowser(root) {
 
   function bestSubunit() {
     // MODEL: The subunit to show: the one in front if the filter leaves it any, else the fullest
-    const counts = countPockets(catalog, state.only, state.partners);
+    const counts = countPockets(catalog, state.entry, state.only, state.partners);
     if (counts[state.subunit]) return state.subunit;
     return Number(Object.keys(counts).reduce((best, key) => (counts[key] > counts[best] ? key : best), '2'));
   }
 
   function chosenList(subunit) {
     // MODEL: The pockets the list shows for one subunit
-    return listPockets(catalog, subunit, state.order, state.only, state.partners);
+    return listPockets(catalog, state.entry, subunit, state.order, state.only, state.partners);
   }
 
   function refreshColoring() {
     // SUB-CONTROLLER: Bring the scheme buttons and the key to the current choice
-    showColoring(page, state.coloring, state.partners, state.markCut);
+    showColoring(page, state.coloring, state.partners, partnersHere());
   }
 
   function showWhole(partner) {
     // SUB-CONTROLLER: One partner in place, with every pocket its atoms reach
-    const rows = listReached(catalog, partner);
-    Object.assign(state, { view: 'partner', partner, subunit: rows[0].subunit, pocket: rows[0].pocket });
+    const rows = listReached(catalog, state.entry, partner);
+    if (!rows.length) return;
+    Object.assign(state, { view: 'partner', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
     if (state.step !== GUIDE.length - 1) { state.step = GUIDE.length - 1; showStep(page, GUIDE, state.step); }
-    showPartnerFacts(page, partner, rows, { onPocket: (subunit, pocket) => chooseFreely(subunit, pocket) });
+    showPartnerFacts(page, partner, rows, { onPocket: row => chooseFreely(row) });
     state.listing = '';
     refreshList();
-    turnTo(stage.faceOn(rows[0].subunit, rows[0].pocket));
+    turnTo(stage.faceOn(rows[0].key));
   }
 
   function refreshFacts() {
     // SUB-CONTROLLER: Facts for the chosen pocket, with its buttons
-    showFacts(page, findPocket(catalog, state.subunit, state.pocket), state.partner, {
+    const row = findPocket(catalog, keyOf(state));
+    showFacts(page, row, state.partner, acrossStates(catalog, row), {
       onPrevious: () => stepThroughList(-1),
       onFollowing: () => stepThroughList(1),
       onPartner: name => togglePartner(name),
-      onWhole: () => showWhole(state.partner)
+      onWhole: () => showWhole(state.partner),
+      onState: (entry, id) => goToState(entry, id)
     });
 
     function stepThroughList(move) {
       // SUB-CONTROLLER: The pocket before or after this one, wrapping at the ends
       const rows = chosenList(state.subunit);
-      const place = rows.findIndex(row => row.pocket === state.pocket);
-      chooseFreely(state.subunit, rows[(place + move + rows.length) % rows.length].pocket);
+      const place = rows.findIndex(one => one.key === keyOf(state));
+      chooseFreely(rows[(place + move + rows.length) % rows.length]);
     }
   }
 
@@ -165,15 +211,15 @@ async function startBrowser(root) {
     if (!stage) return;
     const { subunit } = state;
     const rows = chosenList(subunit);
-    const waiting = showList(page, rows, subunit, countPockets(catalog, state.only, state.partners),
-      state.only, state.partners, pocket => chooseFreely(subunit, pocket));
+    const waiting = showList(page, rows, subunit, countPockets(catalog, state.entry, state.only, state.partners),
+      state.only, state.partners, row => chooseFreely(row));
     const [first] = waiting;
-    markCard(page, state.pocket);
+    markCard(page, keyOf(state));
     requestAnimationFrame(drawSome);
 
     function drawSome() {
       if (first && !first.canvas.isConnected) return;   // the list changed while this one was being drawn
-      waiting.splice(0, CARDS_PER_FRAME).forEach(({ row, canvas }) => stage.drawThumbnail(canvas, subunit, row.pocket));
+      waiting.splice(0, CARDS_PER_FRAME).forEach(({ row, canvas }) => stage.drawThumbnail(canvas, row.key, subunit));
       if (waiting.length) requestAnimationFrame(drawSome);
     }
   }
@@ -198,7 +244,7 @@ async function startBrowser(root) {
 
   function refresh() {
     // SUB-CONTROLLER: Draw both pictures, then size the scale bar to match
-    const reached = state.view === 'partner' ? listReached(catalog, state.partner) : [];
+    const reached = state.view === 'partner' ? listReached(catalog, state.entry, state.partner) : [];
     showScale(page, stage.draw({ ...state, reached }));
   }
 
@@ -228,10 +274,10 @@ async function startBrowser(root) {
       from = null;
       if (!clicked) return;
       const box = page.canvas.getBoundingClientRect();
-      const pocket = stage.pick(event.clientX - box.left, event.clientY - box.top, state.subunit);
-      if (pocket === null || pocket === state.pocket) return;
-      if (state.only && !findPocket(catalog, state.subunit, pocket).atoms) state.only = false;
-      chooseFreely(state.subunit, pocket);
+      const shown = chosenList(state.subunit).filter(row => row.ring === state.ring);
+      const key = stage.pick(event.clientX - box.left, event.clientY - box.top, shown.map(row => row.key));
+      if (key === null || key === keyOf(state)) return;
+      chooseFreely(findPocket(catalog, key));
     });
     page.canvas.addEventListener('pointercancel', () => { from = null; });
     page.canvas.addEventListener('keydown', event => {

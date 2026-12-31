@@ -27,10 +27,10 @@ from scipy.spatial import cKDTree
 
 from line_pockets import CLASSES, assign_atoms_to_residues, count_voxels_faced
 from meshing import ATOM_RADIUS, CENTER, mesh_field, pack_scene, smooth_voxels, surface_chain
-from shared import RING_CHAINS, fit_rigid, pair_ring_atoms, read_cif_atoms
+from shared import RING_CHAINS, SECOND_RING_CHAINS, fit_rigid, pair_ring_atoms, read_cif_atoms
 
 PARTNERS = {"Cdc45": ("3jc5", "c"), "PSF2": ("3jc5", "B"), "PSF3": ("3jc5", "C"),
-            "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G")}
+            "Cdc7": ("7p5z", "1"), "Dbf4": ("7p5z", "G"), "PSF1": ("3jc5", "A")}
 CONTACT_DISTANCE = 4.0   # Angstroms, pocket surface point to a placed partner atom
 TOP_RESIDUES = 8         # lining residues named for each pocket
 PARTNER_TRIANGLES = 3000
@@ -185,8 +185,11 @@ def main():
             rotation, translation = fit_rigid(*pair_ring_atoms(structures[entry], structures["5bk4"]))
             placements.append({"name": name, "entry": entry,
                                "atoms": structures[entry][chain]["xyz"] @ rotation.T + translation})
-            scaffolds.setdefault(entry, {subunit: structures[entry][subunit]["xyz"] @ rotation.T + translation
-                                         for subunit in RING_CHAINS})
+            rings = [(1, {chain: chain for chain in RING_CHAINS})]
+            if all(chain in structures[entry] for chain in SECOND_RING_CHAINS.values()):
+                rings.append((2, SECOND_RING_CHAINS))   # all six, or those chain names are other proteins
+            scaffolds.setdefault(entry, [(ring, int(subunit), structures[entry][chain]["xyz"] @ rotation.T + translation)
+                                         for ring, names in rings for subunit, chain in names.items()])
         return placements, scaffolds
 
     def mesh_partners(placements, scaffolds):
@@ -198,9 +201,9 @@ def main():
         parts = [({"kind": "partner", "name": placement["name"], "entry": placement["entry"].upper()},
                   mesh_field(*surface_chain(placement["atoms"]), -ATOM_RADIUS, PARTNER_TRIANGLES))
                  for placement in placements]
-        return parts + [({"kind": "scaffold", "entry": entry.upper(), "subunit": int(subunit)},
+        return parts + [({"kind": "scaffold", "entry": entry.upper(), "ring": ring, "subunit": subunit},
                          mesh_field(*surface_chain(atoms), -ATOM_RADIUS, SCAFFOLD_TRIANGLES))
-                        for entry, chains in scaffolds.items() for subunit, atoms in chains.items()]
+                        for entry, chains in scaffolds.items() for ring, subunit, atoms in chains]
 
     def save(folder, details, partners, surfaces):
         """VIEW: Write the three files and report what they hold (TERMINAL)"""

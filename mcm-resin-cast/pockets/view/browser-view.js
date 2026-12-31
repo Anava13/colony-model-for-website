@@ -1,10 +1,18 @@
 /* Browser view: the step bar, captions, facts, filters and list. */
 
 import { el } from '../../../shared/view/dom.js';
-import { CLASSES, COLORINGS, PARTNERS } from '../model/palette.js';
+import { CLASSES, COLORINGS, PARTNERS, STATES } from '../model/palette.js';
 
 function buildPage(root, guide, orders, subunits, colors, actions) {
   // VIEW: Build the page elements once and return them (TERMINAL)
+  const states = STATES.map(state => el('button', {
+    type: 'button', class: 'state-toggle', text: state.entry,
+    title: `${state.name}: ${state.note}`, onclick: () => actions.onState(state.entry) }));
+  const stateNote = el('p', { class: 'figure-caption' });
+  const stateGroup = el('div', {}, [
+    el('div', { class: 'control-section', text: 'Cast from' }),
+    el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Cast from' }, states),
+    stateNote]);
   const steps = guide.map((step, i) => el('button', { type: 'button', text: `${i + 1} ${step.label}`, onclick: () => actions.onStep(i) }));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
@@ -15,8 +23,8 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
   const next = el('button', { type: 'button', class: 'primary', text: 'Next', onclick: actions.onNext });
   const facts = el('section', { class: 'pocket-facts', 'aria-live': 'polite' });
-  const tabs = subunits.map(({ subunit, count }) => el('button', {
-    type: 'button', text: `Mcm${subunit} (${count})`, style: `border-bottom-color:${colors[subunit]}`, onclick: () => actions.onSubunit(subunit)
+  const tabs = subunits.map(({ subunit }) => el('button', {
+    type: 'button', text: `Mcm${subunit}`, style: `border-bottom-color:${colors[subunit]}`, onclick: () => actions.onSubunit(subunit)
   }));
   const order = el('select', { id: 'order', onchange: () => actions.onOrder(order.value) }, orders.map(({ id, label }) => el('option', { value: id, text: label })));
   const only = el('input', { type: 'checkbox', id: 'only', onchange: () => actions.onOnly(only.checked) });
@@ -28,8 +36,8 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
     type: 'button', class: 'partner-toggle', style: `--mark:${color}`,
     title: `${name}, part of the ${complex}, placed from PDB ${source}`, onclick: () => actions.onPartner(name) },
     [el('i', {}), name]));
-  const cut = el('input', { type: 'checkbox', id: 'cut', checked: 'checked', onchange: () => actions.onCut(cut.checked) });
   const list = el('div', { class: 'pocket-list' });
+  const boundaryNote = el('p', { class: 'figure-caption', text: 'The resin ends where a 15 Å sphere rolling over the surface stops, so the boundary follows each structure rather than a fixed radius, and one pocket ends where the resin narrows rather than at a line drawn through it. The pale face of a pocket is where the resin ended with no protein beside it.' });
 
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
@@ -40,14 +48,14 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
         el('div', { class: 'guide-text', 'aria-live': 'polite' }, [title, text]),
         el('div', { class: 'cast-controls' }, [back, next]),
         el('p', { class: 'figure-caption', text: 'Drag either picture to turn both.' }),
+        stateGroup,
         el('div', { class: 'control-section', text: 'Color the surface by' }),
         el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Color the surface by' }, colorings),
         legend,
-        el('label', { class: 'check' }, [cut, 'Shade the faces left by the cut']),
-        el('p', { class: 'figure-caption', text: 'The cast was cut 54 Å from the axis. That limit is a choice, so the outer face of a pocket, and where one pocket ends and the next begins, come from the cut and not from the protein.' }),
-        el('div', { class: 'control-section', text: 'Partners placed from a structure' }),
+        boundaryNote,
+        el('div', { class: 'control-section', text: 'Partner proteins in this structure' }),
         el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
-        el('p', { class: 'figure-caption', text: 'Each one is carried onto this ring from a structure of yeast Mcm2-7 bound to it, so its place is measured, not inferred. Switching one on keeps the list to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no such structure and is not shown.' })
+        el('p', { class: 'figure-caption', text: 'A partner switches on for the structure it was solved with, where the surface it sits on is the surface it was solved against, and the list then keeps to the pockets it reaches. CST, which interacts with Mcm2 and Mcm5 in two-hybrid assays, has no structure with Mcm2-7, so no position is shown for it.' })
       ])
     ]),
     facts,
@@ -57,7 +65,8 @@ function buildPage(root, guide, orders, subunits, colors, actions) {
       el('label', { class: 'check' }, [only, 'Only pockets with partner atoms'])
     ]),
     note, list);
-  return { steps, canvas, message, scale, closeName, legend, colorings, partners, cut, title, text, back, next, facts, tabs, subunits, only, note, list };
+  return { steps, canvas, message, scale, closeName, legend, colorings, partners, states, stateNote,
+    stateGroup, boundaryNote, title, text, back, next, facts, tabs, subunits, only, note, list };
 }
 
 function showStep(page, guide, index) {
@@ -73,18 +82,32 @@ function showStep(page, guide, index) {
   });
 }
 
-function showColoring(page, coloring, shown, markCut) {
-  // VIEW: The chosen scheme, its key, and which partners are switched on (TERMINAL)
+function showState(page, entries, entry) {
+  // VIEW: Which structure the pockets on show were cast from (TERMINAL)
+  const chosen = STATES.find(state => state.entry === entry);
+  page.states.forEach((button, i) => {
+    button.disabled = !entries.includes(STATES[i].entry);
+    button.setAttribute('aria-pressed', String(STATES[i].entry === entry));
+  });
+  page.stateNote.textContent = `PDB ${chosen.entry}. ${chosen.note}`;
+}
+
+function showColoring(page, coloring, shown, here) {
+  // VIEW: The chosen scheme, its key, and which partners this structure holds (TERMINAL)
   page.colorings.forEach((button, i) => button.setAttribute('aria-pressed', String(COLORINGS[i].id === coloring)));
-  page.partners.forEach((button, i) => button.setAttribute('aria-pressed', String(shown.includes(PARTNERS[i].name))));
-  page.cut.checked = markCut;
+  page.partners.forEach((button, i) => {
+    button.disabled = !here.includes(PARTNERS[i].name);
+    button.setAttribute('aria-pressed', String(shown.includes(PARTNERS[i].name)));
+  });
   const keys = {
     subunit: [],
     class: CLASSES.map(entry => [entry.color, `${entry.name}: ${entry.holds}`]),
     charge: [[CLASSES[2].color, 'Acidic: Asp Glu'], [CLASSES[3].color, 'Basic: Lys Arg His'], ['#c3c9d2', 'Neither']],
     contact: shown.length
-      ? PARTNERS.filter(entry => shown.includes(entry.name)).map(entry => [entry.color, `Within 4 Å of ${entry.name}, placed from ${entry.source}`])
-      : [['#c3c9d2', 'Switch on a partner below to mark where it touches the surface']]
+      ? PARTNERS.filter(entry => shown.includes(entry.name)).map(entry => [entry.color, `Within 4 Å of ${entry.name}, from PDB ${entry.source}`])
+      : [['#c3c9d2', here.length
+        ? 'Switch on a partner below to mark where it touches the surface'
+        : 'No partner protein is bound in this structure, so there is nothing to mark']]
   }[coloring];
   page.legend.replaceChildren(...keys.map(([color, text]) => el('span', {}, [el('i', { style: `background:${color}` }), text])));
 }
@@ -93,42 +116,44 @@ function showPartnerFacts(page, partner, rows, actions) {
   // VIEW: What one partner reaches, over all subunits (TERMINAL)
   const entry = PARTNERS.find(one => one.name === partner);
   const atoms = rows.reduce((sum, row) => sum + row.partners[partner], 0);
-  const bySubunit = [...new Set(rows.map(row => row.subunit))].sort().map(subunit => {
-    const mine = rows.filter(row => row.subunit === subunit);
-    return `${mine.length} on Mcm${subunit} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
+  const places = [...new Set(rows.map(row => `${row.ring}/${row.subunit}`))].sort();
+  const bySubunit = places.map(place => {
+    const mine = rows.filter(row => `${row.ring}/${row.subunit}` === place);
+    const [ring, subunit] = place.split('/');
+    return `${mine.length} on Mcm${subunit}${mine[0].rings > 1 ? ` of ring ${ring}` : ''} holding ${mine.reduce((sum, row) => sum + row.partners[partner], 0)} atoms`;
   });
   page.facts.replaceChildren(
     el('div', {}, [el('h3', { text: `${partner}, part of the ${entry.complex}` }),
-      el('p', { class: 'fact-note', text: `Carried onto this ring from PDB ${entry.source}, a structure of yeast Mcm2-7 with ${partner} bound.` })]),
+      el('p', { class: 'fact-note', text: `From PDB ${entry.source}, a structure of yeast Mcm2-7 with ${partner} bound. The pockets shown are cast from that same structure, so the surface ${partner} sits on is the surface it was solved against.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Pockets its atoms reach' }),
       el('p', { class: 'fact-value', text: String(rows.length) }),
       el('p', { class: 'fact-note', text: `${bySubunit.join(', ')}. Shown together on the ring.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Atoms inside those pockets' }),
       el('p', { class: 'fact-value', text: `${atoms} of ${partner}` }),
-      el('p', { class: 'fact-note', text: `A pocket here is a place ${partner} sits over in this alignment. Which part of the contact holds ${partner} on MCM is not measured, so these are not its binding sites.` })]),
+      el('p', { class: 'fact-note', text: `A pocket here is a place ${partner} sits over in the structure both were solved in. Which part of the contact holds ${partner} on MCM is not measured, so these are not its binding sites.` })]),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Open one of them' }),
       el('div', { class: 'partner-row' }, rows.slice(0, 6).map(row => el('button', {
-        type: 'button', text: `Mcm${row.subunit} ${row.pocket}: ${row.partners[partner]}`,
-        onclick: () => actions.onPocket(row.subunit, row.pocket) })))]));
+        type: 'button', text: `${row.id}: ${row.partners[partner]}`,
+        onclick: () => actions.onPocket(row) })))]));
   page.closeName.textContent = `${partner} and the pockets it reaches`;
   page.canvas.setAttribute('aria-label', `${partner} in place on the ring, with the ${rows.length} pockets its atoms reach.`);
 }
 
-function showFacts(page, row, partner, actions) {
+function showFacts(page, row, partner, places, actions) {
   // VIEW: What is known about the chosen pocket, and the way to its neighbors in the list (TERMINAL)
   const fact = (name, value, note) => el('div', {}, [
     el('p', { class: 'fact-name', text: name }), el('p', { class: 'fact-value', text: value }), el('p', { class: 'fact-note', text: note })]);
   const names = Object.entries(row.partners).sort((a, b) => b[1] - a[1]);
   const classes = CLASSES.map((entry, i) => [entry, row.classes[i]]).filter(([, share]) => share > 0);
   page.facts.replaceChildren(
-    el('div', {}, [el('h3', { text: `Mcm${row.subunit} pocket ${row.pocket}` }),
+    el('div', {}, [el('h3', { text: `${row.id} on Mcm${row.subunit}${row.rings > 1 ? ` of ring ${row.ring}` : ''}` }),
       el('div', { class: 'partner-row' }, [
         el('button', { type: 'button', text: 'Previous', onclick: actions.onPrevious }),
         el('button', { type: 'button', text: 'Next pocket', onclick: actions.onFollowing }),
         partner ? el('button', { type: 'button', text: `All of ${partner}`, onclick: actions.onWhole }) : null])]),
     fact('Volume', `${row.volume.toLocaleString('en-US')} Å³`,
-      `Number ${row.rank} of ${row.of} on Mcm${row.subunit} by size. ${row.edge ? 'Touches the cut edge of the resin.' : 'Clear of the cut edge.'}`),
-    fact('Open to outside water', `${row.open}%`, 'Share of the volume that water can reach.'),
+      `Number ${row.rank} of ${row.of} on Mcm${row.subunit}${row.rings > 1 ? ` of ring ${row.ring}` : ''} by size.${row.home && row.home !== row.subunit ? ` Mcm${row.home} lines more of it here than Mcm${row.subunit}, which named it.` : ''}`),
+    showAcross(row, places, actions),
     el('div', {}, [el('p', { class: 'fact-name', text: 'Amino acids around it' }),
       el('div', { class: 'share-bar' }, classes.map(([entry, share]) => el('i', {
         style: `background:${entry.color};flex:${share}`, title: `${entry.name} ${share}%` }))),
@@ -140,9 +165,47 @@ function showFacts(page, row, partner, actions) {
           type: 'button', text: `${name === partner ? 'Hide' : 'Show'} ${name}: ${atoms} ${atoms === 1 ? 'atom' : 'atoms'}`,
           'aria-pressed': String(name === partner), onclick: () => actions.onPartner(name) })))
         : el('p', { class: 'fact-value', text: '0' }),
-      el('p', { class: 'fact-note', text: names.length ? 'Counted from the partner\u2019s position in its own structure.' : 'None of the placed partners reaches this pocket.' })]));
-  page.closeName.textContent = partner ? `The face against the protein, with ${partner}` : 'The face against the protein';
+      el('p', { class: 'fact-note', text: names.length
+        ? `Counted where the partner sits in ${row.entry}, the structure this pocket is cast from.`
+        : PARTNERS.some(one => one.source === row.entry)
+          ? `No partner bound in ${row.entry} reaches this pocket.`
+          : `No partner protein is bound in ${row.entry}, so none can reach it. Switch to another structure above to see where one sits.` })]));
+  page.closeName.textContent = partner ? `The pocket on its own, with ${partner}` : 'The pocket on its own';
   page.canvas.setAttribute('aria-label', `Mcm${row.subunit} pocket ${row.pocket} on the ring, and alone.${partner ? ` ${partner} is shown in place.` : ''}`);
+}
+
+function showAcross(row, places, actions) {
+  // VIEW: What became of this pocket in each of the other structures (TERMINAL)
+  const RELATIONS = {
+    kept: 'one pocket there too',
+    divided: 'divided there',
+    joined: 'joined with a neighbor there',
+    'partly shared': 'shares its resin with a neighbor there',
+    'no counterpart': 'no pocket there'
+  };
+  const told = places.filter(place => place.fate);
+  const moved = places.filter(place => place.beyond);
+  const thin = places.filter(place => place.modeled !== null && place.modeled !== undefined && place.modeled < 95);
+  const label = place => {
+    if (place.here) return `${place.entry}: shown`;
+    if (place.offRing) return `${place.entry}: not compared`;
+    if (!place.fate) return `${place.entry}: not measured`;
+    return `${place.entry}: ×${place.kept.toFixed(2)}`;
+  };
+  return el('div', {}, [el('p', { class: 'fact-name', text: 'The same pocket in the other structures' }),
+    el('div', { class: 'partner-row' }, places.map(place => el('button', {
+      type: 'button', disabled: place.row && !place.here ? null : 'disabled',
+      class: place.beyond ? 'beyond-error' : null,
+      'aria-pressed': String(Boolean(place.here)),
+      text: label(place),
+      onclick: () => actions.onState(place.entry, place.row ? place.row.id : row.id) }))),
+    el('p', { class: 'fact-note', text: places.some(place => place.offRing)
+      ? 'Only the pockets DDK reaches were cast on the second ring, so this one was not matched to the others. A pocket of the same name on a first ring is a different pocket.'
+      : `Matched by the residues lining it, which are the same residues in each structure. A factor is the resin facing those residues there against the resin facing them here, so 1.00 is no change.` }),
+    told.length ? el('p', { class: 'fact-note', text: told.map(place =>
+      `${place.entry}: ${RELATIONS[place.relation] || place.relation}${place.relation === 'no counterpart' && place.reason ? ` (${place.reason})` : ''}${place.fate.pockets && place.fate.pockets.length > 1 ? ` as ${place.fate.pockets.join(' and ')}` : ''}`).join('. ') + '.' }) : null,
+    moved.length ? el('p', { class: 'fact-note', text: `The resin facing its lining changes by more in ${moved.map(place => place.entry).join(' and ')} than the 1.57-fold within which 95% of pockets stay between two models of the same state. Ten pockets are marked this way, five from 5BK4 and five from 3JC5, and with one structure of CMG at 4.7 Å a change of state cannot be told apart from an error in that model.` }) : null,
+    thin.length ? el('p', { class: 'fact-note', text: `${thin.map(place => `${place.entry} models ${place.modeled}% of its lining`).join(', ')}, so part of the difference is what the model lacks.` }) : null]);
 }
 
 function showList(page, rows, subunit, counts, onlyPartners, shown, onChoose) {
@@ -160,18 +223,19 @@ function showList(page, rows, subunit, counts, onlyPartners, shown, onChoose) {
     ? `${rows.length} ${rows.length === 1 ? 'pocket' : 'pockets'} on Mcm${subunit}${kept}, all drawn at one scale.`
     : `No pocket on Mcm${subunit}${kept}.`;
   const cards = rows.map(row => ({ row, canvas: el('canvas', { 'aria-hidden': 'true' }) }));
-  page.list.replaceChildren(...cards.map(({ row, canvas }) => el('button', { type: 'button', 'data-pocket': row.pocket, onclick: () => onChoose(row.pocket) }, [
-    canvas, `Pocket ${row.pocket}`, el('span', { text: `${row.volume.toLocaleString('en-US')} Å³` }),
+  page.list.replaceChildren(...cards.map(({ row, canvas }) => el('button', { type: 'button', 'data-key': row.key, onclick: () => onChoose(row) }, [
+    canvas, row.id,
+    el('span', { text: `${row.volume.toLocaleString('en-US')} Å³${row.rings > 1 ? ` · ring ${row.ring}` : ''}` }),
     row.atoms ? el('span', { class: 'has-partner', text: Object.keys(row.partners).join(', ') }) : null])));
   page.list.scrollTop = 0;
   page.list.hidden = rows.length === 0;
   return cards;
 }
 
-function markCard(page, pocket) {
+function markCard(page, key) {
   // VIEW: Outline the chosen card and scroll the list, not the page, to it (TERMINAL)
   [...page.list.children].forEach(card => {
-    const chosen = Number(card.dataset.pocket) === pocket;
+    const chosen = card.dataset.key === key;
     card.setAttribute('aria-pressed', String(chosen));
     if (!chosen) return;
     const top = card.offsetTop - page.list.offsetTop;
@@ -190,4 +254,4 @@ function showMessage(page, text) {
   page.message.hidden = text === '';
 }
 
-export { buildPage, showStep, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale, showMessage };
+export { buildPage, showStep, showState, showColoring, showPartnerFacts, showFacts, showList, markCard, showScale, showMessage };
