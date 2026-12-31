@@ -33,14 +33,14 @@ const listOutcomes = pair => pair.entries.length === 3 ? THREE_OUTCOMES : OUTCOM
 
 async function loadFates(url) {
   // MODEL: The groups of linked pockets for every pair of structures (TERMINAL)
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`The comparison did not load (${response.status}).`);
   return response.json();
 }
 
 async function loadResidues(url) {
   // MODEL: The nearest amino acid to each surface point, as one code per point (TERMINAL)
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`The amino acid marks did not load (${response.status}).`);
   const packed = await response.arrayBuffer();
   const start = new Uint8Array(packed, 0, 2);

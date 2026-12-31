@@ -16,7 +16,7 @@ const DATA = name => new URL(`../../data/${name}`, import.meta.url);
 
 async function loadMarks(url) {
   // MODEL: Two bytes for each point of each pocket surface (TERMINAL)
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`The surface marks did not load (${response.status}).`);
   const packed = await response.arrayBuffer();
   const start = new Uint8Array(packed, 0, 2);

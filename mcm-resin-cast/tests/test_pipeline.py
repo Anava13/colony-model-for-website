@@ -25,6 +25,21 @@ def read_table(name):
         return list(csv.DictReader(handle))
 
 
+class Loading(unittest.TestCase):
+    def test_the_page_refreshes_every_script_it_runs(self):
+        """A script left off the list could stay at an old version beside new ones, which leaves a part blank"""
+        found, waiting = set(), [ROOT / "page/controller/page-controller.js"]
+        while waiting:
+            path = waiting.pop().resolve()
+            if path in found:
+                continue
+            found.add(path)
+            if "vendor" not in path.parts:
+                waiting += [path.parent / name for name in re.findall(r"(?:from|import\()\s*'(\.[^']+)'", path.read_text())]
+        listed = re.findall(r"'([^']+\.js)'", (ROOT / "index.html").read_text().split("function listFiles")[1].split("];")[0])
+        self.assertEqual({(ROOT / name).resolve() for name in listed}, found)
+
+
 class SharedMath(unittest.TestCase):
     def test_fit_recovers_a_known_move(self):
         source = np.random.default_rng(1).normal(size=(50, 3)) * 20

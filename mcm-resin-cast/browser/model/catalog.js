@@ -18,7 +18,7 @@ async function loadCatalog(url, gapUrl) {
 
   async function readJson(address) {
     // MODEL: One data file (TERMINAL)
-    const response = await fetch(address);
+    const response = await fetch(address, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`The pocket table did not load (${response.status}).`);
     return response.json();
   }

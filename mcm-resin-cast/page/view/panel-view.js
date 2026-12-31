@@ -22,4 +22,15 @@ function bringUp(element, jump) {
   requestAnimationFrame(() => requestAnimationFrame(() => scrollToElement(element, 'mcm-resin-cast:scroll', jump)));
 }
 
-export { findParts, openPart, closeOthers, bringUp };
+function showPartFailure(part, error) {
+  // VIEW: Say that one part could not start, with a way to try again (TERMINAL)
+  const note = document.createElement('p'), again = document.createElement('button');
+  note.className = 'part-failure';
+  note.textContent = `This part could not start. ${error.message} `;
+  Object.assign(again, { type: 'button', textContent: 'Reload the page' });
+  again.addEventListener('click', () => location.reload());
+  note.append(again);
+  part.querySelector('#browser, #compare').append(note);
+}
+
+export { findParts, openPart, closeOthers, bringUp, showPartFailure };

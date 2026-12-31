@@ -2,7 +2,7 @@
 
 async function loadSceneFile(url) {
   // MODEL: Fetch, unzip and unpack the meshes and the maps of the resin (TERMINAL)
-  const response = await fetch(url);
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error(`The 3D data did not load (${response.status}).`);
   const packed = await response.arrayBuffer();
   const start = new Uint8Array(packed, 0, 2);

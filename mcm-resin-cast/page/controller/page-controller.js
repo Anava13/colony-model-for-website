@@ -2,9 +2,11 @@
    geometry when it is first opened, and moves the reader on when a part ends. */
 
 import { loadSceneFile } from '../../animation/model/scene-file.js';
+import { startBrowser } from '../../browser/controller/browser-controller.js';
+import { startCompare } from '../../browser/compare/controller/compare-controller.js';
 import { startAnimation } from '../../animation/controller/animation-controller.js';
 import { reportHeight } from '../../animation/view/host-view.js';
-import { findParts, openPart, closeOthers, bringUp } from '../view/panel-view.js';
+import { findParts, openPart, closeOthers, bringUp, showPartFailure } from '../view/panel-view.js';
 
 function startPage() {
   // CONTROLLER: Start the animation, then wait for the reader to open the other parts
@@ -33,20 +35,20 @@ function startPage() {
   function startPart(id) {
     // SUB-CONTROLLER: Load a part's pictures the first time it is opened, once the animation has its geometry
     const loaders = { explore: loadBrowser, follow: loadCompare };
-    if (loaders[id] && !started.has(id)) started.set(id, window.castAnimation.then(loaders[id]));
+    if (loaders[id] && !started.has(id)) started.set(id, window.castAnimation.then(loaders[id]).catch(error => showPartFailure(parts[id], error)));
     return started.get(id);
 
     async function loadBrowser() {
       // SUB-CONTROLLER: The pocket browser of part 2
-      const { startBrowser } = await import('../../browser/controller/browser-controller.js');
       window.pocketBrowser = startBrowser(document.getElementById('browser'), sceneFile,
         () => bringUp(document.querySelector('.pocket-filters'), false), comparePocket);
+      await window.pocketBrowser;
     }
 
     async function loadCompare() {
       // SUB-CONTROLLER: The three structures side by side in part 3
-      const { startCompare } = await import('../../browser/compare/controller/compare-controller.js');
       window.pocketCompare = startCompare(document.getElementById('compare'), sceneFile);
+      await window.pocketCompare;
     }
   }
 

@@ -214,8 +214,90 @@
   </details>
 </main>
 <script type="module">
-  import { startPage } from './page/controller/page-controller.js';
-  startPage();
+  startLesson();
+
+  async function startLesson() {
+    // CONTROLLER: Bring every file to one version, then start the page.
+    // A browser keeps files for ten minutes. After an update it could join old files to new ones,
+    // and a part whose files disagree does not start. So each file is checked before any is used.
+    const files = listFiles();
+    if (await refreshPage()) return;
+    await refreshFiles(files);
+    refreshStyles();
+    try {
+      const { startPage } = await import('./page/controller/page-controller.js');
+      startPage();
+    } catch (error) {
+      showFailure(error);
+    }
+
+    // === SUB-FUNCTIONS ===
+
+    function listFiles() {
+      // MODEL: Every script and style of the page; a test keeps the scripts in step with the imports (TERMINAL)
+      return [
+      '../shared/view/dom.js',
+      '../shared/view/scroll.js',
+      'animation/controller/animation-controller.js',
+      'animation/model/chapters.js',
+      'animation/model/scene-file.js',
+      'animation/model/timeline.js',
+      'animation/view/host-view.js',
+      'animation/view/player-view.js',
+      'animation/view/shaders.js',
+      'animation/view/stage-view.js',
+      'browser/compare/controller/compare-controller.js',
+      'browser/compare/model/fates.js',
+      'browser/compare/model/lesson.js',
+      'browser/compare/view/compare-stage.js',
+      'browser/compare/view/compare-view.js',
+      'browser/controller/browser-controller.js',
+      'browser/model/catalog.js',
+      'browser/model/guide.js',
+      'browser/model/origin-steps.js',
+      'browser/model/palette.js',
+      'browser/view/browser-view.js',
+      'browser/view/pocket-stage.js',
+      'page/controller/page-controller.js',
+      'page/view/panel-view.js',
+      'vendor/three.module.min.js',
+      '../styles/site.css', '../styles/lesson.css', 'cast.css', 'browser/browser.css', 'browser/compare/compare.css'];
+    }
+
+    async function refreshPage() {
+      // MODEL: Load this document again, once, if the site holds a newer one; true while that happens (TERMINAL)
+      try {
+        const response = await fetch(location.href, { cache: 'no-cache' });
+        const newest = Date.parse(response.headers.get('last-modified')), mine = Date.parse(document.lastModified);
+        if (!response.ok || !(newest - mine > 1000) || sessionStorage.getItem('mcm-page') === String(newest)) return false;
+        sessionStorage.setItem('mcm-page', String(newest));
+        location.reload();
+        return true;
+      } catch { return false; }                         // no network or no storage: go on with what is here
+    }
+
+    async function refreshFiles(names) {
+      // MODEL: Ask the site whether each kept file is still current, which replaces the ones that are not (TERMINAL)
+      await Promise.allSettled(names.map(async name => (await fetch(name, { cache: 'no-cache' })).arrayBuffer()));
+    }
+
+    function refreshStyles() {
+      // VIEW: Apply the refreshed styles, dropping each old sheet once its successor is in (TERMINAL)
+      document.querySelectorAll('link[rel="stylesheet"]:not([href^="http"])').forEach(old => {
+        const fresh = old.cloneNode();
+        fresh.addEventListener('load', () => old.remove());
+        old.after(fresh);
+      });
+    }
+
+    function showFailure(error) {
+      // VIEW: Say that the lesson could not start (TERMINAL)
+      const note = document.createElement('p');
+      note.className = 'part-failure';
+      note.textContent = `The 3D parts of this lesson could not start. Reloading the page may fix it. ${error.message}`;
+      document.getElementById('animation').prepend(note);
+    }
+  }
 </script>
 </body>
 </html>

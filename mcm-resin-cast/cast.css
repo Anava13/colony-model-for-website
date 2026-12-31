@@ -100,3 +100,6 @@
   .point > .prose, .cast-notes .point > .prose { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .unit > summary::before, .point > summary::before { transition: none; } }
+
+/* What a part says when it cannot start */
+.part-failure { max-width: 70ch; padding: 12px 14px; border-left: 3px solid #c0392b; background: var(--soft); }
