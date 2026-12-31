@@ -1,0 +1,23 @@
+/* Resin cast page: the player's layout. Type, colors, buttons and the step
+   bar come from the site's own styles in ../styles. */
+
+.cast-stage { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 34px; align-items: start; }
+.cast-view { position: relative; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
+.cast-view canvas { display: block; width: 100%; aspect-ratio: 5 / 4; max-height: 78vh; cursor: grab; touch-action: pan-y; }
+.cast-view canvas:active { cursor: grabbing; }
+.stage-message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; text-align: center; color: var(--mut); }
+.cast-caption { min-height: 330px; }
+.cast-controls { display: flex; gap: 8px; }
+.cast-controls .primary { min-width: 112px; }
+.cast-side input[type="range"] { width: 100%; margin: 16px 0 0; accent-color: var(--link); }
+.cast-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 48px; margin-top: 44px; padding: 30px 0 20px; border-top: 1px solid var(--line); }
+.cast-notes h2 { font-size: 21px; }
+.cast-notes .prose { font-size: 17px; }
+
+@media (max-width: 860px) {
+  .cast-stage { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .cast-view canvas { aspect-ratio: 1 / 1; }
+  .cast-caption { min-height: 0; }
+  .cast-notes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } }

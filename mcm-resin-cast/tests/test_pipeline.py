@@ -4,6 +4,8 @@
 """
 
 import csv
+import gzip
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -65,6 +67,19 @@ class CommittedResults(unittest.TestCase):
             main_row = max(rows, key=lambda row: int(row["Pocket_Atoms_Hex1"]))
             self.assertGreater(int(main_row["Pocket_Atoms_Hex1"]), 0, protein)
             self.assertGreater(int(main_row["Contact_Atoms_In_Source"]), 0, protein)
+
+    def test_scene_file_holds_every_pocket(self):
+        content = gzip.decompress((ROOT / "data" / "scene.bin.gz").read_bytes())
+        length = int(np.frombuffer(content, "<u4", 1)[0])
+        header = json.loads(content[4:4 + length])
+        volumes = {(part["subunit"], part["pocket"]): part["volume"]
+                   for part in header["parts"] if part["kind"] == "pocket"}
+        voxels = np.load(ROOT / "data" / "pockets.npz")["voxels"]
+        keys, counts = np.unique(voxels[:, :2], axis=0, return_counts=True)
+        self.assertEqual(volumes, {tuple(key.tolist()): int(n) for key, n in zip(keys, counts)})
+        expected = (4 + length + sum(6 * (part["points"] + part["triangles"]) for part in header["parts"])
+                    + int(np.prod(header["closed"]["shape"])))
+        self.assertEqual(len(content), expected)
 
 
 if __name__ == "__main__":

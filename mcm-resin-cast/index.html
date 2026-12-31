@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCM Resin Cast | Alejandro Navarro</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Mapping the surface of the Mcm2-7 double hexamer by filling the space around it, shown first with two castle nuts and resin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="../styles/site.css">
+<link rel="stylesheet" href="../styles/lesson.css">
+<link rel="stylesheet" href="cast.css">
+</head>
+<body>
+<header class="tool-header">
+  <div class="wrap">
+    <h1>MCM Resin Cast</h1>
+    <nav aria-label="Related pages">
+      <a href="https://alejandronavarrogenetics.showit.site/science-models" target="_top">Science Models</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="animation"></div>
+  <section class="cast-notes">
+    <div>
+      <h2>What is real here</h2>
+      <p class="prose">The protein, its cast and the pockets are drawn from the analysis of PDB entry 5BK4, at 1 Å for the pockets and 2 Å for the cast. The castle nuts are an illustration, scaled to the same size. Resin is a metaphor for the empty space around the protein, and nothing was physically cast.</p>
+    </div>
+    <div>
+      <h2>Where the work stops</h2>
+      <p class="prose">The result is a map of the surface. It does not say which pockets matter. Fitting a partner’s surface into a pocket like a puzzle piece would not settle that, because proteins change shape when they meet. Going further would take docking that lets both proteins move, then an experiment, such as changing residues in a candidate pocket and measuring whether binding changes.</p>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import { startAnimation } from './animation/controller/animation-controller.js';
+  window.castAnimation = startAnimation(document.getElementById('animation'));
+</script>
+</body>
+</html>

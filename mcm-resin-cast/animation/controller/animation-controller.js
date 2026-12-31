@@ -1,0 +1,149 @@
+/* Animation controller: loads the data, runs the clock, and passes the
+   reader's actions to the timeline and the stage. */
+
+import { CHAPTERS, SUBUNIT_COLORS } from '../model/chapters.js';
+import { DURATION, sceneAt, chapterAt } from '../model/timeline.js';
+import { loadSceneFile } from '../model/scene-file.js';
+import { createStage } from '../view/stage-view.js';
+import { buildPlayer, showChapter, showTime, showMessage } from '../view/player-view.js';
+
+const DATA_URL = new URL('../../data/scene.bin.gz', import.meta.url);
+const SETTLE = 0.05;             // seconds before a chapter's end where it comes to rest
+
+async function startAnimation(root) {
+  // CONTROLLER: Build the player, load the stage, then wire up the reader's controls
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, slow: 0, last: 0 };
+  const player = buildPlayer(root, CHAPTERS, DURATION, {
+    onPlay: togglePlay,
+    onChapter: goToChapter,
+    onBack: () => goToChapter(state.chapter - 1),
+    onNext: () => goToChapter(state.chapter + 1),
+    onScrub: time => { state.playing = false; state.time = time; refresh(); }
+  });
+  let stage = null;
+  refresh();
+  try {
+    stage = createStage(player.canvas, await loadSceneFile(DATA_URL), SUBUNIT_COLORS);
+  } catch (error) {
+    showMessage(player, `The 3D view could not start. ${error.message}`);
+    return null;
+  }
+  showMessage(player, '');
+  state.density = Math.min(window.devicePixelRatio || 1, 1.5);
+  new ResizeObserver(fitStage).observe(player.canvas);
+  fitStage();
+  watchDragging();
+  if (still) goToChapter(0);
+  else playWhenSeen();
+  return { seek: time => { state.playing = false; state.time = time; refresh(); } };
+
+  // === SUB-CONTROLLERS ===
+
+  function refresh() {
+    // SUB-CONTROLLER: Bring the picture, caption and controls to the current time
+    const chapter = chapterAt(state.time);
+    if (chapter !== state.chapter) { state.chapter = chapter; showChapter(player, CHAPTERS, chapter); }
+    showTime(player, state.time, state.playing, state.time >= DURATION);
+    if (stage) stage.draw(sceneAt(state.time), state.turn);
+  }
+
+  function goToChapter(index) {
+    // SUB-CONTROLLER: Play one chapter and rest at its end; with reduced motion, show its end
+    const chapter = CHAPTERS[index];
+    state.stopAt = index === CHAPTERS.length - 1 ? DURATION : chapter.end - SETTLE;
+    state.time = still ? state.stopAt : chapter.start;
+    if (still) refresh();
+    else run();
+  }
+
+  function togglePlay() {
+    // SUB-CONTROLLER: Pause, or play on to the end of the animation
+    if (state.playing) { state.playing = false; fitStage(); return; }
+    if (state.time >= DURATION) state.time = 0;
+    state.stopAt = DURATION;
+    run();
+  }
+
+  function run() {
+    // SUB-CONTROLLER: Advance the clock every frame until it reaches the stop time
+    const alreadyRunning = state.playing;
+    state.playing = true;
+    state.last = performance.now();
+    if (!alreadyRunning) { fitStage(); requestAnimationFrame(tick); }
+
+    function tick(now) {
+      if (!state.playing) return;
+      const gap = (now - state.last) / 1000;
+      state.last = now;
+      state.time = Math.min(state.time + Math.min(gap, 0.1), state.stopAt);
+      if (state.time >= state.stopAt) state.playing = false;
+      keepPace(gap);
+      refresh();
+      if (state.playing) requestAnimationFrame(tick);
+      else fitStage();
+    }
+
+    function keepPace(gap) {
+      // Draw fewer pixels after a run of slow frames
+      state.slow = gap > 0.045 ? state.slow + 1 : 0;
+      if (state.slow < 12 || state.density <= 0.6) return;
+      state.density = Math.max(0.6, state.density * 0.75);
+      state.slow = 0;
+      fitStage();
+    }
+  }
+
+  function fitStage() {
+    // SUB-CONTROLLER: Match the drawing size to the canvas, with extra pixels while the picture is still
+    const { clientWidth, clientHeight } = player.canvas;
+    if (!clientWidth || !clientHeight) return;
+    stage.resize(clientWidth, clientHeight, state.playing || state.dragging ? state.density : Math.max(2, state.density));
+    refresh();
+  }
+
+  function watchDragging() {
+    // SUB-CONTROLLER: Turn the picture with a drag or the arrow keys
+    let from = null;
+    player.canvas.addEventListener('pointerdown', event => {
+      from = { x: event.clientX, y: event.clientY };
+      player.canvas.setPointerCapture(event.pointerId);
+      state.dragging = true;
+      fitStage();
+    });
+    player.canvas.addEventListener('pointermove', event => {
+      if (!from) return;
+      turnBy((event.clientX - from.x) * 0.008, (event.clientY - from.y) * 0.006);
+      from = { x: event.clientX, y: event.clientY };
+    });
+    ['pointerup', 'pointercancel'].forEach(name => player.canvas.addEventListener(name, () => {
+      if (!from) return;
+      from = null;
+      state.dragging = false;
+      fitStage();
+    }));
+    player.canvas.addEventListener('keydown', event => {
+      const move = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[event.key];
+      if (!move) return;
+      event.preventDefault();
+      turnBy(...move);
+    });
+
+    function turnBy(yaw, pitch) {
+      state.turn = { yaw: state.turn.yaw + yaw, pitch: Math.max(-1.4, Math.min(1.4, state.turn.pitch + pitch)) };
+      if (!state.playing) refresh();
+    }
+  }
+
+  function playWhenSeen() {
+    // SUB-CONTROLLER: Start once, the first time the picture is on screen
+    const watcher = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      watcher.disconnect();
+      if (state.time === 0 && !state.playing) togglePlay();
+    }, { threshold: 0.4 });
+    watcher.observe(player.canvas);
+  }
+}
+
+export { startAnimation };

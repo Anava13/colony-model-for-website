@@ -1,4 +1,4 @@
-# MCM resin cast: pocket data
+# MCM resin cast
 
 The Mcm2-7 double hexamer is a cylinder with a channel through it. This
 project maps its surface by filling the space around the protein, the way
@@ -6,8 +6,9 @@ resin fills the space around an object in a mold, and splitting that filling
 into pockets. The resin is a metaphor: it is the set of empty voxels around
 the protein.
 
-This folder holds the corrected pocket data and the scripts that produce it.
-The web lesson will be built on top of it. The work is an unpublished
+This folder holds the corrected pocket data, the scripts that produce it, and
+`index.html`, a page that shows the idea as an animation: resin poured around
+two castle nuts, then the same steps on the protein. The work is an unpublished
 structural analysis. Tools that cast or extract protein cavities existed
 before it, including [HOLLOW](https://doi.org/10.1186/1472-6807-8-49) and
 [3V](https://doi.org/10.1093/nar/gkq395).
@@ -34,12 +35,17 @@ The pocket shapes did not change, so the segmentation was not rerun.
 ```
 pipeline/correct_pockets.py       puts the axes back and runs the test above
 pipeline/intersect_partners.py    places known partners and finds the pockets they reach
+pipeline/build_scene.py           turns the pockets, protein and cast into the page's 3D file
 pipeline/shared.py                functions both scripts use
 data/pockets.npz                  all 475 pockets: subunit, pocket, x, y, z per voxel, 1 A grid
+data/scene.bin.gz                 the page's 3D file (surfaces only, no atom coordinates)
 results/pocket_summary.csv        volume, center and clash counts per pocket
 results/pocket_intersections.csv  partner atoms in each pocket
 results/partner_check.csv         overlaps beside the contacts in each partner's own structure
 tests/test_pipeline.py            checks on the math and on the committed results
+index.html, cast.css              the page
+animation/                        its code, split into model, view and controller
+vendor/                           three.js 0.170.0 (MIT license)
 ```
 
 ## Running it
@@ -56,6 +62,23 @@ python -m unittest discover -s tests
 
 The first script needs the original pocket volumes (18.8 GB, not included).
 The second runs from `data/pockets.npz`.
+
+To see the page, start a web server in the repository root
+(`python -m http.server`) and open `/mcm-resin-cast/`. It uses the site's
+styles from `../styles` and needs a browser with WebGL 2.
+
+To rebuild its 3D file, also install scipy, scikit-image and
+fast-simplification. The external cast (`mcm_external_mold_spheres.mrc`,
+40 MB) is not included.
+
+```
+python pipeline/build_scene.py --structure <folder>/5bk4.cif --mold <cast.mrc> --pockets data/pockets.npz --out data/scene.bin.gz
+```
+
+Captions, timing and colors are in `animation/model/chapters.js`. In the
+animation, the pockets are at 1 A and the cast is at 2 A. The channel was
+recomputed for the page as the space inside the cylinder that is neither
+protein nor external cast. The castle nuts are an illustration.
 
 ## Results
 
@@ -78,6 +101,10 @@ residues near the partner, to show how much the placement matters.
 
 ## Limits
 
+- The work stops at a map of the surface. Matching a partner's surface to a
+  pocket by shape would not show that they bind, because proteins change shape
+  when they meet. Going further would take docking that lets both proteins
+  move, then an experiment that tests the predicted contacts.
 - A pocket is a shape. Nothing here shows that it binds anything, and some
   pockets may be closed to solvent.
 - The partners were placed using their solved structures. Landing on the right
