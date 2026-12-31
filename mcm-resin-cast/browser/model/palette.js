@@ -18,12 +18,12 @@ const OPEN_FACE = 4;
    on the ring it was solved with. SHOWN_PARTNERS is the order the page lists them in: the
    kinase first, as it acts first, and the three GINS subunits together. */
 const PARTNERS = [
-  { name: 'Cdc45', color: '#1f6f8b', source: '3JC5', complex: 'the CMG helicase' },
-  { name: 'PSF2', color: '#7a4fa3', source: '3JC5', complex: 'GINS, in the CMG helicase' },
-  { name: 'PSF3', color: '#2f8f8f', source: '3JC5', complex: 'GINS, in the CMG helicase' },
+  { name: 'Cdc45', color: '#1f6f8b', source: '3JC5', complex: 'the active ring' },
+  { name: 'PSF2', color: '#7a4fa3', source: '3JC5', complex: 'GINS, on the active ring' },
+  { name: 'PSF3', color: '#2f8f8f', source: '3JC5', complex: 'GINS, on the active ring' },
   { name: 'Cdc7', color: '#a8502a', source: '7P5Z', complex: 'the DDK kinase' },
   { name: 'Dbf4', color: '#6b7a2f', source: '7P5Z', complex: 'the DDK kinase' },
-  { name: 'PSF1', color: '#8a6b2f', source: '3JC5', complex: 'GINS, in the CMG helicase' }
+  { name: 'PSF1', color: '#8a6b2f', source: '3JC5', complex: 'GINS, on the active ring' }
 ];
 const SHOWN_PARTNERS = ['Cdc7', 'Dbf4', 'Cdc45', 'PSF1', 'PSF2', 'PSF3']
   .map(name => PARTNERS.find(one => one.name === name));
@@ -31,12 +31,12 @@ const SHOWN_PARTNERS = ['Cdc7', 'Dbf4', 'Cdc45', 'PSF1', 'PSF2', 'PSF3']
 /* One entry per structure the pockets were cast from, in replication order. `rings` is how
    many Mcm2-7 hexamers the model holds. */
 const STATES = [
-  { entry: '5BK4', name: 'Closed double hexamer', rings: 2,
+  { entry: '5BK4', name: 'Inactive double hexamer', rings: 2,
     note: 'Two Mcm2-7 rings on double-stranded DNA, the licensed state before DDK acts.' },
-  { entry: '7P5Z', name: 'Closed double hexamer with DDK', rings: 2,
+  { entry: '7P5Z', name: 'Inactive double hexamer with DDK', rings: 2,
     note: 'The same two rings, with the kinase subunits Cdc7 and Dbf4 bound across the interface between them.' },
-  { entry: '3JC5', name: 'CMG helicase', rings: 1,
-    note: 'One Mcm2-7 ring with Cdc45 and GINS, the activated helicase that forms once the rings separate.' }
+  { entry: '3JC5', name: 'Active single hexamer', rings: 1,
+    note: 'One of the same Mcm2-7 rings after the pair separates. With Cdc45 and GINS attached, it is the active form, called the CMG helicase.' }
 ];
 
 const COLORINGS = [

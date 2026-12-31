@@ -243,7 +243,7 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual(sorted(patch["size"] for patch in shape["patches"]), [3, 5, 11])
         self.assertEqual(sum(patch["size"] for patch in shape["patches"]), 19)
         self.assertIn("eleven under Cdc45 and GINS", page)
-        self.assertIn("five under DDK on one ring, and three where Dbf4", page)
+        self.assertIn("five under DDK on one ring of the inactive pair, and three where Dbf4", page)
 
         # the address CST is left with
         floor = shape["volume_floors"][0]

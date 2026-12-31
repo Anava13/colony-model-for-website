@@ -4,7 +4,7 @@
 
 const CHAPTERS = [
   { start: 0, end: 8, label: 'MCM', title: 'MCM opens DNA so that it can be copied',
-    text: 'Before a yeast cell copies its DNA, two rings of a protein complex called Mcm2-7 load onto each starting point, or origin, where they join end to end. The pair, called a double hexamer, stays inactive until other proteins bind it. Mcm2-7 then forms the core of the helicase, the machine that separates the two strands of DNA.' },
+    text: 'Before a yeast cell copies its DNA, two rings of a protein complex called Mcm2-7 load onto each starting point, or origin, where they join end to end. The pair, called a double hexamer, is the inactive form. Once other proteins activate it, the rings part, then each one moves along the DNA as the core of the helicase, the machine that separates the two strands.' },
   { start: 8, end: 16, label: 'Surfaces', title: 'MCM has an inner surface and an outer surface',
     text: 'Each ring has six subunits, Mcm2 through Mcm7, arranged around a central channel. DNA runs through the channel, so the inner surface faces DNA, whereas the outer surface faces the other proteins in the cell. The two surfaces were mapped separately.' },
   { start: 16, end: 25, label: 'Question', title: 'CST interacts with MCM, but where?',
