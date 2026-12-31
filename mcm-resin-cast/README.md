@@ -53,6 +53,7 @@ results/pocket_intersections.csv  partner atoms in each pocket
 results/partner_check.csv         pocket overlaps next to the contacts in each partner's own structure
 tests/test_pipeline.py            tests of the fitting code and the result tables
 index.html, cast.css              the page
+preview.jpg                       picture of the lesson for pages that link to it
 animation/                        its code, split into model, view and controller
 vendor/                           three.js 0.170.0 (MIT license)
 ```
