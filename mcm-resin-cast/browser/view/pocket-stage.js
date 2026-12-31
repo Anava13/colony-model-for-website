@@ -92,6 +92,11 @@ function createPocketStage(canvas, files, colors) {
     drawPanel(half, close);
     return half * 10 / span;
 
+    function glassColor(chain) {
+      // MODEL: The glass of one chain: its subunit's color where the reader asked for that, else its ring's (TERMINAL)
+      return hidden('subunits') ? ringColor(chain.ring) : colors[chain.subunit];
+    }
+
     function hidden(id) {
       // MODEL: Whether the reader has switched this element off in a caption (TERMINAL)
       return Boolean(off && off.has(id));
@@ -111,7 +116,7 @@ function createPocketStage(canvas, files, colors) {
       pockets.forEach(part => inFront(part, false));
       chains.forEach(chain => {
         chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
-        paint(chain, ringColor(chain.ring), 0.08, 0.5);   // glass, so the only full color is the pocket
+        paint(chain, glassColor(chain), 0.08, 0.5);   // glass, so the only full color is the pocket
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
@@ -136,7 +141,7 @@ function createPocketStage(canvas, files, colors) {
       // VIEW: The whole ring as glass, with the partner in place and every pocket it reaches solid (TERMINAL)
       chains.forEach(chain => {
         chain.group.visible = chain.entry === entry && !hidden(`ring:${chain.ring}`);
-        paint(chain, ringColor(chain.ring), 0.05, 0.45);
+        paint(chain, glassColor(chain), 0.05, 0.45);
         chain.uniforms.uNearReach.value = 0;
         chain.uniforms.uBehindOn.value = 0;
       });
