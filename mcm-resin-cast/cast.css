@@ -39,3 +39,7 @@
   .cast-notes { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+
+.pocket-act > .prose-list { max-width: 70ch; padding-left: 22px; }
+.prose-list li { margin-bottom: 10px; }
+.prose-list li:last-child { margin-bottom: 0; }

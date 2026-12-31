@@ -213,8 +213,60 @@ class BrowserPages(unittest.TestCase):
         self.assertEqual({int(row["Occupied_Pockets"]) for row in rows}, {19})
         self.assertEqual({int(row["Other_Pockets"]) for row in rows}, {443})
         self.assertTrue(all(float(row["P_Value"]) > 0.1 for row in rows))
-        self.assertIn("19 pockets hold partner atoms", page)
-        self.assertIn("other 443", page)
+        self.assertIn("Nineteen pockets across the three structures hold part of a partner protein", page)
+        self.assertIn("The other 443 hold none", page)
+
+    def test_the_closing_numbers_trace_to_the_result_tables(self):
+        """CONTROLLER: every figure in the lesson's close against its own table"""
+        page = (ROOT / "index.html").read_text()
+
+        # the shape measures: the spread of the occupied pockets, and the three patches
+        with open(ROOT / "results" / "shape" / "shape_summary.json") as handle:
+            shape = json.load(handle)
+        self.assertEqual(shape["occupied"]["range_A3"], [149.0, 12010.0])
+        self.assertEqual(shape["population"]["range_A3"], [100.0, 19880.0])
+        self.assertEqual(shape["population"]["pockets"], 462)
+        self.assertIn("149 cubic", page)
+        self.assertIn("12,010", page)
+        self.assertIn("100 to 19,880 for all 462 pockets", page)
+        self.assertEqual(sorted(patch["size"] for patch in shape["patches"]), [3, 5, 11])
+        self.assertEqual(sum(patch["size"] for patch in shape["patches"]), 19)
+        self.assertIn("eleven under Cdc45 and GINS", page)
+        self.assertIn("five under DDK on one ring, and three where Dbf4", page)
+
+        # the address CST is left with
+        floor = shape["volume_floors"][0]
+        self.assertEqual(floor["mcm2_mcm5_5bk4_all"], 59)
+        self.assertIn("59 pockets on Mcm2 and Mcm5", page)
+
+        # stability: occupied pockets move less, and it is their size
+        rows = read_table("states/state_stability_compare.csv")
+        as_it_stands = [row for row in rows
+                        if row["State"] == "3jc5" and row["Measure"].startswith("occupied against the rest")][0]
+        matched = [row for row in rows
+                   if row["State"] == "3jc5" and "nearest in size" in row["Measure"]][0]
+        self.assertEqual(int(as_it_stands["Occupied"]), 11)
+        self.assertEqual(int(as_it_stands["Compared_With"]), 150)
+        self.assertEqual(float(as_it_stands["Occupied_Value"]), 1.068)
+        self.assertEqual(float(as_it_stands["Other_Value"]), 1.173)
+        self.assertGreater(float(matched["P"]), 0.1)
+        self.assertIn("other 150, 1.07-fold against 1.17-fold", page)
+
+        # conservation: 508 genera, and where the nineteen sit
+        species = read_table("conservation/species.csv")
+        self.assertEqual(len(species), 508)
+        self.assertIn("508 fungi, one from each genus", page)
+        patched = {(patch["state"], pocket)
+                   for patch in shape["patches"] for pocket in patch["pockets"]}
+        pockets = read_table("conservation/conservation_pockets.csv")
+        occupied = [row for row in pockets if (row["Cast"], row["Pocket"]) in patched]
+        self.assertEqual(len(occupied), 19)
+        self.assertEqual(sum(1 for row in occupied if float(row["ATPase_Half_Percent"]) < 50), 17)
+        self.assertIn("seventeen of them lie in the half of the protein", page)
+        occupied_test = [row for row in read_table("conservation/conservation_occupied.csv")
+                         if row["Compared"] == "main"][0]
+        self.assertLess(float(occupied_test["Difference_Within_Subunit"]), 0)
+        self.assertGreater(float(occupied_test["Clustered_P_Value"]), 0.05)
 
 
 if __name__ == "__main__":
