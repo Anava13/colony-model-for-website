@@ -106,7 +106,7 @@ function showNoise(page, { same, activated, apart }, together) {
   // VIEW: The counts that say how far a single merge or split can be trusted (TERMINAL)
   page.noise.textContent = together
     ? `The active ring stands apart in ${apart[2]} places, 5BK4 in ${apart[0]} and 7P5Z in ${apart[1]}. If none of the three were special, each would stand apart in about ${Math.round((apart[0] + apart[1] + apart[2]) / 3)}, so the active ring's lead is small enough to be chance. The active form is represented by one structure.`
-    : `The two inactive structures, 5BK4 and 7P5Z, differ by ${same} merges and splits, against ${activated} between 5BK4 and the active ring. A single merge or split is therefore not evidence that activation caused it. The active form is represented by one structure.`;
+    : `The two inactive structures, 5BK4 and 7P5Z, differ by ${same} merges and splits, compared with ${activated} between 5BK4 and the active ring. A single merge or split is therefore not evidence that activation caused it. The active form is represented by one structure.`;
 }
 
 function showZoom(page, onRing, pixels) {

@@ -103,13 +103,13 @@ function describeGroup(fates, pair, group) {
   const lines = {
     kept: () => group.same
       ? [`${first[0]} is one pocket in both structures, lined by exactly the same ${both} amino acids.`]
-      : [`${first[0]} is one pocket in both structures. Of the ${both + lost + gained} amino acids that line it in either one, ${both} line it in both.`],
+      : [`${first[0] === second[0] ? `${first[0]} is one pocket in both structures` : `${first[0]} of ${from} is the same pocket as ${second[0]} of ${to}`}. Of the ${both + lost + gained} amino acids that line it in either one, ${both} line it in both.`],
     joined: () => [`${join(first)} are separate pockets in ${from}. In ${to} the resin between them no longer narrows enough to divide, so they form one pocket, ${second[0]}.`,
       'Each part of the merged pocket has the color of the pocket whose amino acids line it. Gray parts are lined by none of them.'],
     divided: () => [`${first[0]} is one pocket in ${from}. In ${to} the resin narrows inside it, which divides it into ${join(second)}.`,
       'Each part of the undivided pocket has the color of the piece whose amino acids line it. Gray parts are lined by none of them.'],
-    'partly shared': () => [`${lone} of ${here} shares part of its lining with ${other} of ${there}, but ${other} is already counted in another match.`,
-      `The colored part of ${other} is lined by the amino acids of ${lone}. The gray part is not.`],
+    'partly shared': () => [`${lone} of ${here} shares part of its lining with ${other} of ${there}, but the ${there} pocket is already counted in another match.`,
+      `The colored part of the ${there} pocket is lined by the amino acids of the ${here} pocket. The gray part is not.`],
     'no counterpart': () => explainLone()
   }[group.relation]();
   return { lines, check: checkElsewhere() };
