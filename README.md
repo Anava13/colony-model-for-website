@@ -99,7 +99,7 @@ files as they are.
 Add an Embed Code element on the Colony Model page with:
 
 ```html
-<style>.shwt-element-content:has(>.an){width:100%!important}.an{background:#fff;width:100%}.an iframe{display:block;width:100%;height:1100px;border:0}@media(max-width:767px){.an{width:100vw;margin-left:calc(50% - 50vw)}}</style>
+<style>.shwt-element-content:has(>.an){width:100%!important}.an{background:#fdfaf4;width:100%}.an iframe{display:block;width:100%;height:1100px;border:0}@media(max-width:767px){.an{width:100vw;margin-left:calc(50% - 50vw)}}</style>
 <div class="an"><iframe title="Colony Model" src="https://anava13.github.io/colony-model-for-website/"></iframe></div>
 <script>(function(){
 var a=document.querySelector('.an'),f=a&&a.querySelector('iframe');if(!f)return;

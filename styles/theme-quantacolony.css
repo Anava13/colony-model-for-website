@@ -10,6 +10,7 @@
      questions and links on cream */
 
 :root[data-theme="quantacolony"] {
+  --page: #fff;
   --ink: #171717;
   --mut: #5d5a52;
   --line: #ddd6c6;

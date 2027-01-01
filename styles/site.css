@@ -1,16 +1,17 @@
 /* Site styles: the design language of alejandronavarrogenetics.showit.site.
    Headings and controls in Libre Franklin; reading text in Source Serif 4;
-   deep navy ink, one blue accent, light gray rules. The lesson and the
+   deep navy ink, one blue accent, warm paper behind white figures. The lesson and the
    explorer both build on these tokens. */
 
 :root {
-  /* Tokens copied from the site's own classroom tools (Lac Operon embed). */
+  /* Tokens shared with the site's pages and classroom tools: the Navy and paper palette. */
+  --page: #fdfaf4;         /* page background; figures and controls stay white */
   --ink: #1b2638;          /* headings, body text, filled buttons */
-  --mut: #55607a;          /* secondary text, labels, hints */
-  --line: #d5dae3;         /* rules, borders, unvisited step bar */
-  --soft: #f3f5f9;         /* panels */
+  --mut: #5b5a5c;          /* secondary text, labels, hints */
+  --line: #e0d6c4;         /* rules, borders, unvisited step bar */
+  --soft: #f3ebdc;         /* panels */
   --seen: #fdf0cd;         /* highlight */
-  --link: #1a66b3;         /* links, current step */
+  --link: #1a5c9e;         /* links, current step */
   --done: #8fb5dc;         /* visited step */
   --hover: #8b97ad;        /* button border on hover */
   --focus: #4db2ff;        /* keyboard focus ring */
@@ -26,7 +27,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: #fff; color: var(--ink); }
+html, body { margin: 0; background: var(--page); color: var(--ink); }
 body { font: 400 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--sans); color: var(--ink); margin: 0; }
 h1 { font-size: 20px; font-weight: 700; }
