@@ -14,7 +14,7 @@
    These functions only draw what they are given. They never run the model
    and never decide what the reader sees next. */
 
-import { svg } from '../../shared/view/dom.js';
+import { svg, onPhone } from '../../shared/view/dom.js';
 
 const BASELINE = 'rgb(77,115,191)', BRANCH = 'rgb(191,140,26)', INK = '#1b2638', GRAY = '#8b97ad';
 const ROLE_COLOR = { shared: INK, baseline: BASELINE, branch: BRANCH };
@@ -28,7 +28,7 @@ function text(parent, x, y, s, attrs) {
 /* ---------------- One colony: lineage map and growth ---------------- */
 
 const LOG_MAX_LINEAGE = 10;                              // a lineage of 10 billion cells fills its slot
-const MAP = { W: 700, H: 440, t: 36, b: 32 };            // lineage map size, shared with its key
+const mapSize = () => onPhone() ? { W: 310, H: 390, t: 36, b: 42 } : { W: 700, H: 440, t: 36, b: 32 };   // shared with its key
 const bandWidth = (cells, slot) => Math.max(1.6, slot * 0.9 * Math.min(1, Math.log10(Math.max(1, cells)) / LOG_MAX_LINEAGE));
 
 function drawLineageMap(container, colony, o) {
@@ -38,8 +38,8 @@ function drawLineageMap(container, colony, o) {
   // count on a log scale. A band is blue while any of its cells divide and
   // gray once all have stopped; stopped cells stay in the colony.
   // o: { treeRounds, rounds, label }
-  const W = MAP.W, H = MAP.H, m = { l: 14, r: 14, t: MAP.t, b: MAP.b };
-  const iw = W - m.l - m.r, ih = H - m.t - m.b, wTree = 0.3 * iw;
+  const phone = onPhone(), { W, H, t, b } = mapSize(), m = { l: 14, r: 14, t, b };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, wTree = (phone ? 0.36 : 0.3) * iw;
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label });
   container.appendChild(s);
   const T = o.treeRounds, R = o.rounds;
@@ -48,8 +48,8 @@ function drawLineageMap(container, colony, o) {
   const slot = ih / Math.pow(2, T), thick = (cells) => bandWidth(cells, slot);
 
   // Region captions and the divider between them.
-  text(s, m.l + wTree / 2, 14, `Rounds 1 to ${T}: every cell`, { class: 'axis-title', 'text-anchor': 'middle' });
-  text(s, X(T) + (iw - wTree) / 2, 14, `Rounds ${T + 1} to ${R}: each lineage as one band`, { class: 'axis-title', 'text-anchor': 'middle' });
+  text(s, m.l + wTree / 2, 14, phone ? 'Every cell' : `Rounds 1 to ${T}: every cell`, { class: 'axis-title', 'text-anchor': 'middle' });
+  text(s, X(T) + (iw - wTree) / 2, 14, phone ? 'Each lineage as one band' : `Rounds ${T + 1} to ${R}: each lineage as one band`, { class: 'axis-title', 'text-anchor': 'middle' });
   svg('path', { d: `M${X(T)} ${m.t - 14}V${m.t + ih + 4}`, stroke: '#d5dae3', 'stroke-dasharray': '3 3' }, s);
 
   // Bands, drawn first so the cells sit on top of them.
@@ -93,11 +93,11 @@ function drawLineageMap(container, colony, o) {
 function drawThicknessKey(container, treeRounds) {
   // What band thickness means: three sample bands at fixed cell counts,
   // drawn at the lineage map's scale.
-  const W = 330, H = 26, slot = (MAP.H - MAP.t - MAP.b) / Math.pow(2, treeRounds);
+  const map = mapSize(), W = onPhone() ? 310 : 330, H = 26, slot = (map.H - map.t - map.b) / Math.pow(2, treeRounds);
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf key', role: 'img', 'aria-label': 'Band thickness shows the cells in a lineage, on a log scale' });
   container.appendChild(s);
   [[1e3, '1,000 cells'], [1e6, '1 million'], [1e9, '1 billion']].forEach(([n, label], k) => {
-    const t = bandWidth(n, slot), x = 4 + k * 108;
+    const t = bandWidth(n, slot), x = 4 + k * (W - 6) / 3;
     svg('rect', { x: x, y: 13 - t / 2, width: 26, height: t, fill: BASELINE }, s);
     text(s, x + 32, 17, label, { class: 'tick' });
   });
@@ -109,7 +109,7 @@ function drawColonyGrowth(container, o) {
   // colonies in gray, the newest in blue, with the cell count at which a
   // colony reaches the detection threshold.
   // o: { current, previous[], rounds, thresholdCells, thresholdUm, label }
-  const W = 700, H = 210, m = { l: 66, r: 14, t: 12, b: 32 };
+  const W = onPhone() ? 310 : 700, H = 210, m = { l: 66, r: 14, t: 12, b: 32 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b, yTop = 12;
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label });
   container.appendChild(s);
@@ -134,7 +134,7 @@ function drawColonyGrowth(container, o) {
 function drawTrajectory(container, traj) {
   // Division chance against round for each pool, the variation as a gray
   // band of two standard deviations, and a dotted move for each branch.
-  const W = 170, H = 130, m = { l: 28, r: 6, t: 8, b: 28 };
+  const W = onPhone() ? 250 : 170, H = 130, m = { l: 28, r: 6, t: 8, b: 28 };
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': 'Division chance in each round' });
   container.appendChild(s);
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
@@ -166,7 +166,7 @@ function drawRadiusCurve(container, o) {
   // o: { radiusOf(n), threshold (um), marks: [{ cells, label }], highlight (cells) }
   // Both axes are logarithmic, so the cube-root relationship is a straight
   // line rising one step in radius for every three steps in cell number.
-  const W = 640, H = 300, m = { l: 58, r: 34, t: 14, b: 44 };
+  const phone = onPhone(), W = phone ? 310 : 640, H = phone ? 280 : 300, m = { l: phone ? 52 : 58, r: phone ? 26 : 34, t: 14, b: 44 };
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': 'Colony radius against the number of cells in the colony' });
   container.appendChild(s);
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
@@ -178,7 +178,7 @@ function drawRadiusCurve(container, o) {
   svg('rect', { x: m.l, y: ty, width: iw, height: m.t + ih - ty, fill: '#f3f5f9' }, s);
   text(s, m.l + iw - 6, m.t + ih - 8, 'Below the detection threshold: not counted', { class: 'tick', 'text-anchor': 'end' });
   svg('line', { x1: m.l, x2: m.l + iw, y1: ty, y2: ty, class: 'ref' }, s);
-  text(s, m.l + iw - 4, ty - 5, `Detection threshold, ${o.threshold} µm (assumed)`, { class: 'ref-label', 'text-anchor': 'end' });
+  text(s, m.l + iw - 4, ty - 5, `${phone ? 'Threshold' : 'Detection threshold'}, ${o.threshold} µm (assumed)`, { class: 'ref-label', 'text-anchor': 'end' });
   svg('path', { d: `M${m.l} ${m.t}V${m.t + ih}H${m.l + iw}`, class: 'axis' }, s);
   [1, 1e3, 1e6, 1e9].forEach(n => text(s, sx(n), m.t + ih + 15, n === 1 ? '1' : n === 1e3 ? '1,000' : n === 1e6 ? '1 million' : '1 billion', { class: 'tick', 'text-anchor': 'middle' }));
   [2, 10, 50, 100, 1000].forEach(r => text(s, m.l - 6, sy(r) + 3.5, r.toLocaleString('en-US'), { class: 'tick', 'text-anchor': 'end' }));
@@ -189,7 +189,9 @@ function drawRadiusCurve(container, o) {
   o.marks.forEach(mk => {
     const x = sx(mk.cells), y = sy(o.radiusOf(mk.cells));
     svg('circle', { cx: x, cy: y, r: mk.current ? 6.5 : 4.5, fill: mk.current ? BRANCH : BASELINE }, s);
-    text(s, mk.anchor === 'end' ? x - 8 : x + 12, y + (mk.below ? 16 : -10), mk.label, { class: 'tick', 'text-anchor': mk.anchor || 'start' });
+    // A label that would run off a phone's narrow chart ends at the chart's edge instead.
+    const runsOff = phone && mk.anchor !== 'end' && x + 12 + mk.label.length * 5.8 > W;
+    text(s, runsOff ? W - 4 : mk.anchor === 'end' ? x - 8 : x + 12, y + (mk.below ? 16 : -10), mk.label, { class: 'tick', 'text-anchor': runsOff ? 'end' : mk.anchor || 'start' });
   });
   return s;
 }
@@ -242,7 +244,7 @@ function drawHistogram(container, o) {
   // above, below: colonies outside the radius axis, reported as text markers.
   // overlay: bins of a second plate, drawn as an outline over the bars.
   // bins[i] = { count, parts[] } from the API's binComposition.
-  const W = 470, H = 192, m = { l: 38, r: 8, t: 22, b: 36 };
+  const phone = onPhone(), W = phone ? 310 : 470, H = 192, m = { l: 38, r: 8, t: 22, b: 36 };
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'lf', role: 'img', 'aria-label': o.label || 'Colonies by radius' });
   container.appendChild(s);
   const iw = W - m.l - m.r, ih = H - m.t - m.b, lo = o.edges[0], hi = o.edges[o.edges.length - 1];
@@ -284,7 +286,7 @@ function drawHistogram(container, o) {
   markOverflow(s, o.bins, o.edges, yMax, sx, m.t);
   // Colonies off the radius axis: an arrow and a count at that end.
   if (o.above) text(s, m.l + iw - 2, m.t + 12, `${o.above.toLocaleString('en-US')} ${o.above === 1 ? 'colony' : 'colonies'} larger than ${Math.round(Math.exp(hi)).toLocaleString('en-US')} µm →`, { class: 'offaxis-label', 'text-anchor': 'end' });
-  if (o.below) text(s, m.l + 4, m.t + 12, `← ${o.below.toLocaleString('en-US')} smaller than ${Math.round(Math.exp(lo)).toLocaleString('en-US')} µm`, { class: 'offaxis-label' });
+  if (o.below) text(s, m.l + 4, m.t + (phone && o.above ? 26 : 12), `← ${o.below.toLocaleString('en-US')} smaller than ${Math.round(Math.exp(lo)).toLocaleString('en-US')} µm`, { class: 'offaxis-label' });
   if (o.overlay) {
     let d = '';
     o.overlay.forEach((b, i) => { const y = sy(b.count).toFixed(1); d += (i ? 'L' : 'M') + sx(o.edges[i]).toFixed(1) + ' ' + y + 'L' + sx(o.edges[i + 1]).toFixed(1) + ' ' + y; });

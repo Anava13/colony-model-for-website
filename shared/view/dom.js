@@ -20,4 +20,8 @@ function svg(tag, attrs, parent) {
   return e;
 }
 
-export { $, SVGNS, el, svg };
+// Phones draw each chart near its size on screen, so labels keep their size
+// instead of shrinking with the picture.
+const onPhone = () => window.matchMedia('(max-width: 760px)').matches;
+
+export { $, SVGNS, el, svg, onPhone };

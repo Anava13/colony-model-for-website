@@ -7,7 +7,7 @@ import { state } from '../../state/model/state.js';
 import { F, R, chain, branchNode, ARRESTED_Y, ARRESTED, segDur, segEndPhi, layoutTree, compileTree, segPhiAt } from '../../trajectory/model/tree.js';
 import { sigmoidPoints, drawTrajectory, MODE_NAME } from '../../trajectory/view/trajectory-view.js';
 import { clamp } from '../../../shared/model/format.js';
-import { $, el, svg } from '../../../shared/view/dom.js';
+import { $, el, svg, onPhone } from '../../../shared/view/dom.js';
 import { pathD } from '../../../shared/view/plot.js';
 
 /* ================= Builder UI ================= */
@@ -244,7 +244,7 @@ function renderBuilderPreview() {
   const u = readUniversal();
   const cell = compileTree(state.tree, state.arrested, u);
   const host = $('#preview'); host.innerHTML = '';
-  const plot = drawTrajectory(host, cell, { width: 560, height: 260, showArrested: true, tooltips: false, xMax: state.drag && state.drag.xMax });
+  const plot = drawTrajectory(host, cell, { width: onPhone() ? 310 : 560, height: 260, showArrested: true, tooltips: false, xMax: state.drag && state.drag.xMax });
   state.previewPlot = plot;
   drawEditLayer(plot, u.v);
   const notes = [];
