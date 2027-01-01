@@ -43,6 +43,7 @@ a { color: var(--link); }
 .tool-header { border-bottom: 1px solid var(--line); }
 .tool-header .wrap { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; justify-content: space-between; min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
 .tool-header nav { display: flex; flex-wrap: wrap; gap: 22px; }
+@media (max-width: 760px) { .tool-header nav { gap: 0 22px; } .tool-header nav a { padding: 8px 0; } }
 .wrap { max-width: 1160px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
 .tool-footer { border-top: 1px solid var(--line); color: var(--mut); font-size: 14px; }
 .tool-footer .wrap { padding-top: 18px; padding-bottom: 24px; }

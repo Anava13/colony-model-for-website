@@ -84,6 +84,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .explorer .explorer-body > .pocket-view .panel-names { inset: auto; padding: 0 0 8px; gap: 0; border-top: 0; }
   .explorer .explorer-body > .pocket-view .panel-name { flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 6px; padding: 3px var(--side); overflow: auto hidden; scrollbar-width: none; }
   .explorer-body > .pocket-view .panel-name > * { flex: none; }
+  /* A faded right edge shows that these rows scroll sideways; the added space lets the last item clear it */
+  .explorer .explorer-body > .pocket-view .panel-name, .explorer .pocket-list { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  .explorer .explorer-body > .pocket-view .panel-name::after, .explorer .pocket-list::after { content: ""; flex: none; width: 14px; height: 1px; }
   .explorer-body > .pocket-view .panel-gap { display: none; }
   .explorer .panel-name button.part-word { min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 19px; font-size: 14px; }
   .explorer .panel-name button.part-word.is-off { background: var(--soft); }
