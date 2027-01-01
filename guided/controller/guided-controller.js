@@ -26,6 +26,7 @@
      notes    paragraphs beside the figure
      sources  [{ text, href }] the papers behind the step */
 
+import { openFullModel } from '../view/open-view.js';
 import { renderStepBar, renderHeading, renderControls, renderNav } from '../../lesson/view/frame-view.js';
 import { scrollToElement } from '../../shared/view/scroll.js';
 import { renderPlayer, paintTransport, paintNarration, showPanel, spotlight, renderParts, renderNotes, renderSources, renderColumns } from '../view/player-view.js';
@@ -69,7 +70,7 @@ function startGuidedLesson(root, lesson) {
     else startPlayer(step, columns);
     renderNotes(columns.side, step.notes);
     renderSources(columns.side, step.sources);
-    const openFull = () => { location.href = lesson.fullModel; };
+    const openFull = () => openFullModel(lesson.fullModel);
     renderNav(root, { first: i === 0, last: i === lesson.steps.length - 1,
       onBack: () => goTo(i - 1), onNext: () => goTo(i + 1), onSkip: openFull, onOpen: openFull });
     if (moved) { scrollToElement(root); heading.focus({ preventScroll: true }); }

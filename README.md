@@ -78,7 +78,8 @@ The complete figure sits behind it in `full/`.
 guided/             shared by both lessons; knows no biology
   controller/       the steps, the player, and its timing
   view/             the player, the zoomed window, reporting page height to a host
-  full-model.*      phone layout and back link added to the two full models
+  full-model.*      phone layout and back link added to the two full models;
+                    on a phone they open outside the Showit frame, full screen
 telomere/           replication/ has the same layout
   model/steps.js    all lesson wording and which drawing each step plays: edit text here
   view/drawing.js   paints one frame with the figure's own code
