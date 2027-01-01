@@ -18,6 +18,10 @@ checks that they still do.
 Live page (after GitHub Pages is on): `https://anava13.github.io/colony-model-for-website/`
 Open the explorer directly: add `#explorer` to the address.
 
+The `telomere/` and `replication/` folders hold two more guided lessons, drawn
+from the dissertation's telomere and replication models. See
+[Guided lessons](#guided-lessons-telomere-and-replication).
+
 The `mcm-resin-cast/` folder holds a second, separate lesson, on the surface of
 the Mcm2-7 double hexamer. It shares this site's styles and has its own README.
 
@@ -63,6 +67,39 @@ Two rules keep this easy to follow:
 2. **Lesson content is data.** Every word the lesson shows lives in
    `lesson/model/steps.js`. Numbers in the reveals come from the plate on
    screen, so the text can't drift from the figure.
+
+## Guided lessons: telomere and replication
+
+Each lesson plays the drawings of a dissertation figure, one idea per step,
+with plain-language text and a zoomed window that stays readable on a phone.
+The complete figure sits behind it in `full/`.
+
+```
+guided/             shared by both lessons; knows no biology
+  controller/       the steps, the player, and its timing
+  view/             the player, the zoomed window, reporting page height to a host
+  full-model.*      phone layout and back link added to the two full models
+telomere/           replication/ has the same layout
+  model/steps.js    all lesson wording and which drawing each step plays: edit text here
+  view/drawing.js   paints one frame with the figure's own code
+  engine/           GENERATED: drawings and animation code taken from the figure
+  full/             GENERATED: the complete figure
+replication/        also has the chromosome step: model/cells.js, view/ and controller/chromosome-*
+tools/split-models.mjs     writes engine/ and full/ from the dissertation repo
+tests/guided-frames.mjs    checks that every frame still matches the original
+```
+
+The originals in `Dissertation-External-features` are cited and never edited.
+Do not edit the generated folders by hand either. After changing anything that
+touches the drawings, run
+
+```
+node tests/guided-frames.mjs <path to Dissertation-External-features>
+```
+
+`#step-4` in a lesson's address opens step 4. In a Showit page, use the same
+embed code as the Colony Model with the lesson's address: both send the same
+height message.
 
 ## Running it on your computer
 

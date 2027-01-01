@@ -1,0 +1,67 @@
+/* Full models: what the website adds around each original page.
+
+   The pages in telomere/full and replication/full are copies of the
+   dissertation's figures. This file colors the page around the drawings, adds
+   the link back to the lesson, and lays the page out on phones. It leaves the
+   drawings alone. */
+
+body { background: #fdfaf4; }
+body > header, header.fig, .nav, #navwrap { background: #fdfaf4; border-color: #e0d6c4; }
+.model-bar { padding: 12px 26px; background: #f3ebdc; border-bottom: 1px solid #e0d6c4; font: 600 15px/1.5 "Libre Franklin", Arial, sans-serif; }
+.model-bar a { color: #1a5c9e; }
+
+/* Inside a Showit page the frame is as tall as its content, so a height taken
+   from the window would only ever grow. */
+.framed .wrap, .framed #app { min-height: 0; }
+.framed .nav, .framed #navwrap { max-height: none; position: static; }
+.framed .capkey { position: absolute; inset: auto 0; background: none; }
+.framed .capkeybox { max-height: none; border: 1px solid #e0d6c4; }
+
+.step-picker, .stage-tools { display: none; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .model-bar { padding: 12px 16px; }
+  body > header, header.fig { padding: 14px 16px; }
+  body > header h1, header.fig h1 { font-size: 20px; line-height: 1.25; }
+  /* These paragraphs describe the chart, which the list replaces */
+  body > header p, header.fig p:not(.loaderror) { display: none; }
+  .wrap, #app { display: block; min-height: 0; }
+  .nav, #navwrap { width: auto; padding: 12px 16px; position: static; max-height: none; overflow: visible; }
+  .listed { display: none !important; }
+  #navtabs { flex-wrap: wrap; }
+  #navtabs .navtab { min-height: 44px; font-size: 14px; }
+  .display, #stagewrap { padding: 16px 16px 40px; width: auto; container-type: normal; }
+  h2, #steptitle { font-size: 20px; line-height: 1.3; }
+
+  .step-picker { display: block; }
+  .step-picker summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #1b2638; color: #fff; border-radius: 4px; font: 600 15px/1.3 "Libre Franklin", Arial, sans-serif; cursor: pointer; list-style: none; }
+  .step-picker summary::-webkit-details-marker { display: none; }
+  .step-picker summary::after { content: "▾"; }
+  .step-picker[open] summary::after { content: "▴"; }
+  .step-picker .group { margin: 14px 0 4px; font: 600 13px/1.3 "Libre Franklin", Arial, sans-serif; color: #5b5a5c; }
+  .step-picker button { display: block; width: 100%; min-height: 44px; padding: 9px 12px; text-align: left; font: 400 15px/1.35 "Libre Franklin", Arial, sans-serif; color: #1b2638; background: none; border: 0; border-bottom: 1px solid #e0d6c4; cursor: pointer; }
+  .step-picker button[aria-current="true"] { background: #f3ebdc; font-weight: 600; }
+
+  /* The drawing keeps a readable size and scrolls sideways */
+  .stage, #stage { margin-left: -16px; margin-right: -16px; padding: 8px 0; border-left: 0; border-right: 0; border-radius: 0; -webkit-overflow-scrolling: touch; }
+  .panelsvg, svg.panelsvg { width: 800px; min-width: 800px; max-width: none; }
+  .fit .panelsvg, .fit svg.panelsvg { width: 100%; min-width: 0; }
+  .stage-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; font: 400 14px/1.4 "Libre Franklin", Arial, sans-serif; color: #5b5a5c; }
+  .stage-tools button { flex: none; min-height: 44px; padding: 8px 14px; font: 600 14px/1.2 "Libre Franklin", Arial, sans-serif; color: #1b2638; background: #fff; border: 1px solid #e0d6c4; border-radius: 4px; cursor: pointer; }
+  .fit .stage-tools span { visibility: hidden; }
+
+  #transport { max-width: none; flex-wrap: wrap; gap: 8px; }
+  #transport button { min-height: 44px; min-width: 44px; padding: 8px 12px; font-size: 15px; }
+  #transport #scrub { flex: 1 1 100%; order: 5; height: 44px; margin: 0; }
+  #framelab, #framecount { order: 6; font-size: 14px; white-space: normal; }
+  .caprow { display: block; }
+  .cap, #captiontext { font-size: 16px; line-height: 1.55; max-width: none; overflow-wrap: anywhere; }
+  #refs, .refs { font-size: 14px; overflow-wrap: anywhere; }
+  .capkeybtn { min-height: 44px; font-size: 14px; }
+  .capkeybox { padding: 18px 16px; overflow-x: auto; }
+  #chrcontrols { flex-direction: column; align-items: stretch; font-size: 15px; }
+  #chrcontrols select { min-height: 44px; max-width: 100%; display: block; width: 100%; font-size: 16px; }
+  #chrcontrols button { min-height: 44px; }
+  #chrcontrols input[type="checkbox"] { width: 22px; height: 22px; vertical-align: middle; }
+}
