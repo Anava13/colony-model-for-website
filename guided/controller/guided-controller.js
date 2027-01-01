@@ -8,7 +8,9 @@
      scenes   [{ value, label, clips }]; with more than one, buttons choose
               between them. A clip is one panel of the model:
                 key     the panel's name in the model
-                view    where a zoomed window starts, [[frame, x], ...]. In
+                view    where a zoomed window starts, [[frame, x], ...], with
+                        y as a third value when a part enters from above or
+                        below. In
                         place of x, { wide, narrow } gives the whole window,
                         each [x, y, width, height], for a wide and a phone
                         screen; keep one shape per step so the page holds still
@@ -31,6 +33,7 @@ import { renderStepBar, renderHeading, renderControls, renderNav } from '../../l
 import { scrollToElement } from '../../shared/view/scroll.js';
 import { renderPlayer, paintTransport, paintNarration, showPanel, spotlight, renderParts, renderNotes, renderSources, renderColumns } from '../view/player-view.js';
 import { moveWindow, partCenter } from '../view/camera-view.js';
+import { unpin } from '../view/pin-view.js';
 import { reportHeight } from '../view/host-view.js';
 
 const NARROW = 560;   // figure width, in pixels, under which the drawing zooms in for a phone
@@ -135,7 +138,9 @@ function startGuidedLesson(root, lesson) {
     const found = spotlight(svg, p.part ? p.part.sel : null);
     if (p.ui.missing) p.ui.missing.hidden = !p.part || found;
     p.ui.host.classList.toggle('narrow', p.ui.host.clientWidth < NARROW);
-    moveWindow(svg, windowFor(svg, clip, frame), changed || p.whole);
+    const pins = lesson.drawing.pins || [], pinned = !p.whole && p.ui.host.clientWidth < NARROW && !!lesson.drawing.shapes?.[clip.key];
+    if (!pinned) unpin(svg, pins);
+    moveWindow(svg, windowFor(svg, clip, frame), changed || p.whole, pinned ? pins : []);
     p.lastKey = clip.key;
     paintNarration(p.ui, lineFor(p.at));
     paintTransport(p.ui, { at: p.at, total: p.frames.length, playing: p.playing, whole: p.whole, zooms: sceneZooms() });
@@ -143,13 +148,15 @@ function startGuidedLesson(root, lesson) {
 
   function windowFor(svg, clip, frame) {
     // MODEL: the part of the drawing to show, in drawing units (TERMINAL)
-    const d = lesson.drawing, shape = player.ui.host.clientWidth < NARROW ? d.narrow : d.wide;
-    if (player.whole) return box(clip.whole || [0, d.wide.y, d.width, d.wide.h]);
+    const d = lesson.drawing, size = player.ui.host.clientWidth < NARROW ? 'narrow' : 'wide';
+    const shapes = (d.shapes && d.shapes[clip.key]) || d, shape = shapes[size];
+    if (player.whole) return box(clip.whole || [0, shapes.wide.y, d.width, shapes.wide.h]);
     const set = (clip.view || []).filter(v => v[0] <= frame).pop();
-    if (set && typeof set[1] === 'object') return box(shape === d.narrow ? set[1].narrow : set[1].wide);
-    const center = set ? set[1] + d.narrow.w / 2
-      : partCenter(svg, clip.follow.sel) + (0.5 - clip.follow.at) * d.narrow.w;
-    return { x: Math.max(0, Math.min(d.width - shape.w, center - shape.w / 2)), y: shape.y, w: shape.w, h: shape.h };
+    if (set && !Array.isArray(set[1]) && typeof set[1] === 'object') return box(set[1][size]);
+    const center = set ? set[1] + shapes.narrow.w / 2
+      : partCenter(svg, clip.follow.sel) + (0.5 - clip.follow.at) * shapes.narrow.w;
+    const y = set && set[2] !== undefined ? set[2] : shape.y;
+    return { x: Math.max(0, Math.min(d.width - shape.w, center - shape.w / 2)), y, w: shape.w, h: shape.h };
 
     function box([x, y, w, h]) {
       // MODEL: a window written as four numbers (TERMINAL)
@@ -159,8 +166,10 @@ function startGuidedLesson(root, lesson) {
 
   function sceneZooms() {
     // MODEL: false when every frame already shows the whole drawing (TERMINAL)
-    const size = player.ui.host.clientWidth < NARROW ? 'narrow' : 'wide';
-    return player.scene.clips.some(c => !c.whole || c.view.some(v => String(v[1][size]) !== String(c.whole)));
+    const d = lesson.drawing, size = player.ui.host.clientWidth < NARROW ? 'narrow' : 'wide';
+    return player.scene.clips.some(c => c.whole
+      ? c.view.some(v => String(v[1][size]) !== String(c.whole))
+      : ((d.shapes && d.shapes[c.key]) || d)[size].w < d.width);
   }
 
   function lineFor(n) {

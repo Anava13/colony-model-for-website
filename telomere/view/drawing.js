@@ -3,10 +3,21 @@
 
 /* global TELOMERE_PANELS, ANIM, clearAnimationClasses, paintHalves, paintActors, paintDerived, frameAt, frameInterval */
 
+// The drawings about the cap carry a name and a readout above the DNA. A phone
+// shows them on two lines of their own, held in place while the window moves.
+const CAPPED = ['step09', 'offA', 'offC', 'offD', 'offE'];
+const cap = { wide: { y: 0, w: 888, h: 290 }, narrow: { y: -24, w: 340, h: 290 } };
+
 const drawing = {
   width: 880,
-  narrow: { y: 44, w: 340, h: 250 },
-  wide: { y: 44, w: 700, h: 250 },
+  wide: { y: 0, w: 880, h: 290 },
+  narrow: { y: 18, w: 340, h: 265 },
+  shapes: Object.fromEntries(CAPPED.map(key => [key, cap])),
+  pins: [
+    { sel: '.capbar', x: 576, to: 27, dy: -4 },
+    { sel: '.allelelab', x: 12, to: 8, dy: -32 },
+    { sel: '.condlab', x: 375, to: 332, dy: -33 }
+  ],
 
   panel: (key) => TELOMERE_PANELS[key],
   frameCount: (key) => (ANIM[key] ? ANIM[key].frames.length : 1),
@@ -14,6 +25,7 @@ const drawing = {
 
   paint(svg, key, n) {
     // VIEW: the panel as the model draws it at frame n (TERMINAL)
+    svg.toggleAttribute('data-capped', CAPPED.includes(key));
     clearAnimationClasses(svg);
     if (ANIM[key]) {
       const frame = frameAt(key, n);

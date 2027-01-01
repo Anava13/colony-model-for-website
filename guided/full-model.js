@@ -12,6 +12,13 @@ import { PHONE } from './view/screen-view.js';
 
 const SITE = 'https://alejandronavarrogenetics.showit.site/';   // the lesson's page is <model>-model
 
+// Drawings with parts that pass the edge of the original window. Each gets the
+// window [x, y, width, height] that holds them.
+const ROOM = { telomere: { offC: [0, 0, 888, 300] }, replication: {
+  step03: [0, -36, 880, 336], step05: [0, -36, 880, 336], step07: [0, 0, 880, 346],
+  step09: [0, -55, 880, 355], step11: [-56, 0, 994, 300]
+} };
+
 function startFullModel() {
   // CONTROLLER: add the phone layout and, in a Showit page, report the height
   const page = findParts(), steps = listSteps(), model = document.body.dataset.model;
@@ -74,6 +81,14 @@ function startFullModel() {
     markCurrent(picker, currentKey());
     paintNav(nav, steps[at - 1], steps[at + 1]);
     refreshNote();
+    giveRoom(page.stage, ROOM[model][currentKey()]);
+  }
+  function giveRoom(stage, box) {
+    // VIEW: widen the drawing's window so that no part is cut off (TERMINAL)
+    const svg = [...stage.querySelectorAll('.panelsvg')].find(s => s.getClientRects().length);
+    if (!svg || !box) return;
+    svg.setAttribute('viewBox', box.join(' '));
+    svg.classList.toggle('untrimmed', box[1] + box[3] > 300);
   }
   function drawPicker(bar, list, onPick) {
     // VIEW: the list of drawings, closed until it is opened (TERMINAL)

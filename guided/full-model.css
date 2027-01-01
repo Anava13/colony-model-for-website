@@ -63,6 +63,7 @@ body > header, header.fig, .nav, #navwrap { background: #fdfaf4; border-color: #
      (20 units) is trimmed. */
   .panelsvg, svg.panelsvg { width: 258.82%; min-width: 0; max-width: none; margin: 0 0 -5.88%; }
   .whole .panelsvg, .whole svg.panelsvg { width: 100%; margin-bottom: -2.27%; }
+  .panelsvg.untrimmed, .whole .panelsvg.untrimmed { margin-bottom: 0 !important; }
   .panelsvg .noted { visibility: hidden; }
   .drawing-note { display: block; margin: 8px 0 0; font: 400 14px/1.5 var(--ui); color: #5b5a5c; }
   .drawing-note:empty { display: none; }
@@ -127,7 +128,8 @@ body > header, header.fig, .nav, #navwrap { background: #fdfaf4; border-color: #
   .zoom-button, .whole .turn-hint { display: none; }
   .step-picker summary { margin: 0; }
   .step-list { max-height: calc(100dvh - 40px); }
-  .panelsvg, svg.panelsvg, .whole .panelsvg, .whole svg.panelsvg { --w: min(100vw, (100dvh - 97px) * 3.14); width: var(--w); margin: 0 auto calc(var(--w) * -0.0227); }
+  .panelsvg, svg.panelsvg, .whole .panelsvg, .whole svg.panelsvg { --w: min(100vw, (100dvh - 97px) * 3.14); width: var(--w); margin: 0 auto calc(var(--w) * -0.0227); max-height: calc(100dvh - 76px); }
+  .panelsvg.untrimmed, .whole .panelsvg.untrimmed { max-height: calc(100dvh - 98px); }
   #transport { flex-wrap: nowrap; padding-top: 5px; padding-bottom: calc(5px + env(safe-area-inset-bottom)); }
   #transport #framelab, #transport #framecount { order: 2; flex: 0 0 auto; line-height: 44px; }
   #transport #scrub { flex-basis: 120px; }

@@ -6,11 +6,16 @@
 
 const GLIDE_MS = 500;
 
-function moveWindow(svg, to, jump) {
-  // VIEW: glide the drawing's viewBox to the new window, or jump there (TERMINAL)
+function moveWindow(svg, to, jump, pins = []) {
+  // VIEW: glide the drawing's viewBox to the new window, or jump there. Pinned
+  // labels keep their place in the window as it moves (TERMINAL)
   cancelAnimationFrame(+svg.dataset.glide || 0);
   const now = svg.viewBox.baseVal, from = { x: now.x, y: now.y, w: now.width, h: now.height };
-  const set = (k) => svg.setAttribute('viewBox', ['x', 'y', 'w', 'h'].map(d => (from[d] + (to[d] - from[d]) * k).toFixed(1)).join(' '));
+  const set = (k) => {
+    svg.setAttribute('viewBox', ['x', 'y', 'w', 'h'].map(d => (from[d] + (to[d] - from[d]) * k).toFixed(1)).join(' '));
+    for (const p of pins) svg.querySelectorAll(p.sel).forEach(e => e.setAttribute('transform', `translate(${(now.x + p.to - p.x).toFixed(1)} ${p.dy})`));
+  };
+  svg.classList.toggle('pinned', pins.length > 0);
   const reshaped = Math.abs(from.w / from.h - to.w / to.h) > 0.01;   // gliding would change the page's height
   if (jump || reshaped || matchMedia('(prefers-reduced-motion: reduce)').matches) { set(1); return; }
   const start = performance.now();

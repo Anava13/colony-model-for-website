@@ -7,9 +7,11 @@
 /* The model's own notes and status badges are written for specialists and sit
    outside the zoomed window. The line under the drawing replaces them; the
    full model keeps them. */
-.drawing svg .capbar, .drawing svg .notelab, .drawing svg .polelab { display: none; }
-.drawing.narrow svg .glyphlab:not(.xs) { font-size: 12px; }
-.drawing.narrow svg .glyphlab.sm { font-size: 11px; }
+.drawing svg:not([data-capped]) .capbar, .drawing svg .notelab, .drawing svg .polelab { display: none; }
+.drawing.narrow svg:not([data-panel="step11"]) .glyphlab:not(.xs) { font-size: 12px; }
+.drawing.narrow svg:not([data-panel="step11"]) .glyphlab.sm { font-size: 11px; }
+.drawing svg.pinned .condstrip { display: none; }
+.drawing svg.pinned .condlab { text-anchor: end; }
 
 .narration { font: 400 18px/1.5 var(--serif); margin: 10px 0 12px; min-height: 3em; max-width: 66ch; }
 .player-row { display: flex; gap: 8px; align-items: center; }

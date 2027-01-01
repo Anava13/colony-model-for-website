@@ -9,8 +9,9 @@ ANIM.pools = { fps: 1, label: 'The three pools', frames: [{}, {}, {}] };   // on
 
 const drawing = {
   width: 880,
-  narrow: { y: 10, w: 340, h: 246 },
-  wide: { y: 10, w: 620, h: 246 },
+  wide: { y: 0, w: 880, h: 274 },
+  narrow: { y: 0, w: 384, h: 274 },
+  shapes: { step11: { wide: { y: 0, w: 560, h: 274 }, narrow: { y: 0, w: 384, h: 274 } } },   // follows one fork
 
   panel: (key) => REPLICATION_PANELS[key] || CHROMOSOME_PANELS[key],
   frameCount: (key) => Math.max(1, frameCount(key)),   // a still panel is one frame

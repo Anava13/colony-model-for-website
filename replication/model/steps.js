@@ -23,7 +23,7 @@ const STEPS = [
     label: 'The site',
     headline: 'Copying starts at marked sites called origins',
     text: ['A cell copies its DNA from many starting points at once. In baker’s yeast each one is marked by a short sequence, the ARS. The genome has over 12,000 stretches that look like the core of that sequence, and about 400 of them are used.'],
-    scenes: [{ value: 'one', label: 'Search', clips: [{ key: 'step01', view: [[0, 170], [1, 0], [2, 80], [3, 170]], says: [
+    scenes: [{ value: 'one', label: 'Search', clips: [{ key: 'step01', view: [[0, 170], [1, 33], [2, 80], [3, 170]], says: [
       [0, 'An origin (purple) in a gap between nucleosomes, the spools that DNA is wound on.'],
       [1, 'ORC, a ring of six proteins, binds the DNA and moves along it in search of the sequence.'],
       [4, 'At the origin it locks on.'],
@@ -41,13 +41,13 @@ const STEPS = [
       { key: 'step02', view: [[0, 170], [1, 120], [4, 170]], says: [
         [0, 'ORC waits at the origin with a gap in its ring.'],
         [1, 'Cdc6 arrives and fills the gap. The DNA is now held inside a closed ring.']] },
-      { key: 'step03', view: [[0, 190], [1, 270], [2, 250], [3, 230]], says: [
+      { key: 'step03', view: [[0, 190], [1, 250], [3, 220], [6, 180], [7, 180, -33], [8, 210]], says: [
         [0, 'The platform is ready for the first motor.'],
         [1, 'Cdt1 brings in an MCM ring. The ring is open on one side, so the DNA can slip in.'],
         [4, 'The ring docks against ORC with the DNA inside.'],
         [6, 'Cdc6 leaves first, then Cdt1, and the ring closes around the DNA.']] },
       { key: 'step04', view: [[0, 190], [1, 130], [3, 190]], says: [[0, 'A second Cdc6 takes the empty place, which makes room for a second motor.']] },
-      { key: 'step05', view: [[0, 220], [1, 340], [2, 320], [3, 270], [4, 240]], says: [
+      { key: 'step05', view: [[0, 210], [1, 317], [2, 290], [3, 250], [4, 230], [8, 180, -33], [9, 230]], says: [
         [0, 'The platform is ready again.'],
         [1, 'A second ring comes in facing the first.'],
         [4, 'The two rings meet head to head.'],
@@ -64,12 +64,12 @@ const STEPS = [
     text: ['A kinase is an enzyme that attaches phosphate groups to other proteins. DDK is the one that turns a loaded origin into one that can start. Try the same origin with DDK, without it, and with Rif1 working against it.'],
     sceneLabel: 'DDK',
     scenes: [
-      { value: 'on', label: 'With DDK', clips: [{ key: 'step06', view: [[0, 250], [1, 310], [2, 280], [3, 260]], says: [
+      { value: 'on', label: 'With DDK', clips: [{ key: 'step06', view: [[0, 250], [1, 290], [2, 260], [3, 250]], says: [
         [0, 'The loaded pair, with the yellow brake seated across the seam between the rings.'],
         [1, 'DDK arrives. It needs both rings to hold on to, so it acts only on a complete pair.'],
         [3, 'It docks and pushes the brake off its seat.'],
         [4, 'It adds phosphates (gold stars) to both rings. The brake stays off after DDK leaves.']] }] },
-      { value: 'off', label: 'Without DDK', clips: [{ key: 'offDDK', view: [[0, 170], [1, 200], [2, 230], [3, 250]], says: [
+      { value: 'off', label: 'Without DDK', clips: [{ key: 'offDDK', view: [[0, 160], [1, 225], [2, 240]], says: [
         [0, 'The next helper, the Sld3-Sld7 clamp, comes in as usual.'],
         [2, 'The brake is still on its seat, in the place the clamp needs.'],
         [3, 'The clamp cannot close. This origin will not start.']] }] },
@@ -91,21 +91,21 @@ const STEPS = [
     headline: 'Helper proteins turn the loaded pair into two working motors',
     text: ['An MCM ring is only part of a motor. Each one needs Cdc45 and a set of four proteins called GINS before it can unzip DNA. Several helpers bring those parts in and then leave.'],
     scenes: [{ value: 'one', label: 'Assembly', clips: [
-      { key: 'step07', view: [[0, 250], [1, 80], [2, 150], [3, 210], [4, 240], [6, 270]], says: [
+      { key: 'step07', view: [[0, 250], [1, 88, 72], [2, 160], [3, 200], [4, 240], [6, 250, 14], [7, 250]], says: [
         [0, 'The brake is off and the phosphates are in place.'],
         [1, 'The Sld3-Sld7 clamp comes up from below and closes around the pair.'],
         [6, 'It brings Cdc45, one for each ring.']] },
-      { key: 'step08', view: [[0, 250], [1, 200], [4, 270], [5, 290]], says: [
+      { key: 'step08', view: [[0, 250], [1, 190], [4, 250], [5, 270]], says: [
         [0, 'A second kinase now acts: S-CDK, which is active only once the cell commits to copying.'],
         [1, 'S-CDK marks a helper called Sld2.'],
         [4, 'It also marks the free end of Sld3.'],
         [6, 'Both marks are landing sites for the next helper.']] },
-      { key: 'step09', view: [[0, 200], [4, 330], [5, 300], [6, 270]], says: [
+      { key: 'step09', view: [[0, 200], [1, 185, -56], [2, 190], [3, 175, 4], [4, 282], [6, 247]], says: [
         [0, 'Sld2 is ready, and so is the clamp.'],
         [2, 'Dpb11 holds on to Sld2 and carries two parts with it: GINS and a DNA polymerase, Pol ε.'],
         [4, 'Dpb11 docks on the mark on Sld3 and delivers GINS to the rings. A second set arrives from below.'],
         [6, 'Each ring now has Cdc45 and GINS. This is the complete motor, called CMG. The helpers let go.']] },
-      { key: 'step10', view: [[0, 270]], says: [
+      { key: 'step10', view: [[0, 240], [6, 257]], says: [
         [0, 'Two complete motors sit face to face, still around double-stranded DNA.'],
         [1, 'Mcm10 binds and starts them.'],
         [3, 'The DNA between them comes apart (orange).'],
@@ -122,13 +122,13 @@ const STEPS = [
     text: ['Each motor unzips the DNA ahead of it, and polymerases copy both strands behind it. The place where the strands come apart is called a fork. One origin makes two.'],
     sceneLabel: 'Follow',
     scenes: [
-      { value: 'right', label: 'The right fork', clips: [{ key: 'step11', follow: { sel: '#actor-cmg-r', at: 0.62 }, says: [
+      { value: 'right', label: 'The right fork', clips: [{ key: 'step11', range: [0, 8], follow: { sel: '#actor-cmg-r', at: 0.62 }, says: [
         [0, 'The two motors have just parted at the origin.'],
         [1, 'The copying machinery joins each one: Pol ε for one strand, Pol α for the other.'],
         [2, 'New DNA (blue) appears behind the motor. One strand is made in a single run.'],
         [5, 'The other strand is made in short pieces, each from its own RNA primer (yellow), because DNA can only be built in one direction.'],
         [8, 'The fork keeps going until it meets one from the next origin, or reaches the end of the chromosome.']] }] },
-      { value: 'left', label: 'The left fork', clips: [{ key: 'step11', follow: { sel: '#actor-cmg-l', at: 0.38 }, says: [
+      { value: 'left', label: 'The left fork', clips: [{ key: 'step11', range: [0, 8], follow: { sel: '#actor-cmg-l', at: 0.38 }, says: [
         [0, 'The two motors have just parted at the origin.'],
         [1, 'The left fork carries the same machinery as the right one, reversed.'],
         [2, 'New DNA (blue) appears behind the motor. One strand is made in a single run.'],
@@ -150,7 +150,7 @@ const STEPS = [
     text: ['So far you have followed one origin. A chromosome has many, and they do not all start at once. This small model chromosome has six.'],
     scenes: [{ value: 'one', label: 'Map', clips: [
       { key: 'chrLIVE', range: [0, 2], show: [], whole: CHROMOSOME, mark: [[0, ['L1', 'R1', 'CEN']], [1, ['L2', 'R2']], [2, ['L3', 'R3', 'TEL-L', 'TEL-R']]],
-        view: [[0, { wide: CHROMOSOME, narrow: [300, 65, 280, 202.6] }], [1, { wide: CHROMOSOME, narrow: [83, 65, 280, 202.6] }], [2, { wide: CHROMOSOME, narrow: [18, 65, 280, 202.6] }]], says: [
+        view: [[0, { wide: CHROMOSOME, narrow: [300, 65, 280, 202.6] }], [1, { wide: CHROMOSOME, narrow: [76, 65, 280, 202.6] }], [2, { wide: CHROMOSOME, narrow: [18, 65, 280, 202.6] }]], says: [
           [0, 'L1 and R1 sit on either side of the centromere (CEN), the point where the chromosome is pulled apart when the cell divides.'],
           [1, 'L2 and R2 are further out, one on each arm.'],
           [2, 'L3 and R3 are close to the telomeres (TEL), the two ends of the chromosome.']] },
@@ -170,17 +170,17 @@ const STEPS = [
     sceneLabel: 'Origins',
     scenes: [
       { value: 'center', label: 'L1 and R1', clips: [{ key: 'chrLIVE', range: [0, 6], show: ['meters', 'recruit', 'ddk'], whole: CHROMOSOME, mark: [[0, ['L1', 'R1']]],
-        view: [[0, { wide: [192, 88, 497, 129.9], narrow: [320, 62, 240, 173.6] }]], says: [
+        view: [[0, { wide: [192, 85, 497, 129.9], narrow: [320, 62, 240, 173.6] }]], says: [
           [0, 'Both meters start empty.'],
           [1, 'The centromere carries a group of proteins called the Ctf19 complex. It brings the largest share of DDK to L1 and R1.'],
           [5, 'With the most DDK, these two meters fill first.']] }] },
       { value: 'arms', label: 'L2 and R2', clips: [{ key: 'chrLIVE', range: [0, 6], show: ['meters', 'recruit', 'ddk'], whole: CHROMOSOME, mark: [[0, ['L2', 'R2']]],
-        view: [[0, { wide: [120, 62, 640, 167.3], narrow: [103, 62, 240, 173.6] }]], says: [
+        view: [[0, { wide: CHROMOSOME, narrow: [18, 62, 280, 202.6] }]], says: [
           [0, 'L2 and R2 start empty too.'],
           [1, 'Two proteins, Fkh1 and Fkh2, bring DDK here, but a smaller share.'],
           [5, 'By the time L1 and R1 are ready, these two are about a third full.']] }] },
       { value: 'ends', label: 'L3 and R3', clips: [{ key: 'chrLIVE', range: [0, 6], show: ['meters', 'recruit', 'ddk', 'rif'], whole: CHROMOSOME, mark: [[0, ['L3', 'R3', 'TEL-L', 'TEL-R']]],
-        view: [[0, { wide: CHROMOSOME, narrow: [20, 62, 240, 173.6] }]], says: [
+        view: [[0, { wide: CHROMOSOME, narrow: [18, 62, 240, 173.6] }]], says: [
           [0, 'L3 and R3 sit near the ends.'],
           [1, 'Nothing brings extra DDK here, and Rif1 (purple), held at the telomere, keeps taking marks off.'],
           [5, 'These two meters fill last.']] }] }
@@ -199,7 +199,7 @@ const STEPS = [
     text: ['Copying begins when the first meters reach the line. Each origin that starts sends out two forks, and the copied stretch (blue) grows between them.'],
     scenes: [{ value: 'one', label: 'Copying', clips: [{ key: 'chrLIVE', range: [6, 40], show: ['meters', 'forks'], whole: CHROMOSOME,
       mark: [[6, ['L1', 'R1']], [14, ['L2', 'R2']], [22, ['R3']], [27, ['L3']], [33, []]],
-      view: [[6, { wide: [192, 88, 497, 129.9], narrow: [300, 65, 280, 202.6] }], [12, { wide: [120, 62, 640, 167.3], narrow: [83, 65, 280, 202.6] }], [20, { wide: CHROMOSOME, narrow: [585, 65, 280, 202.6] }],
+      view: [[6, { wide: [192, 85, 497, 129.9], narrow: [300, 65, 280, 202.6] }], [12, { wide: CHROMOSOME, narrow: [76, 65, 280, 202.6] }], [20, { wide: CHROMOSOME, narrow: [585, 65, 280, 202.6] }],
         [27, { wide: CHROMOSOME, narrow: [18, 65, 280, 202.6] }], [34, { wide: CHROMOSOME, narrow: [300, 65, 280, 202.6] }]], says: [
         [6, 'The meters at L1 and R1 are about to reach the line.'],
         [7, 'L1 and R1 start first. Forks leave in both directions.'],
