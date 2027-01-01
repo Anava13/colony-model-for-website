@@ -83,6 +83,11 @@
 .drawing .glyphlab { font-size: 10px; fill: #1a1a1a; font-weight: 600; text-anchor: middle; pointer-events: none; }
 .drawing .glyphlab.sm { font-size: 8.5px; }
 .drawing .glyphlab.xs { font-size: 7px; }
+.drawing .rif1 + .glyphlab.sm, .drawing .rif2 + .glyphlab.sm { font-size: 10px; }
+.drawing .rad50 + .glyphlab { font-size: 10.5px; }
+.drawing .phosstar + .glyphlab.xs { font-size: 6px; }
+.drawing .prot.mind .glyphlab, .drawing .prot.tof1 .glyphlab { font-size: 9px; }
+.drawing .pola .polpath + .glyphlab.sm { font-size: 7.6px; }
 .drawing .glyphlab.lt { fill: #555; font-weight: 500; }
 .drawing .notelab { font-size: 10.5px; fill: var(--muted); text-anchor: middle; }
 .drawing .polelab { font-size: 10px; fill: #555; text-anchor: middle; }

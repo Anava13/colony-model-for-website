@@ -222,6 +222,12 @@ h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
 /* Rif1 and Rif2 only. Held below the rest because they sit in a 24px
    socket; anything larger overflows it. */
 .glyphlab.sm{font-size:11px}
+/* Names that need a smaller size to fit their shape (tools/fit-labels.mjs) */
+.rif1 + .glyphlab.sm, .rif2 + .glyphlab.sm { font-size: 10px; }
+.rad50 + .glyphlab { font-size: 10.5px; }
+.phosstar + .glyphlab.xs { font-size: 6px; }
+.prot.mind .glyphlab, .prot.tof1 .glyphlab { font-size: 9px; }
+.pola .polpath + .glyphlab.sm { font-size: 7.6px; }
 .glyphlab.lt{fill:#555;font-weight:500}
 .notelab{font-size:12px;fill:var(--muted);text-anchor:middle}
 .arrowlab{font-size:12px;fill:#333;text-anchor:middle;font-style:italic}
@@ -552,7 +558,7 @@ h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
 .capkeyclose{margin-top:16px;padding:5px 12px;font:inherit;font-size:12.5px;
   border:1px solid #cfcfcf;border-radius:5px;background:#fff;cursor:pointer}
 .capkeyclose:hover{background:#f6f6f6}</style>
-<link rel="stylesheet" href="../../guided/full-model.css?v=2"><!-- added -->
+<link rel="stylesheet" href="../../guided/full-model.css?v=3"><!-- added -->
 </head>
 <body data-model="telomere"><!-- added -->
 <nav class="model-bar" aria-label="Telomere Model"><a href="../">Back to the lesson</a></nav><!-- added -->
@@ -1064,7 +1070,7 @@ h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
 <g class="fx rnaprimer pending" id="pr-c09"><rect class="primerbody" x="386" y="160" width="40" height="15" rx="2"/><text class="glyphlab sm primerlab" x="406" y="171">RNA</text></g>
 <g class="fx rnaprimer pending" id="pr-c12"><rect class="primerbody" x="512" y="160" width="40" height="15" rx="2"/><text class="glyphlab sm primerlab" x="532" y="171">RNA</text></g>
 <g class="fx rnaprimer pending" id="pr-c14"><rect class="primerbody" x="596" y="160" width="40" height="15" rx="2"/><text class="glyphlab sm primerlab" x="616" y="171">RNA</text></g>
-<g class="pola fx" id="actor-lagpol"><polygon class="polabody" points="176,196 176,216 126,216 126,226 92,206 126,186 126,196"/><text class="glyphlab" x="151" y="210">Pol &#945;-primase</text></g>
+<g class="pola fx" id="actor-lagpol"><polygon class="polabody" points="192,196 192,216 126,216 126,226 92,206 126,186 126,196"/><text class="glyphlab" x="150" y="210">Pol &#945;-primase</text></g>
 <g class="fx pending" id="fx-poldelta"><g id="actor-lagpold"><path class="effect" d="M 92 196 L 16 196" marker-end="url(#lag01-arrow)"/><text class="arrowlab" x="54" y="187">Pol &#948;</text></g></g>
 <g class="capbar">
 <text class="capbarlab" x="600" y="31">cap</text>
@@ -2587,7 +2593,7 @@ h2 .num{color:var(--muted);font-weight:500;margin-right:8px}
 <text class="capslotst on" id="capbasest-ku" x="823" y="11">bound</text>
 </g>
 </g>
-<g class="pola fx" id="actor-pola"><polygon class="polabody" points="764,196 764,216 736,216 736,226 702,206 736,186 736,196"/><text class="glyphlab" x="750" y="210">Pol &#945;-primase</text></g>
+<g class="pola fx" id="actor-pola"><polygon class="polabody" points="802,196 802,216 736,216 736,226 702,206 736,186 736,196"/><text class="glyphlab" x="760" y="210">Pol &#945;-primase</text></g>
 <g class="fx pending" id="fx-est1lab"><text class="notelab" x="470" y="96">Stn1-Ten1 block the Cdc13-Est1 contact</text></g>
 <text class="fx notelab pending" id="fx-primerlab" x="640" y="122">primer internal to the footprint</text>
 <text class="notelab" x="250" y="60">new C-strand restores Rap1 sites, and with them the Rif1 / Rif2 load</text>
@@ -8868,6 +8874,6 @@ function setCapKeyOpen(open) {
 }
 
 initWorkflow();</script>
-<script type="module" src="../../guided/full-model.js?v=2"></script><!-- added -->
+<script type="module" src="../../guided/full-model.js?v=3"></script><!-- added -->
 </body>
 </html>

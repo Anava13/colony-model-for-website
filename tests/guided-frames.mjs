@@ -18,6 +18,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { extname, join, resolve } from 'node:path';
+import { fitLabels } from '../tools/fit-labels.mjs';
 
 const original = process.argv[2];
 if (!original) { console.error('usage: node tests/guided-frames.mjs <path to Dissertation-External-features>'); process.exit(2); }
@@ -34,7 +35,7 @@ const site = resolve(import.meta.dirname, '..');
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const file = path.startsWith('/original/') ? join(resolve(original), path.slice(10)) : join(site, path.endsWith('/') ? path + 'index.html' : path);
-  try { const body = await readFile(file); res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body); }
+  try { const raw = await readFile(file), body = path.startsWith('/original/') && file.endsWith('.html') ? fitLabels(raw.toString().replace(/\r\n/g, '\n')) : raw; res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0, '127.0.0.1');
 await new Promise(r => server.once('listening', r));

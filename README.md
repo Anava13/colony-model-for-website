@@ -87,6 +87,7 @@ telomere/           replication/ has the same layout
   model/steps.js    all lesson wording and which drawing each step plays: edit text here
   view/drawing.js   paints one frame with the figure's own code
   engine/           GENERATED: drawings and animation code taken from the figure
+                    (names are fitted to their shapes by tools/fit-labels.mjs)
   full/             GENERATED: the complete figure
 replication/        also has the chromosome step: model/cells.js, view/ and controller/chromosome-*
 tools/split-models.mjs     writes engine/ and full/ from the dissertation repo

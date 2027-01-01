@@ -17,6 +17,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
+import { fitLabels } from './fit-labels.mjs';
 
 const KEEP = ['pools', 'ddk', 'rif', 'sets', 'meters', 'recruit', 'forks'];
 const DROP_CLASS = /^(tvlayer|chrout|chrev|strandende?|notelab|chrstate alt|chrpar)$/;
@@ -30,8 +31,8 @@ splitLecture(readFileSync(source, 'utf8').replace(/\r\n/g, '\n'));
 function splitLecture(html) {
   // CONTROLLER: write the drawing and its styles
   const scripts = [...html.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  const panel = prune(readObject(html, 'var INLINE_PANELS = ').chrLIVE);
-  const pools = readObject(html, 'window.TOUR_FIGURES = ').pools.replace('class="tfig"', 'class="tfig" data-key="pools"');
+  const panel = fitLabels(prune(readObject(html, 'var INLINE_PANELS = ').chrLIVE));
+  const pools = fitLabels(readObject(html, 'window.TOUR_FIGURES = ').pools.replace('class="tfig"', 'class="tfig" data-key="pools"'));
   const table = keepDrawn(runNormalCell(scripts), panel);
   save('replication/engine/chromosome.js', `${NOTE}var CHROMOSOME_PANELS = ${JSON.stringify({ chrLIVE: panel, pools })};\nvar CHROMOSOME_TABLE = ${JSON.stringify(table)};\n`);
   save('replication/engine/chromosome.css', NOTE + pickStyles(html, panel + pools));
