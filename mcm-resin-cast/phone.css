@@ -1,0 +1,110 @@
+/* Phone and tablet layout, loaded last. In one column the pictures run from edge to edge,
+   the steps are one row of numbers, and the longer readouts fold away.
+   Nothing here may use vh or position: sticky, because the Showit frame is as tall as the page. */
+
+/* Parts that only a small screen shows */
+.fold > summary, .pane-switch, .next-below { display: none; }
+.view-reset { position: absolute; right: 10px; top: 8px; min-height: 40px; padding: 6px 12px; font-size: 14px; background: rgba(255, 255, 255, .94); }
+.pocket-view .view-reset { top: 46px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+@media (max-width: 860px) {
+  /* The longer readouts, closed until asked for */
+  .fold { border-top: 1px solid var(--line); }
+  .fold > summary { display: flex; gap: 10px; align-items: center; min-height: 52px; padding: 10px 16px; font-weight: 600; font-size: 16px;
+                    cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold > summary::before { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--link); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+  .fold[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+  .next-below { display: block; width: 100%; min-height: 48px; margin-top: 18px; }
+  .explorer .explorer-side > .cast-controls button, .side-foot .cast-controls button { flex: 1; min-height: 48px; }
+  .explorer .picker select { font-size: 16px; min-height: 46px; }   /* below 16px, an iPhone zooms the page when a list opens */
+  .explorer .partner-row button, .explorer .explorer-options .choices button, .choices.compact button { min-height: 44px; }
+  .player-bar input[type="range"] { height: 36px; }
+  .tool-header nav a { padding: 10px 0; }
+}
+@media (min-width: 561px) and (max-width: 860px) { .cast-stage .cast-view canvas { aspect-ratio: 4 / 3; } }
+
+/* A phone on its side: the picture has to fit in the short way of the screen */
+@media (min-width: 561px) and (max-device-width: 500px), (min-width: 561px) and (max-device-height: 500px) {
+  .cast-stage .cast-view canvas, .explorer .pocket-view canvas { max-height: 290px; }
+}
+
+@media (max-width: 760px) {
+  /* One row of numbers, with the name of the current step under it */
+  .unit-body .steps, #compare .steps { position: relative; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 5px; margin: 14px 0 12px; padding-bottom: 28px; }
+  .unit-body .steps button, #browser .steps button, #feature-browser .steps button, #compare .steps button { min-height: 44px; padding: 8px 0 0; text-align: center; font-size: 16px; }
+  .steps .step-name { position: absolute; left: 0; bottom: 0; width: 100%; text-align: left; font-size: 16px; line-height: 24px; }
+  .steps button:not([aria-current]) .step-name { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 560px) {
+  /* Text keeps its line on the left; pictures and the frame around them use the full width */
+  :root { --side: 16px; --inset: 26px; }
+  .wrap { padding-left: var(--side); padding-right: var(--side); }
+  .unit-body { margin-left: 0; padding: 14px 0 24px calc(var(--inset) - var(--side) - 2px); }
+  .cast-stage .cast-view, .unit-body .explorer { margin-left: calc(-1 * var(--inset)); margin-right: calc(-1 * var(--side)); border-left: 0; border-right: 0; border-radius: 0; }
+  .explorer .cast-view { margin: 0; }
+  .explorer .explorer-bar, .explorer .explorer-side, .explorer .explorer-options, .explorer .pocket-facts, .explorer .compare-account { padding-left: var(--side); padding-right: var(--side); }
+  .cast-stage .cast-view canvas { aspect-ratio: 1 / 0.88; }
+  .explorer .pocket-view canvas { aspect-ratio: 1 / 0.84; flex: none; }
+  .explorer .prose, .cast-side .prose, .compare-guide { font-size: 17px; }
+  .cast-controls .primary { min-width: 100px; }
+  .player-bar .cast-controls { width: 100%; }
+  .player-bar .cast-controls button { flex: 1; min-height: 46px; }
+  .view-hint { background: rgba(255, 255, 255, .8); }
+  #browser, #feature-browser { margin-top: 16px; }
+
+  /* A guided step names its structure; the last step offers all of them */
+  .explorer:has(.picker[hidden]) .structures { grid-template-columns: minmax(0, 1fr); }
+  .explorer:has(.picker[hidden]) .structure:not([aria-pressed="true"]),
+  .explorer:has(.picker[hidden]) .explorer-bar > :not(.structures) { display: none; }
+  .explorer:has(.picker[hidden]) .explorer-bar { padding-top: 8px; padding-bottom: 8px; }
+  .explorer:has(.picker[hidden]) button.structure[aria-pressed="true"] { border: 0; box-shadow: none; background: none; padding: 0; min-height: 0; pointer-events: none; }
+  .explorer .structure { flex-direction: row; align-items: center; gap: 8px; min-height: 58px; }
+  .pocket-view .stage-message { z-index: 2; background: #fff; }
+  .explorer .structure .origin-art { flex: 0 0 44px; width: 44px; }
+  .explorer:has(.picker:not([hidden])) .structure:has(.origin-art) .structure-words span { display: none; }
+
+  /* One picture at full width, or both */
+  .pane-switch { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; z-index: 1; padding: 8px var(--side); background: #fff; border-top: 1px solid var(--line); }
+  .pane-switch button { min-height: 40px; padding: 4px; font-size: 14px; border-radius: 0; margin-left: -1px; }
+  .pane-switch button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+  .pane-switch button:last-child { border-radius: 0 4px 4px 0; }
+  .pocket-view[data-pane="left"]::after, .pocket-view[data-pane="right"]::after { display: none; }
+  .pocket-view[data-pane="left"] .panel-name:nth-child(2), .pocket-view[data-pane="right"] .panel-name:nth-child(1) { display: none; }
+
+  /* Each caption is one row of switches that slides sideways, so the text below never jumps */
+  .explorer .explorer-body > .pocket-view .panel-names { inset: auto; padding: 0 0 8px; gap: 0; border-top: 0; }
+  .explorer .explorer-body > .pocket-view .panel-name { flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 6px; padding: 3px var(--side); overflow: auto hidden; scrollbar-width: none; }
+  .explorer-body > .pocket-view .panel-name > * { flex: none; }
+  .explorer-body > .pocket-view .panel-gap { display: none; }
+  .explorer .panel-name button.part-word { min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 19px; font-size: 14px; }
+  .explorer .panel-name button.part-word.is-off { background: var(--soft); }
+
+  /* The subunits in one row, so the picture stays near */
+  .subunit-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .subunit-tabs button { padding: 4px 0; font-size: 13px; line-height: 1.25; min-height: 48px; }
+  .explorer .pocket-list { grid-auto-columns: 112px; margin: 0 calc(-1 * var(--side)); border-left: 0; border-right: 0; border-radius: 0; padding: 6px var(--side); }
+  .pocket-facts .partner-row button { text-align: left; }
+
+  /* The comparison: one structure per row, its name on the left and its switches on the right */
+  .compare-panels { --rows: 2; --row: 190px; position: relative; }
+  .compare-panels:has([data-panels="3"]) { --rows: 3; --row: 168px; }
+  #compare .compare-panels .pocket-view { border-top: 0; }
+  #compare .pocket-view canvas { aspect-ratio: auto; height: calc(var(--rows) * var(--row)); }
+  #compare .pocket-view::after { display: none; }
+  .compare-panels .compare-heads { position: absolute; z-index: 1; inset: 0 0 auto; padding: 0; pointer-events: none;
+    grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: repeat(var(--rows), var(--row)); }
+  .compare-panels .compare-head { grid-row: auto; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 calc(100% - 116px) 0 var(--side); text-align: left; font-size: 12.5px; line-height: 1.25; }
+  .compare-panels .compare-head:first-child { padding-top: 22px; }
+  .compare-panels .compare-head + .compare-head { border-top: 1px solid var(--line); }
+  #compare .view-reset { top: 6px; right: 100px; }
+  .compare-panels .compare-head .origin-art { width: 60px; margin: 0 0 2px; align-self: flex-start; }
+  #compare .pocket-view .panel-names, #compare .pocket-view[data-panels="3"] .panel-names { position: absolute; inset: 0 0 auto auto; width: 92px; padding: 0; border: 0; background: none; pointer-events: none; gap: 0;
+    grid-template-columns: 92px !important; grid-template-rows: repeat(var(--rows), var(--row)); }
+  #compare .compare-panels .pocket-view .panel-name { flex-flow: column; justify-content: center; align-items: flex-end; gap: 4px; padding: 20px 8px 0 0; overflow: visible; }
+  #compare .panel-name button.part-word { max-width: 84px; min-height: 32px; padding: 2px 8px; border-radius: 10px; font-size: 12px; line-height: 1.2; background: rgba(255, 255, 255, .9); pointer-events: auto; }
+  .compare-list { max-height: 200px; }
+  .compare-list button, .outcomes button { min-height: 44px; }
+}

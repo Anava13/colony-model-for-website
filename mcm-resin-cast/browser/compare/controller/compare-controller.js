@@ -1,5 +1,6 @@
 /* Compare controller: loads the data, keeps the choices, and passes them to the pictures and the text. */
 
+import { watchPinch, keepInSight } from '../../../../shared/view/touch.js';
 import { loadSceneFile } from '../../../animation/model/scene-file.js';
 import { PAIRS, UNCLAIMED, loadFates, loadResidues, listGroups, findOutcome, findGroup, chooseFirst, countOutcomes, colorPieces, captionPanels,
   describeGroup, describeThree, compareNoise } from '../model/fates.js';
@@ -14,13 +15,14 @@ const PITCH = 0.32;
 
 async function startCompare(root, sceneFile) {
   // CONTROLLER: Build the view, load the data, then follow the reader
-  const state = { pair: PAIRS[0], outcome: 'same', step: 0, chosen: 0, groups: [], onRing: false, off: new Set(), yaw: 0, pitch: PITCH };
+  const state = { pair: PAIRS[0], outcome: 'same', step: 0, chosen: 0, groups: [], onRing: false, off: new Set(), yaw: 0, pitch: PITCH, zoom: 1 };
   let stage = null, fates = null, noise = null;
   const page = buildCompare(root, LESSON, PAIRS, {
     onStep: goToStep,
     onBack: () => goToStep(state.step - 1),
     onNext: () => goToStep(state.step + 1),
     onPair: id => choosePair(PAIRS.find(pair => pair.id === id)),
+    onReset: () => { state.zoom = 1; refresh(); },
     onZoom: onRing => { state.onRing = onRing; refresh(); }
   });
   try {
@@ -40,6 +42,8 @@ async function startCompare(root, sceneFile) {
   new ResizeObserver(fitStage).observe(page.canvas);
   goToStep(0);
   watchPointer();
+  keepInSight(root, page.canvas, 'mcm-resin-cast:scroll', button => Boolean(button.closest('.steps, .panel-names')));
+  page.canvas.addEventListener('webglcontextrestored', refresh);   // a phone drops the picture while the browser is in the background
   return { showPocket };
 
   // === SUB-CONTROLLERS ===
@@ -93,7 +97,7 @@ async function startCompare(root, sceneFile) {
     markGroup(page, index);
     showAccount(page, state.pair, group, (group.outcome ? describeThree : describeGroup)(fates, state.pair, group));
     stage.show(state.pair.entries, group, colorPieces(group));
-    Object.assign(state, { yaw: stage.faceOn(), pitch: PITCH });
+    Object.assign(state, { yaw: stage.faceOn(), pitch: PITCH, zoom: 1 });
     refresh();
   }
 
@@ -103,7 +107,7 @@ async function startCompare(root, sceneFile) {
     const group = state.groups[state.chosen];
     const captions = captionPanels(state.pair, group, colorPieces(group), state.onRing);
     showNames(page, captions, state.off, togglePart);
-    showZoom(page, state.onRing, stage.draw(state));
+    showZoom(page, state.onRing, stage.draw({ ...state, stacked: matchMedia('(max-width: 560px)').matches }), state.zoom);
   }
 
   function togglePart(id) {
@@ -126,6 +130,11 @@ async function startCompare(root, sceneFile) {
     page.canvas.addEventListener('pointerdown', event => {
       from = { x: event.clientX, y: event.clientY };
       page.canvas.setPointerCapture(event.pointerId);
+    });
+    watchPinch(page.canvas, {
+      onStart: () => { from = null; },
+      onPinch: (x, y, spread) => { state.zoom = Math.max(1, Math.min(4, state.zoom * spread)); turnBy(x * 0.008, y * 0.006); },
+      onEnd: () => {}
     });
     page.canvas.addEventListener('pointermove', event => {
       if (!from) return;

@@ -106,10 +106,13 @@ function createCompareStage(canvas, files, unclaimed) {
     }
   }
 
-  function draw({ yaw, pitch, onRing, off }) {
-    // SUB-CONTROLLER: Every panel from one angle; returns the length of 10 Angstroms on the page, or 0 on the ring
+  function draw({ yaw, pitch, onRing, off, stacked = false, zoom = 1 }) {
+    // SUB-CONTROLLER: Every panel from one angle, side by side or stacked where the page is narrow; returns the length of 10 Angstroms on the page, or 0 on the ring
     if (!shown) return 0;
-    const panel = Math.floor(size.width / shown.sides.length);
+    const many = shown.sides.length;
+    const panel = stacked ? size.width : Math.floor(size.width / many);
+    const tall = stacked ? Math.floor(size.height / many) : size.height;
+    wide.zoom = close.zoom = zoom;
     const turn = new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw));
     renderer.setScissorTest(false);
     renderer.clear();
@@ -118,9 +121,9 @@ function createCompareStage(canvas, files, unclaimed) {
     shown.sides.forEach((_, side) => {
       choose(side);
       across = onRing ? placeWide() : placeClose(side);
-      drawPanel(side * panel, onRing ? wide : close);
+      drawPanel(stacked ? 0 : side * panel, stacked ? size.height - (side + 1) * tall : 0, onRing ? wide : close);
     });
-    return onRing ? 0 : panel * 10 / (2 * across);
+    return onRing ? 0 : panel * 10 * zoom / (2 * across);
 
     function choose(side) {
       // VIEW: The group in one structure, with the protein where the pocket is missing or on the ring (TERMINAL)
@@ -142,7 +145,7 @@ function createCompareStage(canvas, files, unclaimed) {
 
     function placeWide() {
       // VIEW: Fit both rings in a panel, so one ring and two are drawn at one scale (TERMINAL)
-      wide.aspect = panel / size.height;
+      wide.aspect = panel / tall;
       wide.updateProjectionMatrix();
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       wide.position.copy(middle).addScaledVector(turn, PAIR_REACH / (slope * Math.min(1, wide.aspect)) + 20);
@@ -153,7 +156,7 @@ function createCompareStage(canvas, files, unclaimed) {
 
     function placeClose(side) {
       // VIEW: Fit the group in a panel at the scale both share; returns half the width in Angstroms (TERMINAL)
-      const aspect = panel / size.height;
+      const aspect = panel / tall;
       const wideReach = shown.reach * Math.max(1, aspect), up = shown.reach * Math.max(1, 1 / aspect);
       Object.assign(close, { left: -wideReach, right: wideReach, top: up, bottom: -up });
       close.updateProjectionMatrix();
@@ -163,10 +166,10 @@ function createCompareStage(canvas, files, unclaimed) {
       return wideReach;
     }
 
-    function drawPanel(x, camera) {
+    function drawPanel(x, y, camera) {
       // VIEW: Render the visible parts in one panel of the canvas (TERMINAL)
-      renderer.setViewport(x, 0, panel, size.height);
-      renderer.setScissor(x, 0, panel, size.height);
+      renderer.setViewport(x, y, panel, tall);
+      renderer.setScissor(x, y, panel, tall);
       renderer.render(scene, camera);
     }
   }
@@ -212,6 +215,7 @@ function createCompareStage(canvas, files, unclaimed) {
     made.outputColorSpace = THREE.LinearSRGBColorSpace;   // the shader already works in display color
     made.autoClear = false;
     made.setClearColor(0xffffff, 1);
+    canvas.addEventListener('webglcontextrestored', () => made.setClearColor(0xffffff, 1));   // a picture a phone dropped comes back with a black ground
     return made;
   }
 

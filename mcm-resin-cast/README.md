@@ -501,3 +501,14 @@ Fitting a rigid partner surface into a pocket would not settle that, because
 proteins change shape when they bind. Testing a pocket would take docking that
 lets both proteins move, followed by binding measurements on versions of MCM
 with the pocket's residues changed.
+
+## Phones and tablets
+
+`phone.css` is loaded last and holds the small-screen layout. Up to 860 px wide, everything sits in one
+column and the longer readouts fold (`.fold`). Up to 560 px, the pictures run from edge to edge, the
+comparison stacks one structure per row, and a switch gives either picture of parts 2 and 3 the full width.
+The file avoids `vh` and `position: sticky`, because the Showit frame is as tall as the page.
+
+`../shared/view/touch.js` adds the touch behavior. One finger turns a picture sideways while the page still
+scrolls up and down; two fingers zoom and tilt. A tap on a button below the picture scrolls the picture back
+into view, by the same `mcm-resin-cast:scroll` message the embed already handles.

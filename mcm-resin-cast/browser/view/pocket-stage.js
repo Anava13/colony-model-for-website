@@ -87,12 +87,15 @@ function createPocketStage(canvas, files, colors) {
     return new THREE.Scene().add(...[depth, color].map(mesh => new THREE.Mesh(mesh.geometry, mesh.material.clone())));
   }
 
-  function draw({ view, group, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off }) {
+  function draw({ view, group, entry, ring, subunit, pocket, partner, partners: shown, reached, shades, coloring, yaw, pitch, off, pane = 'both', zoom = 1 }) {
     // SUB-CONTROLLER: The ring on the left, one pocket, one partner or the pockets of a feature on the right,
     // or a ring with its gate shut on the left and one with its gate open on the right;
     // group names that feature, and shades holds a color for each of its pockets while the reader is on it;
+    // pane is the one picture on show where a phone gives it the full width;
     // returns the length of 10 Angstroms on the page
-    const half = Math.floor(size.width / 2);
+    const half = pane === 'both' ? Math.floor(size.width / 2) : size.width;
+    wide.zoom = close.zoom = zoom;
+    size.pane = pane;
     const chosen = byKey.get(`${entry}/${ring}/${subunit}/${pocket}`);
     const gathered = [...shades.keys()].map(key => byKey.get(key));
     const held = reached.map(row => byKey.get(row.key)).filter(Boolean);
@@ -113,7 +116,7 @@ function createPocketStage(canvas, files, colors) {
     else showPocket();
     const span = partnerView ? placeOnPartner() : view === 'feature' ? placeOnFeature() : placeClose();
     drawPanel(half, close);
-    return half * 10 / span;
+    return pane === 'left' ? 0 : half * 10 * zoom / span;   // the ring is drawn in perspective, so it has no one scale
 
     function drawGates() {
       // SUB-CONTROLLER: Ring 1 of this structure and the open ring, by one camera so that they share angle and scale
@@ -122,7 +125,7 @@ function createPocketStage(canvas, files, colors) {
       drawPanel(0, wide);
       showGate(OPEN_RING.entry);
       drawPanel(half, wide);
-      return half * 10 / span;
+      return half * 10 * zoom / span;
     }
 
     function showGate(shownEntry) {
@@ -335,7 +338,8 @@ function createPocketStage(canvas, files, colors) {
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       wide.aspect = half / size.height;
       wide.updateProjectionMatrix();
-      const distance = reach / (slope * Math.min(1, wide.aspect)) + 20;
+      const tall = wide.aspect > 0.9 ? both.getSize(new THREE.Vector3()).y / 2 * PAIR_ROOM : 0;   // two rings are taller than wide, which a low, wide picture would cut off
+      const distance = Math.max(reach / (slope * Math.min(1, wide.aspect)), tall / slope) + 20;
       wide.position.copy(aim).add(new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw)).multiplyScalar(distance));
       wide.lookAt(aim);
       wide.updateMatrixWorld();
@@ -364,9 +368,11 @@ function createPocketStage(canvas, files, colors) {
     }
 
     function drawPanel(x, camera) {
-      // VIEW: Render the visible parts in one half of the canvas (TERMINAL)
-      renderer.setViewport(x, 0, half, size.height);
-      renderer.setScissor(x, 0, half, size.height);
+      // VIEW: Render the visible parts in one half of the canvas, or all of it where one picture is on show (TERMINAL)
+      if (pane === (x ? 'left' : 'right')) return;
+      const at = pane === 'both' ? x : 0;
+      renderer.setViewport(at, 0, half, size.height);
+      renderer.setScissor(at, 0, half, size.height);
       renderer.render(scene, camera);
     }
   }
@@ -391,7 +397,8 @@ function createPocketStage(canvas, files, colors) {
 
   function pick(x, y, keys) {
     // MODEL: Address of the pocket under a point in the left picture, or null (TERMINAL)
-    const half = Math.floor(size.width / 2);
+    if (size.pane === 'right') return null;
+    const half = size.pane === 'left' ? size.width : Math.floor(size.width / 2);
     if (x > half) return null;
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(x / half * 2 - 1, 1 - y / size.height * 2), wide);
@@ -472,6 +479,7 @@ function createPocketStage(canvas, files, colors) {
     made.outputColorSpace = THREE.LinearSRGBColorSpace;   // the shader already works in display color
     made.autoClear = false;
     made.setClearColor(0xffffff, 1);
+    target.addEventListener('webglcontextrestored', () => made.setClearColor(0xffffff, 1));   // a picture a phone dropped comes back with a black ground
     return made;
   }
 

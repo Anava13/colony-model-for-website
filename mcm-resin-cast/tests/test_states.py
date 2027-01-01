@@ -6,6 +6,7 @@
 import csv
 import gzip
 import json
+import re
 import sys
 import unittest
 from collections import Counter, defaultdict
@@ -433,3 +434,13 @@ class PageFiles(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_the_phone_layout_suits_a_frame_as_tall_as_the_page():
+    # inside the Showit frame, vh grows with the page and sticky never sticks
+    root = Path(__file__).resolve().parent.parent
+    rules = re.sub(r"/\*.*?\*/", "", (root / "phone.css").read_text(encoding="utf-8"), flags=re.S)
+    assert not re.search(r"\d(vh|dvh|svh|lvh)\b|position:\s*sticky", rules)
+    page = (root / "index.html").read_text(encoding="utf-8")
+    assert page.index('href="phone.css"') > page.index('href="browser/compare/compare.css"')
+    assert "'phone.css'" in page

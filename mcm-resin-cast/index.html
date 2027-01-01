@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="cast.css">
 <link rel="stylesheet" href="browser/browser.css">
 <link rel="stylesheet" href="browser/compare/compare.css">
+<link rel="stylesheet" href="phone.css">
 </head>
 <body>
 <header class="tool-header">
@@ -292,6 +293,7 @@
       return [
       '../shared/view/dom.js',
       '../shared/view/scroll.js',
+      '../shared/view/touch.js',
       'animation/controller/animation-controller.js',
       'animation/model/chapters.js',
       'animation/model/scene-file.js',
@@ -315,7 +317,7 @@
       'page/controller/page-controller.js',
       'page/view/panel-view.js',
       'vendor/three.module.min.js',
-      '../styles/site.css', '../styles/lesson.css', 'cast.css', 'browser/browser.css', 'browser/compare/compare.css'];
+      '../styles/site.css', '../styles/lesson.css', 'cast.css', 'browser/browser.css', 'browser/compare/compare.css', 'phone.css'];
     }
 
     async function refreshPage() {

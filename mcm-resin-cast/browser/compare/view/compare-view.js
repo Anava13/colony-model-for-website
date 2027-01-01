@@ -9,9 +9,11 @@ function buildCompare(root, lesson, pairs, actions) {
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the comparison' });
   const scale = el('span', { class: 'scale-bar', text: '10 Å' });
+  const reset = el('button', { type: 'button', class: 'view-reset', text: 'Reset zoom', hidden: '', onclick: actions.onReset });
+  const hint = matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to zoom' : 'Drag to turn all';
   const names = el('div', { class: 'panel-names' });
   const heads = el('div', { class: 'compare-heads' });
-  const steps = lesson.map((step, i) => el('button', { type: 'button', text: `${i + 1} ${step.label}`, onclick: () => actions.onStep(i) }));
+  const steps = lesson.map((step, i) => el('button', { type: 'button', onclick: () => actions.onStep(i) }, [el('span', { text: String(i + 1) }), ' ', el('span', { class: 'step-name', text: step.label })]));
   const guide = el('div', { class: 'compare-guide', 'aria-live': 'polite' });
   const next = el('button', { type: 'button', class: 'primary', text: 'Next', onclick: actions.onNext });
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
@@ -38,14 +40,14 @@ function buildCompare(root, lesson, pairs, actions) {
       choosers,
       el('div', { class: 'explorer-body' }, [
         el('div', { class: 'compare-panels' }, [heads, el('div', { class: 'cast-view pocket-view' }, [canvas, scale,
-          el('span', { class: 'view-hint', text: 'Drag to turn all' }), names, message])]),
+          el('span', { class: 'view-hint', text: hint }), reset, names, message])]),
         el('div', { class: 'explorer-side' }, [guide, picker,
           el('div', { class: 'side-foot' }, [
             el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Distance' }, zoom),
             el('p', { class: 'figure-caption', text: 'All pictures are drawn at one scale.' }), turns])])]),
       account]),
     noise);
-  return { root, canvas, message, scale, names, heads, steps, guide, next, back, choosers, picker, pairButtons, outcomeName, outcomes, account, zoom, list, noise };
+  return { root, canvas, message, scale, reset, names, heads, steps, guide, next, back, choosers, picker, pairButtons, outcomeName, outcomes, account, zoom, list, noise };
 }
 
 function showLesson(page, step, text, index, last) {
@@ -106,7 +108,7 @@ function showAccount(page, pair, group, { lines, check }) {
       ...held.map(side => el('p', { class: 'fact-note', text: `${volume(side)} in the ${titleOf(pair.entries[side])}` }))]),
     el('div', {}, [...lines.map(text => el('p', { text })),
       ...(check ? [el('p', { class: 'compare-check', text: check })] : [])]));
-  page.canvas.setAttribute('aria-label', `From left to right, the ${pair.entries.map(titleOf).join(', the ')}. ${lines[0]}`);
+  page.canvas.setAttribute('aria-label', `In order, the ${pair.entries.map(titleOf).join(', the ')}. ${lines[0]}`);
 }
 
 function showGroups(page, groups, chosen, onChoose) {
@@ -133,9 +135,10 @@ function showNoise(page, { same, activated, apart }, together) {
     : `Merges and splits are changes in geometry. The two double hexamers, inactive (5BK4) and DDK-bound (7P5Z), differ from each other by ${same} of them, compared with ${activated} between the inactive double hexamer and the active single hexamer (3JC5). A merge or split says nothing about what a pocket does.`;
 }
 
-function showZoom(page, onRing, pixels) {
+function showZoom(page, onRing, pixels, zoom) {
   // VIEW: The distance buttons, and the 10 Angstrom bar where the scale is flat (TERMINAL)
   page.zoom.forEach((button, i) => button.setAttribute('aria-pressed', String(Boolean(i) === onRing)));
+  page.reset.hidden = zoom < 1.02;
   page.scale.hidden = onRing;
   page.scale.style.width = `${pixels}px`;
 }

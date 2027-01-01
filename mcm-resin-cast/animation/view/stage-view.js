@@ -78,6 +78,7 @@ function createStage(canvas, sceneFile, colors) {
       // VIEW: Fit the cylinder in the panel, then turn around it (TERMINAL)
       const slope = Math.tan(FIELD_OF_VIEW * Math.PI / 360);
       camera.aspect = panel.width / panel.height;
+      camera.zoom = turn.zoom;
       camera.updateProjectionMatrix();
       const distance = Math.max(HALF_HEIGHT / slope, HALF_WIDTH / (slope * camera.aspect)) + 70;
       const yaw = scene.yaw + turn.yaw;
@@ -180,6 +181,7 @@ function createStage(canvas, sceneFile, colors) {
     made.outputColorSpace = THREE.LinearSRGBColorSpace;   // the shaders already work in display color
     made.autoClear = false;
     made.setClearColor(0xffffff, 1);
+    canvas.addEventListener('webglcontextrestored', () => made.setClearColor(0xffffff, 1));   // a picture a phone dropped comes back with a black ground
     return made;
   }
 

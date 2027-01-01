@@ -1,13 +1,14 @@
 /* Browser controller: loads the data, keeps the page state, and passes the
    reader's choices to the pictures, the facts and the list. */
 
+import { watchPinch, keepInSight } from '../../../shared/view/touch.js';
 import { SUBUNIT_COLORS } from '../../animation/model/chapters.js';
 import { loadSceneFile } from '../../animation/model/scene-file.js';
 import { ORDERS, loadCatalog, listPockets, countPockets, listFeature, shadePockets, listReached, findPocket, findById,
   acrossStates } from '../model/catalog.js';
 import { createPocketStage } from '../view/pocket-stage.js';
 import { FEATURES, FIRST, NEUTRAL, OPEN_RING, PARTNERS, SHOWN_PARTNERS, STATES, titleOf } from '../model/palette.js';
-import { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showOpenGate, showFacts,
+import { buildPage, showStep, showPanelKeys, showPane, showState, showColoring, showPartnerFacts, showFeatureFacts, showOpenGate, showFacts,
   showList,
   markCard, showScale, showMessage } from '../view/browser-view.js';
 
@@ -42,7 +43,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = { view: 'pocket', group: featured ? FEATURES[0].id : 'subunit', step: 0, entry: FIRST, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit', off: new Set(OFF_AT_FIRST),
-    order: 'volume', only: false, yaw: 0, pitch: PITCH, turning: 0, listing: 0 };
+    order: 'volume', only: false, yaw: 0, pitch: PITCH, zoom: 1, pane: 'both', turning: 0, listing: 0 };
   let stage = null, catalog = null;
   const page = buildPage(root, { guide, orders: ORDERS, subunits: SUBUNITS, colors: SUBUNIT_COLORS, featured }, {
     onStep: goToStep,
@@ -55,7 +56,9 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     onColoring: coloring => { state.coloring = coloring; refreshColoring(); refresh(); },
     onPartner: name => togglePartner(name),
     onState: entry => goToState(entry),
-    onToggle: id => togglePart(id)
+    onToggle: id => togglePart(id),
+    onPane: pane => { state.pane = pane; refresh(); },
+    onReset: () => { state.zoom = 1; refresh(); }
   });
   showStep(page, guide, 0);
   try {
@@ -79,6 +82,9 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   goToStep(0);
   new ResizeObserver(fitStage).observe(page.canvas);
   watchPointer();
+  keepInSight(root, page.canvas, 'mcm-resin-cast:scroll', button => button.hidden || Boolean(button.closest('.steps, .panel-names')));   // the last step has a scroll of its own
+  page.canvas.addEventListener('webglcontextrestored', refresh);   // a phone drops the picture while the browser is in the background
+  watchNarrow();
   return { showFeature };
 
   // === SUB-CONTROLLERS ===
@@ -133,6 +139,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     // SUB-CONTROLLER: Bring the pictures, facts and list to one pocket
     const listed = `${state.entry} ${featured ? state.group : row.subunit} ${state.only} ${state.partners}`;
     const moved = row.key !== keyOf(state);
+    if (moved) state.zoom = 1;
     Object.assign(state, { view: 'pocket', ring: row.ring, subunit: row.subunit, pocket: row.pocket });
     state.partner = partner || state.partners.find(name => name in row.partners) || null;
     if (listed !== state.listing) { state.listing = listed; refreshList(); }
@@ -236,6 +243,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     // SUB-CONTROLLER: One partner in place, with every pocket its atoms reach
     const rows = listReached(catalog, state.entry, partner);
     if (!rows.length) return;
+    state.zoom = 1;
     Object.assign(state, { view: 'partner', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
     if (state.step !== guide.length - 1) { state.step = guide.length - 1; showStep(page, guide, state.step); }
     refreshStructures();
@@ -257,6 +265,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   function openFeature(feature) {
     // SUB-CONTROLLER: One feature that spans several subunits, with every pocket that holds part of it
     const rows = listFeature(catalog, feature, state.entry), [first] = rows;
+    state.zoom = 1;
     Object.assign(state, { view: 'feature', group: feature, partner: null, partners: [], only: false,
       ring: first.ring, subunit: first.subunit, pocket: first.pocket, listing: '' });
     if (state.coloring === 'contact') state.coloring = 'subunit';
@@ -272,6 +281,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   function openGate() {
     // SUB-CONTROLLER: The gate of the structure on show, beside the ring that was solved with it open
     const rows = listFeature(catalog, 'gate', state.entry), [first] = rows;
+    state.zoom = 1;
     Object.assign(state, { view: 'open', group: 'gate', partner: null, partners: [], only: false, coloring: 'subunit',
       ring: first.ring, subunit: first.subunit, pocket: first.pocket, listing: '' });
     refreshStructures();
@@ -358,6 +368,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     const gathered = featured ? listFeature(catalog, state.group, state.entry) : [];
     const shades = shadePockets(gathered, SUBUNIT_COLORS);
     showPanelKeys(page, panels(reached), state.off, id => togglePart(id));
+    showPane(page, state.pane, state.zoom);
     showScale(page, stage.draw({ ...state, reached, shades }));
 
     function panels(held) {
@@ -427,12 +438,23 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     refresh();
   }
 
+  function watchNarrow() {
+    // SUB-CONTROLLER: The switch between the pictures exists on a phone only, so a wider page goes back to both
+    const narrow = matchMedia('(max-width: 560px)');
+    narrow.addEventListener('change', () => { if (!narrow.matches) { state.pane = 'both'; refresh(); } });
+  }
+
   function watchPointer() {
     // SUB-CONTROLLER: Drag or arrow keys turn both pictures; a click picks a pocket
     let from = null;
     page.canvas.addEventListener('pointerdown', event => {
       from = { x: event.clientX, y: event.clientY, moved: 0 };
       page.canvas.setPointerCapture(event.pointerId);
+    });
+    watchPinch(page.canvas, {
+      onStart: () => { from = null; },
+      onPinch: (x, y, spread) => { state.zoom = Math.max(1, Math.min(4, state.zoom * spread)); turnBy(x * 0.008, y * 0.006); },
+      onEnd: () => {}
     });
     page.canvas.addEventListener('pointermove', event => {
       if (!from) return;

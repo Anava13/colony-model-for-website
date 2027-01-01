@@ -4,8 +4,9 @@
 import { CHAPTERS, SUBUNIT_COLORS } from '../model/chapters.js';
 import { DURATION, sceneAt, chapterAt, readingPause } from '../model/timeline.js';
 import { loadSceneFile } from '../model/scene-file.js';
+import { watchPinch, keepInSight } from '../../../shared/view/touch.js';
 import { createStage } from '../view/stage-view.js';
-import { buildPlayer, showChapter, showTime, showLabels, showMessage } from '../view/player-view.js';
+import { buildPlayer, showChapter, showTime, showLabels, showZoomed, showMessage } from '../view/player-view.js';
 
 const DATA_URL = new URL('../../data/scene.bin.gz', import.meta.url);
 const SETTLE = 0.05;             // seconds before a chapter's end where it comes to rest
@@ -15,12 +16,13 @@ async function startAnimation(root, sceneFile, onEnd) {
   //             sceneFile is the loaded geometry, where the page has already asked for it
   //             onEnd runs once, when the last step has played out
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0, waiting: false, ended: false };
+  const state = { time: 0, stopAt: DURATION, playing: false, chapter: -1, turn: { yaw: 0, pitch: 0, zoom: 1 }, density: 1, dragging: false, hold: 0, last: 0, cost: 0, sharp: false, sharpen: 0, quick: 0, waiting: false, ended: false };
   const player = buildPlayer(root, CHAPTERS, DURATION, {
     onPlay: togglePlay,
     onChapter: goToChapter,
     onBack: () => goToChapter(state.chapter - 1),
     onNext: () => goToChapter(state.chapter + 1),
+    onReset: () => { zoomTo(1); fitStage(); },
     onScrub: time => { state.playing = false; state.time = time; stillAt(time); }
   });
   let stage = null;
@@ -40,6 +42,8 @@ async function startAnimation(root, sceneFile, onEnd) {
   new ResizeObserver(fitStage).observe(player.canvas);
   fitStage();
   watchDragging();
+  keepInSight(root, player.canvas, 'mcm-resin-cast:scroll', button => Boolean(button.closest('.steps')));
+  player.canvas.addEventListener('webglcontextrestored', refresh);   // a phone drops the picture while the browser is in the background
   prepareRest();
   if (still) goToChapter(0);
   else playWhenSeen();
@@ -96,10 +100,17 @@ async function startAnimation(root, sceneFile, onEnd) {
   function goToChapter(index) {
     // SUB-CONTROLLER: Play one chapter and rest at its end; with reduced motion, show its end
     const chapter = CHAPTERS[index];
+    zoomTo(1);
     state.stopAt = index === CHAPTERS.length - 1 ? DURATION : chapter.end - SETTLE;
     state.time = still ? state.stopAt : chapter.start;
     if (still) refresh();
     else run();
+  }
+
+  function zoomTo(zoom) {
+    // SUB-CONTROLLER: Set how close the picture is, from the whole object to three times the size
+    state.turn.zoom = Math.max(1, Math.min(3, zoom));
+    showZoomed(player, state.turn.zoom);
   }
 
   function togglePlay() {
@@ -192,10 +203,12 @@ async function startAnimation(root, sceneFile, onEnd) {
     player.canvas.addEventListener('pointerdown', event => {
       from = { x: event.clientX, y: event.clientY };
       player.canvas.setPointerCapture(event.pointerId);
-      state.dragging = true;
-      clearTimeout(state.sharpen);
-      state.sharp = false;
-      fitStage();
+      startMoving();
+    });
+    watchPinch(player.canvas, {
+      onStart: () => { from = null; startMoving(); },
+      onPinch: (x, y, spread) => { zoomTo(state.turn.zoom * spread); turnBy(x * 0.008, y * 0.006); },
+      onEnd: () => { state.dragging = false; fitStage(); }
     });
     player.canvas.addEventListener('pointermove', event => {
       if (!from) return;
@@ -215,8 +228,15 @@ async function startAnimation(root, sceneFile, onEnd) {
       turnBy(...move);
     });
 
+    function startMoving() {
+      state.dragging = true;
+      clearTimeout(state.sharpen);
+      state.sharp = false;
+      fitStage();
+    }
+
     function turnBy(yaw, pitch) {
-      state.turn = { yaw: state.turn.yaw + yaw, pitch: Math.max(-1.4, Math.min(1.4, state.turn.pitch + pitch)) };
+      state.turn = { ...state.turn, yaw: state.turn.yaw + yaw, pitch: Math.max(-1.4, Math.min(1.4, state.turn.pitch + pitch)) };
       if (state.playing) return;
       if (state.sharp) { state.sharp = false; fitStage(); return; }
       refresh();

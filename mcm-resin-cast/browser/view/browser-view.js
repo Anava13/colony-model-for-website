@@ -1,6 +1,7 @@
 /* Browser view: the step bar, captions, facts, filters and list. */
 
 import { el } from '../../../shared/view/dom.js';
+import { STACKED } from '../../../shared/view/touch.js';
 import { CLASSES, COLORINGS, FEATURES, PARTNERS, OPEN_RING, SHOWN_PARTNERS, STATES, headOf, nameOf, titleOf } from '../model/palette.js';
 import { ORIGIN_STEPS } from '../model/origin-steps.js';
 
@@ -15,10 +16,14 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
     return el('button', { type: 'button', class: 'structure', title: step.note, 'data-entry': step.entry, onclick: () => actions.onState(step.entry) }, [picture, words]);
   });
   const stateNote = el('p', { class: 'figure-caption' });
-  const steps = guide.map((step, i) => el('button', { type: 'button', text: `${i + 1} ${step.label}`, onclick: () => actions.onStep(i) }));
+  const steps = guide.map((step, i) => el('button', { type: 'button', onclick: () => actions.onStep(i) }, [el('span', { text: String(i + 1) }), ' ', el('span', { class: 'step-name', text: step.label })]));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
   const scale = el('span', { class: 'scale-bar', text: '10 Å' });
+  const reset = el('button', { type: 'button', class: 'view-reset', text: 'Reset zoom', hidden: '', onclick: actions.onReset });
+  const panes = [['both', 'Both'], ['left', 'Left'], ['right', 'Right']].map(([id, text]) =>
+    el('button', { type: 'button', 'data-pane': id, 'aria-pressed': String(id === 'both'), text, onclick: () => actions.onPane(id) }));
+  const hint = matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to zoom' : 'Drag to turn both';
   const leftName = el('p', { class: 'panel-name' });
   const rightName = el('p', { class: 'panel-name' });
   const title = el('h3', { class: 'step-title' });
@@ -64,6 +69,13 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
       el('div', { class: 'choices', role: 'group', 'aria-label': 'Partner proteins' }, partners),
       partnerNote])].filter(Boolean));
 
+  const optionsFold = el('details', { class: 'fold' }, [el('summary', { text: featured ? 'Color the surface' : 'Color the surface or add partner proteins' }), options]);
+  const factsFold = el('details', { class: 'fold' }, [el('summary', { text: featured ? 'Measurements of this feature' : 'Measurements of this pocket' }), facts]);
+  const stacked = matchMedia(STACKED);             // the folds close in one column only; a wide page has no way to open them
+  const setFolds = () => { optionsFold.open = !stacked.matches; factsFold.open = featured || !stacked.matches; };
+  stacked.addEventListener('change', setFolds);
+  setFolds();
+
   root.append(
     el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'explorer' }, [
@@ -73,12 +85,13 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
         stateNote]),
       el('div', { class: 'explorer-body' }, [
         el('div', { class: 'cast-view pocket-view' }, [canvas, scale,
-          el('span', { class: 'view-hint', text: 'Drag to turn both' }),
+          el('span', { class: 'view-hint', text: hint }), reset,
+          el('div', { class: 'pane-switch', role: 'group', 'aria-label': 'Pictures on show' }, panes),
           el('div', { class: 'panel-names' }, [leftName, rightName]), message]),
         el('div', { class: 'explorer-side' }, [guideText, picker, el('div', { class: 'cast-controls' }, [back, next])])]),
-      options, facts]));
+      optionsFold, factsFold]));
   return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, partnerNote, cells, stateNote,
-    options, picker, title, text, back, next, facts, tabs, featureTabs, subunits, only, note, list };
+    options: optionsFold, reset, panes, picker, title, text, back, next, facts, tabs, featureTabs, subunits, only, note, list };
 }
 
 function showStep(page, guide, index) {
@@ -109,6 +122,13 @@ function showPanelKeys(page, panels, off, onToggle) {
       .filter(Boolean)];
   page.leftName.replaceChildren(...caption(panels.left));
   page.rightName.replaceChildren(...caption(panels.right));
+}
+
+function showPane(page, pane, zoom) {
+  // VIEW: Which of the two pictures is on show, and the way back from a closer look (TERMINAL)
+  page.canvas.parentElement.dataset.pane = pane;
+  page.panes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pane === pane)));
+  page.reset.hidden = zoom < 1.02;
 }
 
 function showState(page, entries, entry, open) {
@@ -418,6 +438,7 @@ function markCard(page, key) {
 
 function showScale(page, pixels) {
   // VIEW: Length of the 10 Angstrom bar in the right picture (TERMINAL)
+  page.scale.hidden = pixels === 0;
   page.scale.style.width = `${pixels}px`;
 }
 
@@ -427,4 +448,4 @@ function showMessage(page, text) {
   page.message.hidden = text === '';
 }
 
-export { buildPage, showStep, showPanelKeys, showState, showColoring, showPartnerFacts, showFeatureFacts, showOpenGate, showFacts, showList, markCard, showScale, showMessage };
+export { buildPage, showStep, showPanelKeys, showPane, showState, showColoring, showPartnerFacts, showFeatureFacts, showOpenGate, showFacts, showList, markCard, showScale, showMessage };
