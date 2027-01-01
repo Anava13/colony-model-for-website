@@ -94,6 +94,7 @@ tests/test_states.py              tests of the pockets of each state and their m
 index.html, cast.css              the page, in six collapsible parts with one open at a time
 page/                             opens and closes the parts, and loads the browser's geometry when part 2 or 3 first opens
 preview.jpg                       picture of the lesson for pages that link to it
+preview-phone.jpg                 the same four objects two by two, for phone widths
 animation/                        its code, split into model, view and controller
 browser/                          the pocket act of the lesson: one pocket at a time, same code layout
 vendor/                           three.js 0.170.0 (MIT license)
