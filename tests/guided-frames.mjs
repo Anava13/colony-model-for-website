@@ -8,6 +8,8 @@
       site has leaked into a drawing.
    3. Each step names panels, frames and parts that exist.
    4. The chromosome simulation gives the same runs at fixed seeds.
+   5. The whole-chromosome panel has every part its frames move. It comes from
+      the defense lecture; tools/split-lecture.mjs --check compares it with that.
    Needs Playwright and Chrome; set CHROME to the browser's path if it is not
    found. Exits 1 on any difference. */
 
@@ -73,8 +75,8 @@ await Promise.all(MODELS.map(async (model) => {
       holder.innerHTML = markup;
       for (const c of step.scenes.flatMap(s => s.clips)) {
         const n = drawing.frameCount(c.key);
-        for (const [f] of [...c.says, ...(c.view || [])]) if (f >= n) bad.push(`${step.label}: ${c.key} has ${n} frames, not ${f + 1}`);
-        if (c.says[0][0] !== 0) bad.push(`${step.label}: ${c.key} says nothing at its first frame`);
+        for (const f of [...[...c.says, ...(c.view || []), ...(c.mark || [])].map(v => v[0]), ...(c.range || [])]) if (f >= n) bad.push(`${step.label}: ${c.key} has ${n} frames, not ${f + 1}`);
+        if (c.says[0][0] !== (c.range || [0])[0]) bad.push(`${step.label}: ${c.key} says nothing at its first frame`);
         if (c.follow && !holder.querySelector(c.follow.sel)) bad.push(`${step.label}: nothing matches ${c.follow.sel}`);
       }
       for (const part of step.parts || []) for (const sel of part.sel.split(',')) if (!holder.querySelector(sel)) part.sel.split(',').some(s => holder.querySelector(s)) || bad.push(`${step.label}: ${part.label} is not in the drawing`);
@@ -85,7 +87,9 @@ await Promise.all(MODELS.map(async (model) => {
   report(!steps.bad.length, `${model.name}: ${steps.count} steps name real panels, frames and parts ${steps.bad.join('; ')}`);
 
   let frames = 0; const differ = [];
-  for (const key of steps.keys) {
+  const lecture = await now.evaluate(() => typeof CHROMOSOME_PANELS === 'undefined' ? [] : Object.keys(CHROMOSOME_PANELS));
+  const own = steps.keys.filter(k => !lecture.includes(k));
+  for (const key of own) {
     const before = await was.evaluate((key) => {
       const root = document.querySelector('#p-' + key) || document.querySelector('#stage svg[data-key="' + key + '"]'), svg = root.matches('svg') ? root : root.querySelector('svg'), out = [];
       document.querySelectorAll('[id^="p-"], #stage svg.panelsvg').forEach(p => { p.style.display = 'none'; });
@@ -113,11 +117,17 @@ await Promise.all(MODELS.map(async (model) => {
       if (k >= 0) differ.push(`${key} frame ${i}: ${rows[k]}  now  ${(after[i] || [])[k]}`);
     });
   }
-  report(!differ.length, `${model.name}: ${frames} frames in ${steps.keys.length} panels match the original ${differ.length ? `(${differ.length} differ)\n      ` + differ.slice(0, 8).join('\n      ') : ''}`);
+  report(!differ.length, `${model.name}: ${frames} frames in ${own.length} panels match the original ${differ.length ? `(${differ.length} differ)\n      ` + differ.slice(0, 8).join('\n      ') : ''}`);
 
   if (model.name === 'replication') {
     const runs = () => JSON.stringify(['wt', 'dbf4-1', 'rif1', 'dbf4'].flatMap(g => [1, 2, 3, 4, 5].map(seed => CHROM_RULE.simulate(g, g === 'dbf4', seed, {}))));
     const [a, b] = await Promise.all([was.evaluate(runs), now.evaluate(runs)]);
+    const lost = await now.evaluate(() => {
+      const holder = document.createElement('div'); holder.innerHTML = CHROMOSOME_PANELS.chrLIVE;
+      const ids = new Set([...holder.querySelectorAll('[id]')].map(e => e.id));
+      return CHROMOSOME_TABLE.frames.flatMap(f => [...Object.keys(f.fx), ...Object.keys(f.actors)]).filter(id => !ids.has(id) && !ids.has(id + '-b')).length;
+    });
+    report(!lost, `replication: the whole-chromosome panel has every part its frames move ${lost || ''}`);
     report(a === b, 'replication: the simulation gives the same 20 runs at fixed seeds');
   }
   report(!errors.length, `${model.name}: no page errors ${errors.join('; ')}`);

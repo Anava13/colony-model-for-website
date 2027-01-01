@@ -1,12 +1,15 @@
 /* Replication lesson model: the steps, in order. The biology and its references
-   come from the captions of the full model (replication/full/index.html);
-   change them together. guided/controller/guided-controller.js explains the
+   come from the captions of the full model (replication/full/index.html), and
+   for the whole chromosome from chapters 1 to 3 of the defense lecture; change
+   them together. guided/controller/guided-controller.js explains the
    format. */
 
 import { buildChromosomeFigure } from '../controller/chromosome-controller.js';
 
 const ref = (text, href) => ({ text, href });
 const PAIR = '#actor-mcm1, #actor-mcm1-b, #actor-hept, #actor-hept-b, #actor-occm, #actor-occm-b, #actor-mcm-2, #actor-mcm-2-b, #actor-dh, #actor-dh-b';
+
+const CHROMOSOME = [0, 30, 880, 230];   // the window that holds the whole chromosome
 
 const PARTS = {
   orc: { label: 'ORC', sel: '#actor-orc, #actor-search', text: 'ORC is the origin recognition complex: six proteins, numbered 1 to 6. It finds the origin and stays there as a loading platform.' },
@@ -58,7 +61,7 @@ const STEPS = [
   {
     label: 'The switch',
     headline: 'One kinase, DDK, releases the brake on the motors',
-    text: ['A kinase is an enzyme that attaches phosphate groups to other proteins. DDK is the one that turns a loaded origin into one that can start. Try the same origin with DDK and without it.'],
+    text: ['A kinase is an enzyme that attaches phosphate groups to other proteins. DDK is the one that turns a loaded origin into one that can start. Try the same origin with DDK, without it, and with Rif1 working against it.'],
     sceneLabel: 'DDK',
     scenes: [
       { value: 'on', label: 'With DDK', clips: [{ key: 'step06', view: [[0, 250], [1, 310], [2, 280], [3, 260]], says: [
@@ -69,13 +72,17 @@ const STEPS = [
       { value: 'off', label: 'Without DDK', clips: [{ key: 'offDDK', view: [[0, 170], [1, 200], [2, 230], [3, 250]], says: [
         [0, 'The next helper, the Sld3-Sld7 clamp, comes in as usual.'],
         [2, 'The brake is still on its seat, in the place the clamp needs.'],
-        [3, 'The clamp cannot close. This origin will not start.']] }] }
+        [3, 'The clamp cannot close. This origin will not start.']] }] },
+      { value: 'rif1', label: 'DDK against Rif1', clips: [{ key: 'regRIF1', view: [[0, 250]], says: [
+        [0, 'DDK adds phosphates, and Rif1 brings in an enzyme, PP1, that takes them off again. An origin can start only while DDK is ahead.']] }] }
     ],
     parts: [{ ...PARTS.mcm, text: 'The pair of MCM rings. The brake belongs to Mcm4 in one ring and lies across to the other.' },
-      { label: 'DDK', sel: '#actor-ddk', text: 'DDK is two proteins, Cdc7 and Dbf4. Cdc7 attaches the phosphates and Dbf4 finds the target. It appears in the “With DDK” drawing.' },
+      { label: 'DDK', sel: '#actor-ddk, .kin', text: 'DDK is two proteins, Cdc7 and Dbf4. Cdc7 attaches the phosphates and Dbf4 finds the target.' },
+      { label: 'Rif1-PP1', sel: '.rif1pp1', text: 'Rif1 holds on to PP1, an enzyme that takes phosphates off. It appears in the “DDK against Rif1” drawing.' },
       PARTS.sld3],
     notes: ['If the brake is deleted from Mcm4, yeast can copy its DNA with no DDK at all. That experiment is how the brake was identified.'],
     sources: [
+      ref('Hiraga et al. (2014), Rif1 and PP1 reverse the work of DDK', 'https://genesdev.cshlp.org/content/28/4/372'),
       ref('Sheu & Stillman (2010), DDK relieves an inhibitory part of Mcm4', 'https://doi.org/10.1038/nature08647'),
       ref('Deegan et al. (2016), Sld3 reads the marks DDK leaves', 'https://link.springer.com/article/10.15252/embj.201593552')]
   },
@@ -138,9 +145,81 @@ const STEPS = [
       ref('Pursell et al. (2007), Pol ε copies the leading strand', 'https://www.science.org/doi/abs/10.1126/science.1144067')]
   },
   {
-    label: 'Chromosome',
-    headline: 'Without DDK, chance decides where copying starts',
-    text: ['A chromosome has many origins, and they share a limited supply of DDK and helper proteins. This is a simulation of a small chromosome with six origins. Time runs down the page. Each run is computed when you press the button.'],
+    label: 'Six origins',
+    headline: 'The origins on a chromosome share a few proteins',
+    text: ['So far you have followed one origin. A chromosome has many, and they do not all start at once. This small model chromosome has six.'],
+    scenes: [{ value: 'one', label: 'Map', clips: [
+      { key: 'chrLIVE', range: [0, 2], show: [], whole: CHROMOSOME, mark: [[0, ['L1', 'R1', 'CEN']], [1, ['L2', 'R2']], [2, ['L3', 'R3', 'TEL-L', 'TEL-R']]],
+        view: [[0, { wide: CHROMOSOME, narrow: [300, 65, 280, 202.6] }], [1, { wide: CHROMOSOME, narrow: [83, 65, 280, 202.6] }], [2, { wide: CHROMOSOME, narrow: [18, 65, 280, 202.6] }]], says: [
+          [0, 'L1 and R1 sit on either side of the centromere (CEN), the point where the chromosome is pulled apart when the cell divides.'],
+          [1, 'L2 and R2 are further out, one on each arm.'],
+          [2, 'L3 and R3 are close to the telomeres (TEL), the two ends of the chromosome.']] },
+      { key: 'pools', whole: [13, 24, 880, 230], view: [[0, { wide: [13, 24, 880, 230], narrow: [-60, 20, 340, 246] }], [1, { wide: [13, 24, 880, 230], narrow: [270, 20, 340, 246] }], [2, { wide: [13, 24, 880, 230], narrow: [600, 20, 340, 246] }]], says: [
+        [0, 'All six draw on the same small supplies. The first is DDK, which adds the marks an origin needs.'],
+        [1, 'The second is Rif1, which takes marks off. Some of it is held at the telomeres.'],
+        [2, 'The third is the set of helper proteins that build the motors. There are fewer sets than origins, so origins have to take turns.']] }] }],
+    notes: ['When yeast is given more of these proteins, origins that normally start late start early.', 'The number of copies drawn is a choice made for this model. A yeast cell has 16 chromosomes and several hundred origins.'],
+    sources: [
+      ref('Mantiero et al. (2011), the helper proteins are in short supply', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3243606/'),
+      ref('Hafner et al. (2018), telomeres hold Rif1 away from other origins', 'https://doi.org/10.1016/j.celrep.2018.03.113')]
+  },
+  {
+    label: 'DDK’s share',
+    headline: 'DDK goes where it is recruited',
+    text: ['Each tube is a meter. It fills as DDK adds marks to the origin below it, and at the dashed line the origin has enough to start. Choose a pair of origins and watch the same few minutes.'],
+    sceneLabel: 'Origins',
+    scenes: [
+      { value: 'center', label: 'L1 and R1', clips: [{ key: 'chrLIVE', range: [0, 6], show: ['meters', 'recruit', 'ddk'], whole: CHROMOSOME, mark: [[0, ['L1', 'R1']]],
+        view: [[0, { wide: [192, 88, 497, 129.9], narrow: [320, 62, 240, 173.6] }]], says: [
+          [0, 'Both meters start empty.'],
+          [1, 'The centromere carries a group of proteins called the Ctf19 complex. It brings the largest share of DDK to L1 and R1.'],
+          [5, 'With the most DDK, these two meters fill first.']] }] },
+      { value: 'arms', label: 'L2 and R2', clips: [{ key: 'chrLIVE', range: [0, 6], show: ['meters', 'recruit', 'ddk'], whole: CHROMOSOME, mark: [[0, ['L2', 'R2']]],
+        view: [[0, { wide: [120, 62, 640, 167.3], narrow: [103, 62, 240, 173.6] }]], says: [
+          [0, 'L2 and R2 start empty too.'],
+          [1, 'Two proteins, Fkh1 and Fkh2, bring DDK here, but a smaller share.'],
+          [5, 'By the time L1 and R1 are ready, these two are about a third full.']] }] },
+      { value: 'ends', label: 'L3 and R3', clips: [{ key: 'chrLIVE', range: [0, 6], show: ['meters', 'recruit', 'ddk', 'rif'], whole: CHROMOSOME, mark: [[0, ['L3', 'R3', 'TEL-L', 'TEL-R']]],
+        view: [[0, { wide: CHROMOSOME, narrow: [20, 62, 240, 173.6] }]], says: [
+          [0, 'L3 and R3 sit near the ends.'],
+          [1, 'Nothing brings extra DDK here, and Rif1 (purple), held at the telomere, keeps taking marks off.'],
+          [5, 'These two meters fill last.']] }] }
+    ],
+    parts: [
+      { label: 'DDK', sel: '[id^="actor-ddk-"]', text: 'Each spiked circle is one copy of DDK. The model has ten.' },
+      { label: 'Rif1', sel: '[id^="actor-rif-"], [id^="fx-rif1-"]', text: 'Each purple circle is one copy of Rif1 with its partner PP1. It appears in the “L3 and R3” drawing.' }],
+    sources: [
+      ref('Natsume et al. (2013), the centromere recruits DDK', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3679449'),
+      ref('Fang et al. (2017), Fkh1 and Fkh2 recruit DDK', 'https://genesdev.cshlp.org/content/31/23-24/2405'),
+      ref('Mattarocci et al. (2014), Rif1 counteracts DDK', 'https://www.cell.com/cell-reports/fulltext/S2211-1247(14)00188-0')]
+  },
+  {
+    label: 'The order',
+    headline: 'Origins start in order, from the centromere outward',
+    text: ['Copying begins when the first meters reach the line. Each origin that starts sends out two forks, and the copied stretch (blue) grows between them.'],
+    scenes: [{ value: 'one', label: 'Copying', clips: [{ key: 'chrLIVE', range: [6, 40], show: ['meters', 'forks'], whole: CHROMOSOME,
+      mark: [[6, ['L1', 'R1']], [14, ['L2', 'R2']], [22, ['R3']], [27, ['L3']], [33, []]],
+      view: [[6, { wide: [192, 88, 497, 129.9], narrow: [300, 65, 280, 202.6] }], [12, { wide: [120, 62, 640, 167.3], narrow: [83, 65, 280, 202.6] }], [20, { wide: CHROMOSOME, narrow: [585, 65, 280, 202.6] }],
+        [27, { wide: CHROMOSOME, narrow: [18, 65, 280, 202.6] }], [34, { wide: CHROMOSOME, narrow: [300, 65, 280, 202.6] }]], says: [
+        [6, 'The meters at L1 and R1 are about to reach the line.'],
+        [7, 'L1 and R1 start first. Forks leave in both directions.'],
+        [12, 'DDK that has finished there moves to the origins still waiting, so their meters fill faster.'],
+        [15, 'About 10 minutes in, L2 and R2 start.'],
+        [20, 'R3 is almost ready, but a fork from R2 is already on its way.'],
+        [26, 'The fork gets there first and copies R3, motors and all. R3 cannot start now, and it does not need to.'],
+        [27, 'L3, at the other end, reached its line just in time. It starts late, at about 24 minutes.'],
+        [34, 'The last gaps close where forks meet.'],
+        [40, 'The whole chromosome is copied, by five origins out of six.']] }] }],
+    notes: ['Motors are loaded only before copying begins, so an origin that has been copied cannot start until the next cell cycle. That is how the cell avoids copying any stretch twice.',
+      'The minutes are the model’s own. The order follows published experiments.'],
+    sources: [
+      ref('Natsume et al. (2013), early copying beside centromeres', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3679449'),
+      ref('Hiraga et al. (2014), Rif1 and the timing of copying', 'https://genesdev.cshlp.org/content/28/4/372')]
+  },
+  {
+    label: 'Try it',
+    headline: 'Change the cell, and the order changes',
+    text: ['This graph is the same chromosome, with time running down the page. Start with the normal cell, which you have just watched, then take a protein away. Each run is computed when you press the button.'],
     figure: buildChromosomeFigure,
     sources: [
       ref('Mantiero et al. (2011), the helper proteins are in short supply', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3243606/'),

@@ -8,7 +8,15 @@
      scenes   [{ value, label, clips }]; with more than one, buttons choose
               between them. A clip is one panel of the model:
                 key     the panel's name in the model
-                view    where a zoomed window starts, [[frame, x], ...]
+                view    where a zoomed window starts, [[frame, x], ...]. In
+                        place of x, { wide, narrow } gives the whole window,
+                        each [x, y, width, height], for a wide and a phone
+                        screen; keep one shape per step so the page holds still
+                whole   the window for "Show the whole drawing", if not the
+                        drawing's own
+                range   [first, last]: play only these frames of the panel
+                show    features of the drawing to show; the rest are hidden
+                mark    [[frame, [name, ...]], ...] what to emphasize from then on
                 follow  { sel, at }: or keep this part in the window, `at`
                         being its place across the window from 0 to 1. A view
                         entry takes over from the frame it names
@@ -98,7 +106,8 @@ function startGuidedLesson(root, lesson) {
     function showScene() {
       // SUB-CONTROLLER: load the scene's panels and show the first frame
       me.frames = me.scene.clips.flatMap(clip =>
-        Array.from({ length: lesson.drawing.frameCount(clip.key) }, (x, frame) => ({ clip, frame })));
+        Array.from({ length: lesson.drawing.frameCount(clip.key) }, (x, frame) => ({ clip, frame }))
+          .filter(f => !clip.range || (f.frame >= clip.range[0] && f.frame <= clip.range[1])));
       me.lastKey = null;
       me.ui.host.innerHTML = '';
       showFrame(0);
@@ -121,24 +130,36 @@ function startGuidedLesson(root, lesson) {
     p.at = Math.max(0, Math.min(p.frames.length - 1, n));
     const { clip, frame } = p.frames[p.at], changed = clip.key !== p.lastKey;
     const svg = showPanel(p.ui.host, clip.key, lesson.drawing.panel);
-    lesson.drawing.paint(svg, clip.key, frame);
+    lesson.drawing.paint(svg, clip.key, frame, clip);
     const found = spotlight(svg, p.part ? p.part.sel : null);
     if (p.ui.missing) p.ui.missing.hidden = !p.part || found;
     p.ui.host.classList.toggle('narrow', p.ui.host.clientWidth < NARROW);
     moveWindow(svg, windowFor(svg, clip, frame), changed || p.whole);
     p.lastKey = clip.key;
     paintNarration(p.ui, lineFor(p.at));
-    paintTransport(p.ui, { at: p.at, total: p.frames.length, playing: p.playing, whole: p.whole });
+    paintTransport(p.ui, { at: p.at, total: p.frames.length, playing: p.playing, whole: p.whole, zooms: sceneZooms() });
   }
 
   function windowFor(svg, clip, frame) {
     // MODEL: the part of the drawing to show, in drawing units (TERMINAL)
     const d = lesson.drawing, shape = player.ui.host.clientWidth < NARROW ? d.narrow : d.wide;
-    if (player.whole) return { x: 0, y: d.wide.y, w: d.width, h: d.wide.h };
+    if (player.whole) return box(clip.whole || [0, d.wide.y, d.width, d.wide.h]);
     const set = (clip.view || []).filter(v => v[0] <= frame).pop();
+    if (set && typeof set[1] === 'object') return box(shape === d.narrow ? set[1].narrow : set[1].wide);
     const center = set ? set[1] + d.narrow.w / 2
       : partCenter(svg, clip.follow.sel) + (0.5 - clip.follow.at) * d.narrow.w;
     return { x: Math.max(0, Math.min(d.width - shape.w, center - shape.w / 2)), y: shape.y, w: shape.w, h: shape.h };
+
+    function box([x, y, w, h]) {
+      // MODEL: a window written as four numbers (TERMINAL)
+      return { x, y, w, h };
+    }
+  }
+
+  function sceneZooms() {
+    // MODEL: false when every frame already shows the whole drawing (TERMINAL)
+    const size = player.ui.host.clientWidth < NARROW ? 'narrow' : 'wide';
+    return player.scene.clips.some(c => !c.whole || c.view.some(v => String(v[1][size]) !== String(c.whole)));
   }
 
   function lineFor(n) {
@@ -176,7 +197,7 @@ function startGuidedLesson(root, lesson) {
     if (!p) return;
     clearTimeout(p.timer);
     p.playing = false;
-    if (p.ui) paintTransport(p.ui, { at: p.at, total: p.frames.length, playing: false, whole: p.whole });
+    if (p.ui) paintTransport(p.ui, { at: p.at, total: p.frames.length, playing: false, whole: p.whole, zooms: sceneZooms() });
   }
 }
 

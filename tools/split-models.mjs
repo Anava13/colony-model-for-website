@@ -44,7 +44,7 @@ function splitReplication() {
   const scripts = [...html.matchAll(/<script>\n([\s\S]*?)<\/script>/g)].map(m => m[1]);
   const css = between(html, '<style>', '</style>');
   const all = JSON.parse(between(scripts[0], 'var INLINE_PANELS = ', ';\nvar INLINE_BIB'));
-  const used = Object.keys(all).filter(k => /^step\d\d$/.test(k) || k === 'offDDK');
+  const used = Object.keys(all).filter(k => /^step\d\d$/.test(k) || k === 'offDDK' || k === 'regRIF1');
   const find = (text) => scripts.find(s => s.includes(text));
   const panels = Object.fromEntries(used.map(k => [k, all[k]]));
   writeFileSync('replication/engine/panels.js', `${NOTE(file)}var REPLICATION_PANELS = ${JSON.stringify(panels)};\n`);

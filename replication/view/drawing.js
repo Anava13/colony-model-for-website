@@ -1,23 +1,32 @@
 /* Replication lesson view: fetches a panel of the replication model and paints
-   one frame of it, with the model's own painting code from engine/engine.js. */
+   one frame of it, with the model's own painting code from engine/engine.js.
+   The whole-chromosome panels come from the defense lecture (engine/chromosome.js). */
 
-/* global REPLICATION_PANELS, ANIM, matchTransitions, clearPanel, applyFrame, paintDerived, frameCount */
+/* global REPLICATION_PANELS, CHROMOSOME_PANELS, CHROMOSOME_TABLE, ANIM, matchTransitions, clearPanel, applyFrame, paintDerived, frameCount */
+
+ANIM.chrLIVE = CHROMOSOME_TABLE;
+ANIM.pools = { fps: 1, label: 'The three pools', frames: [{}, {}, {}] };   // one frame for each pool
 
 const drawing = {
   width: 880,
   narrow: { y: 10, w: 340, h: 246 },
   wide: { y: 10, w: 620, h: 246 },
 
-  panel: (key) => REPLICATION_PANELS[key],
-  frameCount: (key) => frameCount(key),
-  interval: (key) => Math.round(1000 / (ANIM[key].fps || 1.3)),
+  panel: (key) => REPLICATION_PANELS[key] || CHROMOSOME_PANELS[key],
+  frameCount: (key) => Math.max(1, frameCount(key)),   // a still panel is one frame
+  interval: (key) => Math.round(1000 / ((ANIM[key] || {}).fps || 1.3)),
 
-  paint(svg, key, n) {
-    // VIEW: the panel as the model draws it at frame n (TERMINAL)
+  paint(svg, key, n, clip = {}) {
+    // VIEW: the panel as the model draws it at frame n, with the clip's
+    // features shown and its names emphasized (TERMINAL)
     matchTransitions(key, svg);
     clearPanel(key, svg);
     applyFrame(key, n, svg);
     paintDerived(key, svg);
+    if (clip.show) svg.setAttribute('data-show', clip.show.join(' '));
+    const marked = (clip.mark || []).filter(m => m[0] <= n).pop();
+    svg.querySelectorAll('.chrstate').forEach(t => t.classList.toggle('marked', !!marked && marked[1].includes(t.textContent)));
+    svg.querySelectorAll('.chrtray').forEach((tray, k) => tray.classList.toggle('marked', key === 'pools' && k === n));
   }
 };
 

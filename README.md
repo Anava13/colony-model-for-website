@@ -89,6 +89,22 @@ tools/split-models.mjs     writes engine/ and full/ from the dissertation repo
 tests/guided-frames.mjs    checks that every frame still matches the original
 ```
 
+Steps 6 to 8 of the replication lesson follow the "One Chromosome" chapter of
+the defense lecture. Their drawing, `replication/engine/chromosome.js` and
+`chromosome.css`, is taken from `defense-lecture.html` (the `gh-pages` branch of
+`QuantaColony-Python`) by
+
+```
+node tools/split-lecture.mjs <path to defense-lecture.html>
+```
+
+Add `--check` to compare the files with the lecture instead of writing them.
+
+In `model/steps.js`, a clip can also name a `range` of frames to play, the
+features to `show`, and the parts to `mark` at a given frame. A `view` entry can
+give a `wide` and a `narrow` window, so a phone zooms to the origins the
+sentence is about.
+
 The originals in `Dissertation-External-features` are cited and never edited.
 Do not edit the generated folders by hand either. After changing anything that
 touches the drawings, run

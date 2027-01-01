@@ -11,7 +11,8 @@ function moveWindow(svg, to, jump) {
   cancelAnimationFrame(+svg.dataset.glide || 0);
   const now = svg.viewBox.baseVal, from = { x: now.x, y: now.y, w: now.width, h: now.height };
   const set = (k) => svg.setAttribute('viewBox', ['x', 'y', 'w', 'h'].map(d => (from[d] + (to[d] - from[d]) * k).toFixed(1)).join(' '));
-  if (jump || from.w !== to.w || matchMedia('(prefers-reduced-motion: reduce)').matches) { set(1); return; }
+  const reshaped = Math.abs(from.w / from.h - to.w / to.h) > 0.01;   // gliding would change the page's height
+  if (jump || reshaped || matchMedia('(prefers-reduced-motion: reduce)').matches) { set(1); return; }
   const start = performance.now();
   const tick = (t) => {
     const k = Math.min(1, Math.max(0, (t - start) / GLIDE_MS));

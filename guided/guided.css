@@ -58,3 +58,21 @@
 .share-bar { display: block; height: 100%; background: #2f6fb5; border-radius: 3px; }
 .share { text-align: right; font-variant-numeric: tabular-nums; }
 .part-missing { font-size: 14px; color: var(--mut); margin: 4px 0 0; }
+
+/* The whole-chromosome drawing of the replication lesson. A clip lists the
+   features it shows; labels are larger than in the lecture, whose slides add
+   their own. */
+.drawing svg[data-show]:not([data-show~="pools"]) [data-feat~="pools"],
+.drawing svg[data-show]:not([data-show~="ddk"]) [data-feat~="ddk"],
+.drawing svg[data-show]:not([data-show~="rif"]) [data-feat~="rif"],
+.drawing svg[data-show]:not([data-show~="sets"]) [data-feat~="sets"],
+.drawing svg[data-show]:not([data-show~="meters"]) [data-feat~="meters"],
+.drawing svg[data-show]:not([data-show~="recruit"]) [data-feat~="recruit"],
+.drawing svg[data-show]:not([data-show~="forks"]) [data-feat~="forks"] { display: none; }
+.drawing svg .chrstate { font-size: 15px; font-family: var(--sans); transition: fill .2s; }
+.drawing svg .chrstate.marked { font-weight: 700; fill: var(--accent); }
+.drawing svg[data-key="chrLIVE"] .chrtray, .drawing svg[data-key="chrLIVE"] :is([data-feat="ddk"], [data-feat="rif"]) > .chrtag { display: none; }
+.drawing svg .chrtag { font-size: 11px; font-family: var(--sans); }
+.drawing svg .chrtray.marked { fill: #fbe7a6; stroke: #a8721a; stroke-width: 1.4; }
+.drawing svg[data-key="pools"] .tfx { font-family: var(--sans); }
+.drawing svg .tfx.tfh, .drawing.narrow svg[data-key="pools"] .tfx[y="248.0"] { display: none; }

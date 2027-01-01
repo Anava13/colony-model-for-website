@@ -35,6 +35,7 @@ function paintTransport(ui, s) {
   ui.scrub.max = s.total - 1;
   ui.scrub.value = s.at;
   ui.scrub.setAttribute('aria-valuetext', `Frame ${s.at + 1} of ${s.total}`);
+  ui.whole.hidden = !s.zooms;
   ui.whole.textContent = s.whole ? 'Zoom back in' : 'Show the whole drawing';
 }
 
