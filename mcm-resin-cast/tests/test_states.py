@@ -238,6 +238,31 @@ class Gate(unittest.TestCase):
         for second in ("5v8f", "7p5z", "3jc5"):                    # the same rule as match_states.py
             self.assertEqual(round(100 * pairs[f"5bk4 to {second}"]["mutual_share"]), round(matched[second]))
 
+    def test_the_lesson_states_the_atp_sites_as_measured(self):
+        page, guide = (ROOT / "index.html").read_text(), (ROOT / "browser" / "model" / "guide.js").read_text()
+        held = [row for row in read_table("state_atp_sites.csv") if row["Nucleotide"]]
+        shares = {(row["State"], row["Site"]): int(row["Atoms_In_Pockets"]) / int(row["Atoms"]) for row in held}
+        self.assertEqual(Counter(row["State"] for row in held), {"7p5z": 5, "5v8f": 4, "5bk4": 4})
+        self.assertEqual([site for site, share in shares.items() if share < 0.74], [("5bk4", "MCM3-MCM5")])
+        self.assertEqual(shares["5bk4", "MCM3-MCM5"], 0)
+        self.assertIn("For twelve of them, at least 74% of the atoms lie inside pockets", page)
+        gate = next(row for row in held if (row["State"], row["Site"]) == ("5bk4", "MCM5-MCM2"))
+        self.assertEqual((gate["Atoms"], gate["Pocket"], gate["Atoms_In_That_Pocket"]), ("27", "M5-011", "27"))
+        in_gate = {row["Pocket"] for row in read_table("state_gate_pockets.csv") if row["State"].upper() == "5BK4" and row["In_Gate"] == "True"}
+        self.assertIn("M5-011", in_gate)
+        self.assertEqual(len(in_gate), 12)
+        self.assertIn("all 27 atoms of its ADP lie in M5-011, one of the twelve gate pockets", page)
+        self.assertIn("all 27 atoms of that ADP fall inside this pocket", guide)
+
+    def test_the_lesson_states_the_channel_width_as_measured(self):
+        page, across = (ROOT / "index.html").read_text(), defaultdict(set)
+        for row in read_table("state_channel_width.csv"):
+            across[row["State"], row["Winged_Helix_Removed"]].add(round(2 * float(row["Widest_Ball_Radius_A"])))
+        self.assertEqual(across, {("5v8f", "False"): {9}, ("5bk4", "False"): {15}, ("7p5z", "False"): {17},
+                                  ("3jc5", "False"): {7}, ("3jc5", "True"): {14}})
+        for text in ("is 7 &Aring; across", "a ball 14 &Aring; across", "a ball 15 &Aring; across", "17 &Aring; across in the DDK-bound"):
+            self.assertIn(text, page)
+
     def test_every_gate_pocket_has_a_shade(self):
         palette = (ROOT / "browser/model/palette.js").read_text()
         shades = palette.split("const SHADES = [")[1].split("]")[0].count(",") + 1

@@ -66,6 +66,8 @@ pipeline/measure_side_channel.py  the side channel between the two tiers of each
 pipeline/build_channel.py         the browser's files for the side channel
 pipeline/measure_gate.py          the gate between Mcm2 and Mcm5: how closed it is, and the pockets in it
 pipeline/build_gate.py            the browser's files for the gate and the open ring
+pipeline/measure_atp_sites.py     the ATP site at each seam, and the pockets that hold its nucleotide
+pipeline/measure_channel_width.py the widest ball that travels the central channel of each ring
 pipeline/align_mcm.py             one fungal genome per genus, aligned to each yeast Mcm protein
 pipeline/score_conservation.py    conservation, exposure and contacts of every Mcm residue
 pipeline/compare_conservation.py  pocket linings against the surface, occupied pockets against the rest
@@ -462,6 +464,16 @@ C-beta atoms, which every model has: residues within 6 A of the other subunit, i
 gives 0 and 2 in 5XF8, 7 and 13 in 5V8F, and 26 and 62 in 5BK4. The nearest distance alone would mislead for 5V8F,
 where one loop reaches across an N-terminal tier that its authors describe as open.
 
+**The ATP sites.** `measure_atp_sites.py` finds the Walker A lysine (GDPxxxKS) and the arginine finger (SRFD) at each
+seam, then counts the nucleotide atoms within 2 A of a pocket's resin (`state_atp_sites.csv`). Twelve of thirteen
+nucleotides have at least 74% of their atoms in pockets. The ADP between Mcm3 and Mcm5 in 5BK4 has none, because water
+cannot reach its space. Pockets cover about three quarters of the surface, so this checks the cast and is no evidence
+that pockets mark binding sites. 3JC5 has no nucleotide in its model.
+
+**The width of the central channel.** `measure_channel_width.py` finds the widest ball that travels each ring end to
+end within 22 A of the axis, without DNA or partners (`state_channel_width.csv`; 18 and 26 A give the same). In 3JC5
+the Mcm5 winged-helix domain lowers the radius from 6.8 to 3.5 A. The models of 5BK4 and 7P5Z lack nearly all of that domain.
+
 **5XF8 is drawn but not cast.** The gap in its ring is not the obstacle, since nothing in the method needs a closed
 ring. Its model has about five atoms per residue and no side chains. 5BK4 cast from its backbone alone matches
 its full cast in 64.5% of pockets, against 65.5% between 5BK4 and 3JC5 (`state_gate_backbone.csv`), so pockets from
@@ -479,6 +491,8 @@ python pipeline/measure_side_channel.py --states data/states --results results/s
 python pipeline/build_channel.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/measure_gate.py --states data/states --structures <folder> --results results/states
 python pipeline/build_gate.py --structures <folder> --results results/states --out data/states
+python pipeline/measure_atp_sites.py --states data/states --results results/states --structures <folder>
+python pipeline/measure_channel_width.py --structures <folder> --out results/states
 python pipeline/build_states.py --states data/states --structures <folder> --results results/states --out data/states
 python pipeline/trace_pockets.py --states data/states --structures <folder> --results results/states
 python pipeline/build_fates.py --states data/states --structures <folder> --results results/states --out data/states
