@@ -35,7 +35,7 @@ const FEATURE_GUIDE = [
     text: 'The left picture shows one ring of the inactive double hexamer (5BK4), where the gate between Mcm2 and Mcm5 is shut. The right picture shows the open ring (5XF8), which was solved with Cdt1 but without DNA. In the tier where two rings meet, the backbones of Mcm2 and Mcm5 stand 13.7 Å apart at their nearest point on the right, compared with 3.3 Å on the left. The open ring has no pockets here because its model lacks most of the side chains that shape them.' },
   { label: 'Partly open', entry: '5V8F', feature: 'gate',
     title: 'A partly open gate, seven pockets',
-    text: 'The loading single hexamer (5V8F) already surrounds DNA, but its gate has yet to close. In the N-terminal tier, 7 amino acids touch across the gate, compared with 26 in the inactive double hexamer. This model has its side chains, so it could be cast. Seven pockets lie in the gate, each lined at least 20% by Mcm2 and at least 20% by Mcm5.' },
+    text: 'The loading single hexamer (5V8F) already surrounds DNA, but its gate is only partly closed. In the N-terminal tier, 7 amino acids touch across the gate, compared with 26 in the inactive double hexamer. This model has its side chains, so it could be cast. Seven pockets lie in the gate, each lined at least 20% by Mcm2 and at least 20% by Mcm5.' },
   { label: 'Shut', entry: '5BK4', feature: 'gate',
     title: 'A shut gate, twelve pockets',
     text: 'In the inactive double hexamer (5BK4), Mcm2 and Mcm5 meet along an uneven seam. By the same 20% rule, the cast finds twelve pockets there. That cutoff is a choice: a cutoff of 30% would leave nine. The gate has no shape of its own to draw, so the left picture colors Mcm2 and Mcm5, with the pockets in place between them.' },
