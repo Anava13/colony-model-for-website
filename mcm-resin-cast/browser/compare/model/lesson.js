@@ -1,5 +1,5 @@
 /* Compare model: the guided steps that lead into the comparison. Each one names the structures,
-   the outcome and the pocket it shows; counts come from data/states/fates.json. */
+   the outcome and the pocket it shows. The last entry is where the Explorer starts, and the lesson never shows it. Counts come from data/states/fates.json. */
 
 const LESSON = [
   { label: 'One pocket, three times', pair: 'all three', outcome: 'same', pocket: 'M7-007',

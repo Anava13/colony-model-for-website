@@ -1,8 +1,8 @@
 /* Side-by-side view of pockets in two or three structures. */
 
-#compare { min-height: 820px; margin: 34px 0 0; padding-top: 26px; border-top: 1px solid var(--line); }
-#compare h3 { font-size: 21px; margin: 0 0 8px; }
-#compare > .prose { max-width: 70ch; margin: 0 0 16px; }
+.compare-intro { margin: 34px 0 0; padding-top: 26px; border-top: 1px solid var(--line); }
+.unit-body .compare-intro h3 { font-size: 21px; margin: 0 0 8px; }
+.compare-intro > .prose { max-width: 70ch; margin: 0 0 16px; }
 .compare-panels { display: flex; flex-direction: column; min-width: 0; }
 .compare-panels .cast-view { flex: 1 1 auto; border-top: 1px solid var(--line); }
 #compare .structures .structure { min-height: 0; }

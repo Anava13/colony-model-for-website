@@ -512,3 +512,18 @@ The file avoids `vh` and `position: sticky`, because the Showit frame is as tall
 `../shared/view/touch.js` adds the touch behavior. One finger turns a picture sideways while the page still
 scrolls up and down; two fingers zoom and tilt. A tap on a button below the picture scrolls the picture back
 into view, by the same `mcm-resin-cast:scroll` message the embed already handles.
+
+## Lesson and Explorer
+
+The switch at the top of the page shows either the lesson or the Explorer, which holds the whole tool in three
+views: single pockets, larger features and the comparison. Both use the same three sets of pictures. Each set
+(`#browser`, `#feature-browser`, `#compare`) moves between its `.lesson-slot` and its `.tool-slot`, and
+`data-mode` says which controls it shows. The last entry of each guide is where the Explorer starts; the lesson
+never shows it. A button in every guided step opens the Explorer at what that step has on show.
+
+An address ending in `#explorer`, `#explorer/features` or `#explorer/compare` opens the Explorer directly. For
+that to work on the Showit page, its embed has to hand the ending to the frame:
+
+```js
+if (/^#explorer/.test(location.hash)) f.src = f.src.split('#')[0] + location.hash;
+```

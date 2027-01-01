@@ -26,6 +26,23 @@
   </div>
 </header>
 <main class="wrap">
+  <div class="view-switch" role="group" aria-label="Lesson or Explorer">
+    <button type="button" data-view="lesson" aria-pressed="true"><strong>Lesson</strong><span>How the map was made and what it shows</span></button>
+    <button type="button" data-view="explorer" aria-pressed="false"><strong>Explorer</strong><span>Browse every pocket in the map</span></button>
+  </div>
+  <section id="tool" aria-label="Explorer" hidden>
+    <p class="tool-intro">A pocket here is the space inside a hollow of MCM, whether or not anything binds there.<span class="wide-only"> The lesson explains how the pockets were found.</span></p>
+    <div class="tool-tabs" role="group" aria-label="What to explore">
+      <button type="button" data-tool="pockets" aria-pressed="true">Single pockets</button>
+      <button type="button" data-tool="features" aria-pressed="false">Larger features</button>
+      <button type="button" data-tool="compare" aria-pressed="false">Compare structures</button>
+    </div>
+    <p class="tool-note"></p>
+    <div class="tool-slot" data-slot="pockets"></div>
+    <div class="tool-slot" data-slot="features"></div>
+    <div class="tool-slot" data-slot="compare"></div>
+  </section>
+  <div id="lesson">
   <p class="cast-lede">A protein complex called CST interacts with another called MCM, but the experiment that found this could not show where on MCM the two meet. Proteins often bind where a bulge on one fits a hollow in the other, so this lesson maps the hollows of MCM. All of the proteins come from budding yeast, <i>Saccharomyces cerevisiae</i>.</p>
   <details class="point lede-point">
     <summary>On this page, a pocket is the space inside a hollow, whether or not anything binds there.</summary>
@@ -38,7 +55,7 @@
     </div>
   </details>
   <details class="unit" id="explore" name="unit">
-    <summary><div><span class="unit-label">Part 2: Explore the pockets</span><h2>One rule maps both the inactive and the active form of MCM, pocket by pocket.</h2></div></summary>
+    <summary><div><span class="unit-label">Part 2: Read the pockets</span><h2>One rule maps both the inactive and the active form of MCM, pocket by pocket.</h2></div></summary>
     <div class="unit-body">
     <p class="point-hint">Each point opens to show the measurements behind it.</p>
     <details class="point">
@@ -49,8 +66,8 @@
       <summary>The protein itself sets where the resin ends, so the same rule works on MCM in its other shapes.</summary>
       <p class="prose">The rolling ball follows whatever surface it is given. The resin divides wherever the space narrows, with no lines drawn in advance. The rule was applied to four structures: the loading single hexamer (5V8F), the inactive double hexamer (5BK4), the DDK-bound double hexamer (7P5Z) and the active single hexamer (3JC5). The codes in parentheses are their entries in the Protein Data Bank.</p>
     </details>
-    <p class="prose">The first four steps below explain how to read a pocket. The fifth opens the full set.</p>
-    <div id="browser"></div>
+    <p class="prose">The four steps below explain how to read a pocket. The Explorer holds the full set.</p>
+    <div class="lesson-slot" data-slot="pockets"><div id="browser"></div></div>
     <details class="point">
       <summary>With partner proteins added, the map shows which pockets each one reaches.</summary>
       <p class="prose">Three of the four structures were solved with partner proteins attached. On the loading single hexamer (5V8F), Cdt1 reaches sixteen pockets. It wraps around Mcm2, Mcm4 and Mcm6 (<a href="https://doi.org/10.1038/nsmb.3372" target="_blank" rel="noopener">Yuan et al. 2017</a>), and all sixteen are named for those three subunits. On the active single hexamer (3JC5), Cdc45 and GINS reach eleven pockets. DDK, which is made of the proteins Cdc7 and Dbf4, reaches eight on the DDK-bound double hexamer (7P5Z). It spans both rings: Cdc7 sits against Mcm4 of one ring while Dbf4 reaches across to Mcm2 of the other.</p>
@@ -101,8 +118,8 @@
       <summary>The open ring is drawn without pockets because its model lacks most of each side chain.</summary>
       <p class="prose">Side chains are the parts of each amino acid that stick out from the backbone, and they shape much of the surface. The model of the open ring stops at the first atom of each. A cast of it would show space that side chains fill in the real protein. The pictures below therefore show its shape beside a ring that was cast. Advanced detail has the test behind this choice.</p>
     </details>
-    <p class="prose">The first step below shows the gap between the rings. The next two show the side channel, first in the inactive double hexamer, then in the active single hexamer. Steps 4 to 6 show the gate open, partly open and shut. The last step opens all three features in every structure that has them.</p>
-    <div id="feature-browser"></div>
+    <p class="prose">The first step below shows the gap between the rings. The next two show the side channel, first in the inactive double hexamer, then in the active single hexamer. Steps 4 to 6 show the gate open, partly open and shut. The Explorer shows all three features in every structure that has them.</p>
+    <div class="lesson-slot" data-slot="features"><div id="feature-browser"></div></div>
     </div>
   </details>
   <details class="unit" id="follow" name="unit">
@@ -125,10 +142,11 @@
       <summary>A merge or a split is a change in geometry. It says nothing about what a pocket does.</summary>
       <p class="prose">The parts of MCM shift between structures. Where the shift narrows a passage inside a pocket, the cast pinches that pocket into two. Where a passage widens, two pockets become one. Such changes are common even without activation: 50 merges and splits separate the two double hexamers, compared with 52 between the inactive double hexamer and the active single hexamer. The cast catches the change of shape. Whether it matters to the cell was not measured.</p>
     </details>
-    <section id="compare">
+    <section class="compare-intro">
       <h3>Compare three structures</h3>
-      <p class="prose">Each picture shows the same place on one of three structures: the two double hexamers and the active single hexamer. The differences between them are differences in shape. The loading single hexamer is left out of this comparison. The first four steps below show how to read the comparison. The fifth opens every pocket.</p>
+      <p class="prose">Each picture shows the same place on one of three structures: the two double hexamers and the active single hexamer. The differences between them are differences in shape. The loading single hexamer is left out of this comparison. The four steps below show how to read the comparison. The Explorer compares every pocket.</p>
     </section>
+    <div class="lesson-slot" data-slot="compare"><div id="compare"></div></div>
     </div>
   </details>
   <details class="unit" id="answer" name="unit">
@@ -220,7 +238,7 @@
       </details>
       <details class="point">
         <summary>Ten pockets change by more than the error of the method.</summary>
-        <p class="prose">Between the two double hexamers, 95% of pockets stay within 1.55-fold. Ten pockets do change beyond that error between the inactive double hexamer and the active single hexamer. The browser marks them, although the cutoff lets through about one unchanged pocket in twenty.</p>
+        <p class="prose">Between the two double hexamers, 95% of pockets stay within 1.55-fold. Ten pockets do change beyond that error between the inactive double hexamer and the active single hexamer. The Explorer marks them, although the cutoff lets through about one unchanged pocket in twenty.</p>
       </details>
       <details class="point">
         <summary>Each partner has to be placed on the structure it was solved with.</summary>
@@ -265,6 +283,7 @@
   </section>
     </div>
   </details>
+  </div>
 </main>
 <script type="module">
   startLesson();

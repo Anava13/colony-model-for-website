@@ -13,8 +13,11 @@ import { buildCompare, showLesson, showPair, showHeads, showNames, showAccount, 
 const DATA = name => new URL(`../../../data/${name}`, import.meta.url);
 const PITCH = 0.32;
 
-async function startCompare(root, sceneFile) {
+async function startCompare(root, sceneFile, { onTool }) {
   // CONTROLLER: Build the view, load the data, then follow the reader
+  //             onTool runs when the reader asks to see what a guided step shows in the Explorer
+  const FREE = LESSON.length - 1;                  // the entry of the lesson where the Explorer starts
+  const kept = { step: 0, tool: null };            // where the reader left the lesson and the Explorer
   const state = { pair: PAIRS[0], outcome: 'same', step: 0, chosen: 0, groups: [], onRing: false, off: new Set(), yaw: 0, pitch: PITCH, zoom: 1 };
   let stage = null, fates = null, noise = null;
   const page = buildCompare(root, LESSON, PAIRS, {
@@ -22,6 +25,7 @@ async function startCompare(root, sceneFile) {
     onBack: () => goToStep(state.step - 1),
     onNext: () => goToStep(state.step + 1),
     onPair: id => choosePair(PAIRS.find(pair => pair.id === id)),
+    onTool: () => onTool(),
     onReset: () => { state.zoom = 1; refresh(); },
     onZoom: onRing => { state.onRing = onRing; refresh(); }
   });
@@ -42,9 +46,10 @@ async function startCompare(root, sceneFile) {
   new ResizeObserver(fitStage).observe(page.canvas);
   goToStep(0);
   watchPointer();
-  keepInSight(root, page.canvas, 'mcm-resin-cast:scroll', button => Boolean(button.closest('.steps, .panel-names')));
+  keepInSight(root, page.canvas, 'mcm-resin-cast:scroll', button => Boolean(button.closest('.steps, .panel-names, .to-tool')));
   page.canvas.addEventListener('webglcontextrestored', refresh);   // a phone drops the picture while the browser is in the background
-  return { showPocket };
+  root.dataset.mode = 'lesson';
+  return { showPocket, enterTool, leaveTool };
 
   // === SUB-CONTROLLERS ===
 
@@ -59,9 +64,33 @@ async function startCompare(root, sceneFile) {
     if (step.pocket) chooseGroup(state.groups.findIndex(group => group.pockets.flat().includes(step.pocket)));
   }
 
+  function enterTool(carry) {
+    // SUB-CONTROLLER: Free choice of everything. carry keeps what the lesson has on show;
+    //                 without it the reader finds the Explorer as they left it
+    root.dataset.mode = 'tool';
+    if (state.step !== FREE) kept.step = state.step;
+    if (!carry && !kept.tool) { goToStep(FREE); return; }
+    state.step = FREE;
+    showLesson(page, LESSON[FREE], '', FREE, FREE);
+    if (carry) return;
+    Object.assign(state, { outcome: kept.tool.outcome, onRing: kept.tool.onRing });
+    choosePair(kept.tool.pair);
+    chooseGroup(kept.tool.chosen);
+  }
+
+  function leaveTool() {
+    // SUB-CONTROLLER: Back to the guided step the reader left
+    if (state.step !== FREE) return;
+    const { pair, outcome, chosen, onRing } = state;
+    kept.tool = { pair, outcome, chosen, onRing };
+    root.dataset.mode = 'lesson';
+    state.onRing = false;
+    goToStep(kept.step);
+  }
+
   function showPocket(entry, id) {
     // SUB-CONTROLLER: Open every choice at one pocket, read in all three structures
-    goToStep(LESSON.length - 1);
+    goToStep(FREE);
     const outcome = findOutcome(fates, state.pair, entry, id);
     if (!outcome) return;
     chooseOutcome(outcome);

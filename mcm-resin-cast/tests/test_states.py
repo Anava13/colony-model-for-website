@@ -444,3 +444,11 @@ def test_the_phone_layout_suits_a_frame_as_tall_as_the_page():
     page = (root / "index.html").read_text(encoding="utf-8")
     assert page.index('href="phone.css"') > page.index('href="browser/compare/compare.css"')
     assert "'phone.css'" in page
+
+
+def test_every_set_of_pictures_has_a_place_in_the_lesson_and_in_the_explorer():
+    page = (Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
+    for slot, root in (("pockets", "browser"), ("features", "feature-browser"), ("compare", "compare")):
+        assert f'<div class="lesson-slot" data-slot="{slot}"><div id="{root}"></div></div>' in page
+        assert f'<div class="tool-slot" data-slot="{slot}"></div>' in page
+        assert f'data-tool="{slot}"' in page

@@ -16,7 +16,7 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
     return el('button', { type: 'button', class: 'structure', title: step.note, 'data-entry': step.entry, onclick: () => actions.onState(step.entry) }, [picture, words]);
   });
   const stateNote = el('p', { class: 'figure-caption' });
-  const steps = guide.map((step, i) => el('button', { type: 'button', onclick: () => actions.onStep(i) }, [el('span', { text: String(i + 1) }), ' ', el('span', { class: 'step-name', text: step.label })]));
+  const steps = guide.slice(0, -1).map((step, i) => el('button', { type: 'button', onclick: () => actions.onStep(i) }, [el('span', { text: String(i + 1) }), ' ', el('span', { class: 'step-name', text: step.label })]));
   const canvas = el('canvas', { role: 'img', tabindex: '0' });
   const message = el('p', { class: 'stage-message', text: 'Loading the 3D data (about 2 MB)' });
   const scale = el('span', { class: 'scale-bar', text: '10 Å' });
@@ -30,6 +30,7 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
   const text = el('p', { class: 'prose' });
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
   const next = el('button', { type: 'button', class: 'primary', text: 'Next', onclick: actions.onNext });
+  const toTool = el('button', { type: 'button', class: 'to-tool', text: `Open this ${featured ? 'feature' : 'pocket'} in the Explorer`, onclick: actions.onTool });
   const facts = el('section', { class: 'pocket-facts', 'aria-live': 'polite' });
   const tabs = subunits.map(({ subunit }) => el('button', {
     type: 'button', text: `Mcm${subunit}`, style: `border-bottom-color:${colors[subunit]}`, onclick: () => actions.onSubunit(subunit)
@@ -77,7 +78,7 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
   setFolds();
 
   root.append(
-    el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${guide.length}` }, steps.map(button => el('li', {}, [button]))),
+    el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${steps.length}` }, steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'explorer' }, [
       el('div', { class: 'explorer-bar' }, [
         el('span', { class: 'filter-name', text: 'Structure, in the order an origin fires' }),
@@ -88,10 +89,10 @@ function buildPage(root, { guide, orders, subunits, colors, featured }, actions)
           el('span', { class: 'view-hint', text: hint }), reset,
           el('div', { class: 'pane-switch', role: 'group', 'aria-label': 'Pictures on show' }, panes),
           el('div', { class: 'panel-names' }, [leftName, rightName]), message]),
-        el('div', { class: 'explorer-side' }, [guideText, picker, el('div', { class: 'cast-controls' }, [back, next])])]),
+        el('div', { class: 'explorer-side' }, [guideText, picker, el('div', { class: 'cast-controls' }, [back, next]), toTool])]),
       optionsFold, factsFold]));
   return { steps, canvas, message, scale, leftName, rightName, legend, colorings, partners, partnerNote, cells, stateNote,
-    options: optionsFold, reset, panes, picker, title, text, back, next, facts, tabs, featureTabs, subunits, only, note, list };
+    options: optionsFold, toTool, reset, panes, picker, title, text, back, next, facts, tabs, featureTabs, subunits, only, note, list };
 }
 
 function showStep(page, guide, index) {
@@ -99,7 +100,8 @@ function showStep(page, guide, index) {
   page.title.textContent = guide[index].title;
   page.text.textContent = guide[index].text;
   page.back.disabled = index === 0;
-  page.next.hidden = index === guide.length - 1;
+  page.next.hidden = index >= guide.length - 2;             // the last entry belongs to the Explorer
+  page.toTool.classList.toggle('primary', index === guide.length - 2);
   page.picker.hidden = index !== guide.length - 1;
   page.steps.forEach((button, i) => {
     button.classList.toggle('visited', i < index);

@@ -1,4 +1,4 @@
-/* Browser model: the guided steps. Each one names a pocket by its persistent ID, the
+/* Browser model: the guided steps, then a last entry where the Explorer starts, which the lesson never shows. Each one names a pocket by its persistent ID, the
    structure to show it from, and a partner where it has one. A step on a feature that spans
    several subunits shows many pockets at once, so it names the feature and no pocket. */
 
@@ -23,7 +23,7 @@ const GUIDE = [
 const FEATURE_GUIDE = [
   { label: 'The gap', entry: '5BK4', feature: 'gap',
     title: 'One gap between the two rings, seven pockets',
-    text: 'In the inactive double hexamer (5BK4), the two rings lean apart on one side, which leaves a gap between them. The left picture shows that gap as one shape. The resin inside it narrows in several places, so the cast divides it into the seven pockets in the right picture. Each name under that picture hides its pocket, which shows where the pieces meet. The buttons below open any of the seven alone.' },
+    text: 'In the inactive double hexamer (5BK4), the two rings lean apart on one side, which leaves a gap between them. The left picture shows that gap as one shape. The resin inside it narrows in several places, so the cast divides it into the seven pockets in the right picture. Each name under that picture hides its pocket, which shows where the pieces meet. In the Explorer, each of the seven opens alone.' },
   { label: 'The side channel', entry: '5BK4', feature: 'channel',
     title: 'One side channel around the ring, fifteen pockets',
     text: 'Each ring has two tiers. Papers use the name side channel for the openings between them, whereas the cast measures the whole space that runs around the ring there. The left picture shows the channel on both rings of the inactive double hexamer (5BK4). The right picture shows the fifteen pockets that hold it on ring 1, which all six subunits help to line. The largest share, 18%, lies in M3-001, the pocket that opened part 2. That pocket also reaches past the channel, so its shape on the right is larger than its share.' },

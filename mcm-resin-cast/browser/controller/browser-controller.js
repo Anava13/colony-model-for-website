@@ -33,10 +33,10 @@ const ONE_RING = [{ id: 'ring:1', label: 'the ring, as glass', color: '#6b7585' 
 const SUBUNIT_WORD = { id: 'subunits', label: 'each subunit in its own color' };
 const OFF_AT_FIRST = ['subunits', 'feature:pockets', ...FEATURES.map(one => `other:${one.id}`)];   // switches that start struck through, because the plain picture is the calmer one
 
-async function startBrowser(root, sceneFile, { guide, featured = false, onLastStep, onCompare, onFeature }) {
+async function startBrowser(root, sceneFile, { guide, featured = false, onTool, onCompare, onFeature }) {
   // CONTROLLER: Build the page, load the data, then follow the reader
   //             sceneFile is the ring geometry the lesson above has already loaded
-  //             onLastStep runs when the reader reaches the step that opens the whole set
+  //             onTool runs when the reader asks to see what a guided step shows in the Explorer
   //             onCompare takes a structure and a pocket ID to the side-by-side comparison
   //             featured opens the features that span several subunits in place of the subunits;
   //             without it, onFeature takes a feature and a structure to the part that shows them
@@ -44,6 +44,8 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   const state = { view: 'pocket', group: featured ? FEATURES[0].id : 'subunit', step: 0, entry: FIRST, ring: 1, subunit: 0, pocket: 0, partner: null,
     partners: [], coloring: 'subunit', off: new Set(OFF_AT_FIRST),
     order: 'volume', only: false, yaw: 0, pitch: PITCH, zoom: 1, pane: 'both', turning: 0, listing: 0 };
+  const FREE = guide.length - 1;                   // the entry of the guide where the Explorer starts
+  const kept = { step: 0, tool: null };            // where the reader left the lesson and the Explorer
   let stage = null, catalog = null;
   const page = buildPage(root, { guide, orders: ORDERS, subunits: SUBUNITS, colors: SUBUNIT_COLORS, featured }, {
     onStep: goToStep,
@@ -57,6 +59,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     onPartner: name => togglePartner(name),
     onState: entry => goToState(entry),
     onToggle: id => togglePart(id),
+    onTool: () => onTool(),
     onPane: pane => { state.pane = pane; refresh(); },
     onReset: () => { state.zoom = 1; refresh(); }
   });
@@ -82,10 +85,11 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   goToStep(0);
   new ResizeObserver(fitStage).observe(page.canvas);
   watchPointer();
-  keepInSight(root, page.canvas, 'mcm-resin-cast:scroll', button => button.hidden || Boolean(button.closest('.steps, .panel-names')));   // the last step has a scroll of its own
+  keepInSight(root, page.canvas, 'mcm-resin-cast:scroll', button => Boolean(button.closest('.steps, .panel-names, .to-tool')));
   page.canvas.addEventListener('webglcontextrestored', refresh);   // a phone drops the picture while the browser is in the background
   watchNarrow();
-  return { showFeature };
+  root.dataset.mode = 'lesson';
+  return { showFeature, enterTool, leaveTool };
 
   // === SUB-CONTROLLERS ===
 
@@ -95,7 +99,6 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     state.step = index;
     resetSwitches();
     showStep(page, guide, index);
-    if (index === guide.length - 1 && onLastStep) onLastStep();
     const step = guide[index];
     if (step.entry !== state.entry) setState(step.entry);
     if (step.feature) {
@@ -110,6 +113,43 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     state.coloring = step.partner ? 'contact' : 'subunit';
     refreshColoring();
     choose(row, step.partner);
+  }
+
+  function enterTool(carry) {
+    // SUB-CONTROLLER: Free choice of everything. carry keeps what the lesson has on show;
+    //                 without it the reader finds the Explorer as they left it
+    root.dataset.mode = 'tool';
+    if (state.step !== FREE) kept.step = state.step;
+    if (carry) {
+      state.step = FREE;
+      showStep(page, guide, FREE);
+      refreshStructures();
+      refreshList();
+    } else if (kept.tool) restoreTool(kept.tool);
+    else goToStep(FREE);
+  }
+
+  function leaveTool() {
+    // SUB-CONTROLLER: Back to the guided step the reader left
+    if (state.step !== FREE) return;
+    const { view, group, entry, ring, subunit, pocket, partner, partners, coloring, only } = state;
+    kept.tool = { view, group, entry, ring, subunit, pocket, partner, partners, coloring, only };
+    root.dataset.mode = 'lesson';
+    Object.assign(state, { only: false, pane: 'both' });
+    goToStep(kept.step);
+  }
+
+  function restoreTool(was) {
+    // SUB-CONTROLLER: Bring back what the Explorer last showed
+    state.step = FREE;
+    resetSwitches();
+    showStep(page, guide, FREE);
+    Object.assign(state, { group: was.group, partners: was.partners, coloring: was.coloring, only: was.only, listing: '' });
+    setState(was.entry);
+    if (was.view === 'open') openGate();
+    else if (was.view === 'feature') openFeature(was.group);
+    else if (was.view === 'partner') showWhole(was.partner);
+    else choose(findPocket(catalog, keyOf(was)), was.partner);
   }
 
   function resetSwitches() {
@@ -128,8 +168,8 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
 
   function chooseFreely(row) {
     // SUB-CONTROLLER: A pocket the reader picked, which ends the guide
-    if (state.step !== guide.length - 1) {
-      state.step = guide.length - 1;
+    if (state.step !== FREE) {
+      state.step = FREE;
       showStep(page, guide, state.step);
     }
     choose(row, null);
@@ -245,7 +285,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
     if (!rows.length) return;
     state.zoom = 1;
     Object.assign(state, { view: 'partner', partner, ring: rows[0].ring, subunit: rows[0].subunit, pocket: rows[0].pocket });
-    if (state.step !== guide.length - 1) { state.step = guide.length - 1; showStep(page, guide, state.step); }
+    if (state.step !== FREE) { state.step = FREE; showStep(page, guide, state.step); }
     refreshStructures();
     showPartnerFacts(page, partner, rows, { onPocket: row => chooseFreely(row) });
     state.listing = '';
@@ -256,7 +296,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
   function showFeature(feature, entry = state.entry) {
     // SUB-CONTROLLER: One feature as the reader asked for it, which ends the guide
     if (!stage) return;
-    if (state.step !== guide.length - 1) { state.step = guide.length - 1; showStep(page, guide, state.step); }
+    if (state.step !== FREE) { state.step = FREE; showStep(page, guide, state.step); }
     if (!featureEntries(feature).includes(entry)) [entry] = featureEntries(feature);
     if (entry !== state.entry) setState(entry);
     openFeature(feature);
@@ -463,7 +503,7 @@ async function startBrowser(root, sceneFile, { guide, featured = false, onLastSt
       if (from.moved > 4) turnBy(x * 0.008, y * 0.006);
     });
     page.canvas.addEventListener('pointerup', event => {
-      const clicked = from && from.moved <= 4;
+      const clicked = from && from.moved <= 4 && state.step === FREE;   // the lesson stays on the pocket it describes
       from = null;
       if (!clicked) return;
       const box = page.canvas.getBoundingClientRect();

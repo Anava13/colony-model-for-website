@@ -55,16 +55,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .view-hint { background: rgba(255, 255, 255, .8); }
   #browser, #feature-browser { margin-top: 16px; }
 
-  /* A guided step names its structure; the last step offers all of them */
-  .explorer:has(.picker[hidden]) .structures { grid-template-columns: minmax(0, 1fr); }
-  .explorer:has(.picker[hidden]) .structure:not([aria-pressed="true"]),
-  .explorer:has(.picker[hidden]) .explorer-bar > :not(.structures) { display: none; }
-  .explorer:has(.picker[hidden]) .explorer-bar { padding-top: 8px; padding-bottom: 8px; }
-  .explorer:has(.picker[hidden]) button.structure[aria-pressed="true"] { border: 0; box-shadow: none; background: none; padding: 0; min-height: 0; pointer-events: none; }
+  /* The Explorer starts at the edge of the screen, without the lesson's line beside it */
+  .tool-slot .explorer { margin-left: calc(-1 * var(--side)); margin-right: calc(-1 * var(--side)); border-left: 0; border-right: 0; border-radius: 0; }
+  .view-switch { margin-top: 12px; }
+  .view-switch button { padding: 8px 12px; }
+  .view-switch strong { font-size: 17px; }
+  .view-switch span { font-size: 13px; line-height: 1.3; }
+  .tool-intro { margin: 10px 0; font-size: 14px; line-height: 1.4; }
+  .wide-only { display: none; }
+  .tool-note { margin: 8px 0 10px; font-size: 14px; line-height: 1.4; }
+  .tool-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .tool-tabs button { padding: 4px; min-height: 48px; font-size: 14px; line-height: 1.2; }
+  [data-mode="lesson"] .explorer-bar { padding-top: 8px; padding-bottom: 8px; }
   .explorer .structure { flex-direction: row; align-items: center; gap: 8px; min-height: 58px; }
   .pocket-view .stage-message { z-index: 2; background: #fff; }
   .explorer .structure .origin-art { flex: 0 0 44px; width: 44px; }
-  .explorer:has(.picker:not([hidden])) .structure:has(.origin-art) .structure-words span { display: none; }
+  [data-mode="tool"] .structure:has(.origin-art) .structure-words span { display: none; }
 
   /* One picture at full width, or both */
   .pane-switch { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; z-index: 1; padding: 8px var(--side); background: #fff; border-top: 1px solid var(--line); }

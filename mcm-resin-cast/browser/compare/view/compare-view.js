@@ -13,10 +13,11 @@ function buildCompare(root, lesson, pairs, actions) {
   const hint = matchMedia('(pointer: coarse)').matches ? 'Drag to turn, pinch to zoom' : 'Drag to turn all';
   const names = el('div', { class: 'panel-names' });
   const heads = el('div', { class: 'compare-heads' });
-  const steps = lesson.map((step, i) => el('button', { type: 'button', onclick: () => actions.onStep(i) }, [el('span', { text: String(i + 1) }), ' ', el('span', { class: 'step-name', text: step.label })]));
+  const steps = lesson.slice(0, -1).map((step, i) => el('button', { type: 'button', onclick: () => actions.onStep(i) }, [el('span', { text: String(i + 1) }), ' ', el('span', { class: 'step-name', text: step.label })]));
   const guide = el('div', { class: 'compare-guide', 'aria-live': 'polite' });
   const next = el('button', { type: 'button', class: 'primary', text: 'Next', onclick: actions.onNext });
   const back = el('button', { type: 'button', text: 'Back', onclick: actions.onBack });
+  const toTool = el('button', { type: 'button', class: 'to-tool', text: 'Open this comparison in the Explorer', onclick: actions.onTool });
   const turns = el('div', { class: 'cast-controls' }, [back, next]);
   const pairButtons = pairs.map(pair => el('button', { type: 'button', class: 'structure', onclick: () => actions.onPair(pair.id) },
     [el('span', { class: 'structure-words' }, [el('strong', { text: pair.label }), el('span', { text: pair.entries.length === 3 ? pair.entries.join(', ') : pair.entries.join(' and ') })])]));
@@ -35,7 +36,7 @@ function buildCompare(root, lesson, pairs, actions) {
       el('span', { class: 'filter-name', text: '3. Pocket with that outcome' }),
       el('div', { class: 'depends' }, [list])])]);
   root.append(
-    el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${lesson.length}` }, steps.map(button => el('li', {}, [button]))),
+    el('ol', { class: 'steps', 'aria-label': 'Guide', style: `--n:${steps.length}` }, steps.map(button => el('li', {}, [button]))),
     el('div', { class: 'explorer' }, [
       choosers,
       el('div', { class: 'explorer-body' }, [
@@ -44,10 +45,10 @@ function buildCompare(root, lesson, pairs, actions) {
         el('div', { class: 'explorer-side' }, [guide, picker,
           el('div', { class: 'side-foot' }, [
             el('div', { class: 'choices compact', role: 'group', 'aria-label': 'Distance' }, zoom),
-            el('p', { class: 'figure-caption', text: 'All pictures are drawn at one scale.' }), turns])])]),
+            el('p', { class: 'figure-caption', text: 'All pictures are drawn at one scale.' }), turns, toTool])])]),
       account]),
     noise);
-  return { root, canvas, message, scale, reset, names, heads, steps, guide, next, back, choosers, picker, pairButtons, outcomeName, outcomes, account, zoom, list, noise };
+  return { root, canvas, message, scale, reset, names, heads, steps, guide, next, back, toTool, choosers, picker, pairButtons, outcomeName, outcomes, account, zoom, list, noise };
 }
 
 function showLesson(page, step, text, index, last) {
@@ -62,7 +63,8 @@ function showLesson(page, step, text, index, last) {
   page.guide.hidden = free;
   [page.choosers, page.account, page.picker, page.noise].forEach(part => { part.hidden = !free; });
   page.back.disabled = index === 0;
-  page.next.hidden = free;
+  page.next.hidden = index >= last - 1;                   // the last entry belongs to the Explorer
+  page.toTool.classList.toggle('primary', index === last - 1);
 }
 
 function showPair(page, pairs, chosen, counts, outcome, onOutcome) {
