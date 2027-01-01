@@ -7,12 +7,14 @@ function reportHeight() {
   // VIEW: post the content height now and each time it changes (TERMINAL)
   if (window.parent === window) return;
   let last = 0;
-  new ResizeObserver(() => {
+  const post = () => {
     const height = Math.ceil(document.body.getBoundingClientRect().height);
     if (height === last) return;
     last = height;
     window.parent.postMessage({ type: 'colony-model:height', height }, '*');
-  }).observe(document.body);
+  };
+  new ResizeObserver(post).observe(document.body);
+  post();   // a tab opened in the background does not run the observer yet
 }
 
 export { reportHeight };
