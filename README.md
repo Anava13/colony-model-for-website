@@ -79,6 +79,9 @@ guided/             shared by both lessons; knows no biology
   controller/       the steps, the player, and its timing
   view/             the player, the zoomed window, reporting page height to a host
   full-model.*      phone layout and back link added to the two full models;
+                    on a phone the enlarged part fits the screen width, with the
+                    whole drawing below it. After a change, raise ?v= in
+                    tools/split-models.mjs and run it, so browsers fetch the new files;
                     on a phone they open outside the Showit frame, full screen
 telomere/           replication/ has the same layout
   model/steps.js    all lesson wording and which drawing each step plays: edit text here
