@@ -3,7 +3,9 @@
      node tests/guided-frames.mjs <path to Dissertation-External-features>
 
    1. Every panel the lessons use, at every frame, has the same elements in the
-      same state (class and transform) as the original page paints.
+      same state (class and transform) as the original page paints. Labels may
+      move or hide where model/labels.js says so, and each such entry must name
+      the label that the drawing has at that place.
    2. Each element's drawn box and color match the original, so no style of the
       site has leaked into a drawing.
    3. Each step names panels, frames and parts that exist.
@@ -50,7 +52,7 @@ const SNAPSHOT = `window.snapshot = (svg) => {
   const rows = [...svg.querySelectorAll('*')].filter(e => !e.closest('defs, .capbar') && !e.matches('.notelab, .polelab')).map(e => {
     const c = getComputedStyle(e), t = e.tagName, r = e.getBoundingClientRect();
     const text = /^(text|tspan|g|svg|a)$/.test(t);
-    return [t, e.id, e.getAttribute('class'), e.getAttribute('transform'), c.opacity, c.fill, c.stroke, c.display, c.visibility,
+    return [t, e.id, (e.getAttribute('class') || '').replace(/ ?label-off/, ''), /^text$/.test(t) ? '' : e.getAttribute('transform'), c.opacity, c.fill, c.stroke, c.display, /^t/.test(t) ? '' : c.visibility,
       text ? '' : [(r.x - r0.x) * k, (r.y - r0.y) * k, r.width * k, r.height * k].map(v => Math.round(v)).join(' ')].join('|');
   });
   still.remove();
@@ -118,6 +120,16 @@ await Promise.all(MODELS.map(async (model) => {
       if (k >= 0) differ.push(`${key} frame ${i}: ${rows[k]}  now  ${(after[i] || [])[k]}`);
     });
   }
+  const astray = await now.evaluate(async (name) => {
+    const { labels } = await import(`/${name}/model/labels.js`), { drawing } = await import(`/${name}/view/drawing.js`), bad = [];
+    for (const [key, moves] of Object.entries(labels)) {
+      const holder = document.createElement('div'); holder.innerHTML = drawing.panel(key) || ''; if (!holder.firstChild) continue;
+      const texts = holder.querySelectorAll('text');
+      for (const [i, [words]] of Object.entries(moves)) if (words && (!texts[i] || texts[i].textContent.replace(/\s+/g, ' ').trim() !== words)) bad.push(`${key} ${i} ${words}`);
+    }
+    return bad;
+  }, model.name);
+  report(!astray.length, `${model.name}: every entry of model/labels.js names a label in its drawing ${astray.join('; ')}`);
   report(!differ.length, `${model.name}: ${frames} frames in ${own.length} panels match the original ${differ.length ? `(${differ.length} differ)\n      ` + differ.slice(0, 8).join('\n      ') : ''}`);
 
   if (model.name === 'replication') {

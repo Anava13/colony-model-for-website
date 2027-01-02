@@ -7,12 +7,13 @@
    replaces the flowchart. The list calls the page's own
    selectStep, so the model itself is unchanged. */
 
-/* global META, selectStep, currentStep, CURRENT_KEY, ANIM_STATE */
+/* global META, selectStep, currentStep, CURRENT_KEY, ANIM_STATE, animState */
 
 import { reportHeight } from './view/host-view.js';
 import { PHONE } from './view/screen-view.js';
 import { moveWindow } from './view/camera-view.js';
 import { unpin } from './view/pin-view.js';
+import { placeLabels } from './view/label-view.js';
 import { speedUpRules } from './view/fast-rules.js';
 import { addReadout, paintReadout } from './view/readout-view.js';
 import { addOverview, fitOverview, paintOverview, frameOverview, onSlide } from './view/overview-view.js';
@@ -27,6 +28,8 @@ const ROOM = { telomere: { offC: [0, 0, 888, 300] }, replication: {
   step03: [0, -36, 880, 336], step05: [0, -36, 880, 336], step07: [0, 0, 880, 346],
   step09: [0, -55, 880, 355], step11: [-56, 0, 994, 300]
 } };
+// Where the notes or the origin state were moved out of a part's way, a larger screen shows more
+const DESK_ROOM = { step07: [0, 0, 880, 350], step09: [0, -55, 880, 405], step11: [-56, -74, 994, 374] };
 const NOTES_FROM = 280;   // below this line a drawing holds only its notes, which a phone repeats as text
 
 // The phone's window onto a drawing: as wide as the lesson's. Readouts that sit
@@ -60,6 +63,7 @@ function startFullModel() {
   keepDrawingInSight();
   refreshStep();
   new MutationObserver(refreshStep).observe(page.title, { childList: true, characterData: true, subtree: true });
+  keepLabelsClear();
   followAction();
   slideByHand();
   fitToScreen();
@@ -261,17 +265,36 @@ function startFullModel() {
     // MODEL: the whole drawing, without its strip of notes on a phone, and the
     // size of the window that an upright phone moves over it. On a short screen
     // that window is wider, so that the drawing clears the player (TERMINAL)
-    const [x, y, w, h] = ROOM[model][key] || [0, 0, 880, 300], pinned = model === 'telomere';
+    const [x, y, w, h] = ROOM[model][key] || [0, 0, 880, 300], pinned = model === 'telomere', desk = model === 'replication' && DESK_ROOM[key];
     const bottom = y + h > 300 ? y + h : NOTES_FROM, top = pinned ? PIN_TOP : y;
     const room = framed ? Infinity : document.documentElement.clientHeight - OTHERS[model];
     return {
-      full: { x, y, w, h },
+      full: desk ? { x: desk[0], y: desk[1], w: desk[2], h: desk[3] } : { x, y, w, h },
       whole: { x, y, w, h: bottom - y },
       near: { y: top, w: Math.round(Math.max(NEAR[model], (bottom - top) * innerWidth / Math.max(room, 200))), h: bottom - top },
       pins: !pinned ? [] : NAMED.includes(key) ? NAMED_PINS : PINS
     };
   }
 
+  async function keepLabelsClear() {
+    // SUB-CONTROLLER: after each frame, and before it is drawn, every label
+    // takes the place that model/labels.js gives it. A drawing that is left
+    // gets its own places back, since the close-up copies it
+    const { labels } = await import(`../${model}/model/labels.js`);
+    let last = null;
+    const place = () => {
+      const svg = shownDrawing(), key = currentKey();
+      if (last && last.svg !== svg) placeLabels(last.svg, labels[last.key], -1);
+      last = svg && { svg, key };
+      if (svg) placeLabels(svg, labels[key], currentFrame());
+    };
+    new MutationObserver(place).observe(page.stage, { attributes: true, attributeFilter: ['class', 'transform'], subtree: true });
+    place();
+  }
+  function currentFrame() {
+    // MODEL: the frame on show, 0 in a still drawing (TERMINAL)
+    return (typeof ANIM_STATE === 'object' ? ANIM_STATE : animState).frame || 0;
+  }
   function fitToScreen() {
     // SUB-CONTROLLER: turning the phone or resizing the page fits the drawing again
     [PHONE, SIDEWAYS].forEach(q => matchMedia(q).addEventListener('change', () => aimWindow(null, true)));

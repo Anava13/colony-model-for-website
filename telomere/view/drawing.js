@@ -3,6 +3,9 @@
 
 /* global TELOMERE_PANELS, ANIM, clearAnimationClasses, paintHalves, paintActors, paintDerived, frameAt, frameInterval */
 
+import { labels } from '../model/labels.js';
+import { placeLabels } from '../../guided/view/label-view.js';
+
 // The drawings about the cap carry a name and a readout above the DNA. A phone
 // shows them on two lines of their own, held in place while the window moves.
 const CAPPED = ['step09', 'offA', 'offC', 'offD', 'offE'];
@@ -24,7 +27,7 @@ const drawing = {
   interval: (key) => (ANIM[key] ? frameInterval(key) : 1000),
 
   paint(svg, key, n) {
-    // VIEW: the panel as the model draws it at frame n (TERMINAL)
+    // VIEW: the panel as the model draws it at frame n, labels clear of the parts (TERMINAL)
     svg.toggleAttribute('data-capped', CAPPED.includes(key));
     clearAnimationClasses(svg);
     if (ANIM[key]) {
@@ -33,6 +36,7 @@ const drawing = {
       paintActors(svg, frame.actors);
     }
     paintDerived(svg);
+    placeLabels(svg, labels[key], n);
   }
 };
 

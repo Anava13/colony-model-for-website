@@ -24,6 +24,36 @@ const ARROWS = [
   ['764,196 764,216 736,216 736,226 702,206 736,186 736,196', '802,196 802,216 736,216 736,226 702,206 736,186 736,196', 'x="750" y="210"', 'x="760" y="210"']
 ];
 
+// Parts that cover each other's names in one drawing: [drawing, text to find, its replacement]
+const PLACES = [
+  // Telomere step 2: Cdk1 lines up with the Sir2-3-4 box below it, and its arrow starts at the box again
+  ['step02', '<rect class="protbody" x="60" y="30" width="74" height="26" rx="6"/>\n<text class="glyphlab" x="97" y="47">Cdk1', '<rect class="protbody" x="58" y="30" width="66" height="26" rx="6"/>\n<text class="glyphlab" x="91" y="47">Cdk1'],
+  ['step02', 'd="M 138 43 L 210 43"', 'd="M 128 43 L 210 43"'],
+  ['step02', 'class="arrowlab" x="174" y="36">phosphorylates', 'class="arrowlab" x="169" y="36">phosphorylates'],
+  // Replication: Pol epsilon sits beside GINS, as in step 10, and not on it
+  ...['step11', 'cstPOLA'].map(key => [key, '<g id="actor-polein-r" class="act"><g class="pol pole">', '<g id="actor-polein-r" class="act"><g class="pol pole" transform="translate(26 1)">']),
+  // The fork lines stop above the letters of GINS and go on below them
+  ...['step10', 'cstEJPR', 'cstEJSS'].map(key => [key, /(class="forkline" d="M([\d.]+) 104\.0 L\2 )208\.0"/g, '$1191.0 M$2 209.0 L$2 214.0"']),
+  // The line to this name ends above it
+  ['cstPOLA', 'x="440.0" y="239.0">proposed', 'x="440.0" y="249.0">proposed'],
+  ['cstPOLA', 'x="440.0" y="250.0">origin', 'x="440.0" y="260.0">origin'],
+  // The forks run past the origin state, so it moves up
+  ['step11', '<g class="capbar">', '<g class="capbar" transform="translate(0 -84)">'],
+  // The chromosome: the time marker stays off the phase names, and the names
+  // of the origins sit below the DNA that parts in anaphase
+  ['chrLIVE', 'class="chrplayhead" d="M50.0 11.0 V31.0"', 'class="chrplayhead" d="M50.0 4.0 V13.5 M50.0 28.5 V31.0"'],
+  ['chrLIVE', /(class="chrstate(?: alt)?" x="[\d.]+" y=")(206|218)\.0/g, (m, a, y) => a + (+y + 5) + '.0'],
+  ['chrLIVE', /(class="chrstate alt" x="[\d.]+" y=")232\.0/g, '$1233.0'],
+  ['chrLIVE', /(class="chrev" x="324.0" y=")218\.0/g, '$1223.0'],
+  ['chrLIVE', 'class="chrselring" x="380.0" y="196.0"', 'class="chrselring" x="380.0" y="201.0"'],
+  ['chrLIVE', '<rect x="436.0" y="190.0" width="8" height="7.0"/>', '<rect x="436.0" y="190.0" width="8" height="12.0"/>'],
+  ['chrLIVE', '<rect x="436.0" y="209.0" width="8" height="33.0"/>', '<rect x="436.0" y="214.0" width="8" height="28.0"/>'],
+  ['chrLIVE', 'class="chrtag" x="406.0" y="153.0"', 'class="chrtag" x="406.0" y="151.0"'],
+  // Parts come in from below, so the notes move down
+  ['step07', /(<text class="notelab" x="[\d.]+" y=")(258|271|284)/g, (m, a, y) => a + (+y + 50)],
+  ['step09', /(<text class="notelab" x="[\d.]+" y=")(258|271|284)/g, (m, a, y) => a + (+y + 60)]
+];
+
 const SIZES = `
 /* Names that need a smaller size to fit their shape (tools/fit-labels.mjs) */
 .rif1 + .glyphlab.sm, .rif2 + .glyphlab.sm { font-size: 10px; }
@@ -35,7 +65,17 @@ const SIZES = `
 
 function fitLabels(html) {
   // CONTROLLER: the text of a page, a style sheet or a drawing, with names that fit
-  return addSizes(widenStars(widenArrows(slantNames(html))));
+  return addSizes(widenStars(widenArrows(slantNames(movePlaces(html)))));
+
+  function movePlaces(text) {
+    // MODEL: each drawing with its own changes. A drawing may sit in a page or,
+    // with its quotes escaped, in a script (TERMINAL)
+    return PLACES.reduce((all, [key, from, to]) => all.replace(
+      new RegExp(`((?:id="p-${key}"|data-key=\\\\?"${key}\\\\?")[^>]*>)([\\s\\S]*?</svg>)`, 'g'), (m, head, body) => {
+        const escaped = body.includes('\\"'), plain = escaped ? body.replaceAll('\\"', '"') : body, moved = plain.replace(from, to);
+        return head + (escaped ? moved.replaceAll('"', '\\"') : moved);
+      }), text.replace('"anaDy": 20.0', '"anaDy": 10.0'));   // the DNA parts this far in anaphase, short of the names
+  }
 
   function slantNames(text) {
     // MODEL: names turned to run along their shape (TERMINAL)

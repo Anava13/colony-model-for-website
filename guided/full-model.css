@@ -21,6 +21,9 @@ body > header, header.fig, .nav, #navwrap { background: #fdfaf4; border-color: #
 .step-picker, .overview, .overview-hint, .origin-state, .drawing-note, .drawing-nav, .chr-row { display: none; }
 
 /* Keep this query the same as PHONE in view/screen-view.js */
+/* The player is as wide as its frame label needs */
+#transport { max-width: 640px; }
+
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   body { --ui: "Libre Franklin", Arial, sans-serif; font-size: 16px; }
 
@@ -155,3 +158,8 @@ body > header, header.fig, .nav, #navwrap { background: #fdfaf4; border-color: #
   .model-bar > a { font-size: 0; }
   .model-bar > a::before { content: "‹ Lesson"; font-size: 14px; }
 }
+
+/* A letter or name under another part (view/label-view.js) */
+.label-off { visibility: hidden; }
+/* The nucleotides that stream to the forks pass behind the note, not through its words */
+svg[data-key="step11"] .notelab { paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; }

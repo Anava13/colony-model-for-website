@@ -4,12 +4,11 @@
 .drawing { position: relative; }
 .drawing svg { display: none; width: 100%; height: auto; }
 .drawing svg.on { display: block; }
+.drawing .label-off { visibility: hidden; }
 /* The model's own notes and status badges are written for specialists and sit
    outside the zoomed window. The line under the drawing replaces them; the
    full model keeps them. */
 .drawing svg:not([data-capped]) .capbar, .drawing svg .notelab, .drawing svg .polelab { display: none; }
-.drawing.narrow svg:not([data-panel="step11"]) .glyphlab:not(.xs) { font-size: 12px; }
-.drawing.narrow svg:not([data-panel="step11"]) .glyphlab.sm { font-size: 11px; }
 .drawing svg.pinned .condstrip { display: none; }
 .drawing svg.pinned .condlab { text-anchor: end; }
 
